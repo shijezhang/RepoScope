@@ -1,6 +1,6 @@
 # RepoScope Agent 增强阶段记录
 
-2026-09-19，持续实施中。目标仍是 `reposcope-agent-roadmap.md` 的 T00–T07；本文件不是全部完成声明。
+2026-09-19，工程实现与最终核对已收尾，正式质量验收等待独立人工复核。目标仍是 `reposcope-agent-roadmap.md` 的 T00–T07；本文件不是全部完成声明。
 
 ## 已形成的实现
 
@@ -18,7 +18,7 @@
 
 | 证据 | 观察 | 范围 |
 | --- | --- | --- |
-| `artifacts/agent-upgrade/backend-tests-current.log` | 170 项后端测试通过 | 当前阶段工程检查，后续修改仍需相称复验 |
+| `artifacts/agent-upgrade/backend-final.log` | 192 项后端测试通过，1 条依赖弃用警告 | 最终全量回归；无跳过 |
 | `artifacts/agent-upgrade/frontend-tests-current.log` | 8 项 Playwright 契约通过；Vite/TypeScript build 通过 | 契约 mock 不代表语义精度 |
 | `benchmarks/results/agent-baseline-2026-09-19.json` | 旧 fixed/Agent 各两例真实 Docker/模型对照，Agent 更慢 | 独立留存的旧实现基线 |
 | `artifacts/agent-upgrade/probe-a2b9dbad37074555a29ff524be4ddbe4/result.json` | 两例完成测试、读取反馈并产出引用有效回答 | 12k 累计预算下的开发闭环；不是正式质量指标 |
@@ -52,19 +52,33 @@ UI 截图位于上述 UI 目录：`awaiting-approval.png`、`investigation-answe
 
 新调查链路完成 6/6 次验证及引用有效回答，平均 13.35 秒、6558 tokens；单次回答为 8.22 秒、2679 tokens，固定流程为 3.12 秒、0 tokens。不能宣称新 Agent 更快或有正式语义收益。去规划在简单任务上仍完成验证，去上下文整理则因预算守卫全部提前停止；去图/动态查询的部分运行有合法引用却没有完成要求的验证。
 
-### 当前持续运行的工作
+### 最终工程核对（2026-09-19 早间）
 
-30 条公开开发任务的只读预测已启动，结果根目录：`artifacts/agent-upgrade/dataset-52bff7fa63a14a1085fa6076527f2925/`。工具执行 session 为 `41362`，必须通过该 live handle 或实际进程确认状态，不能仅凭文件判断运行结束。最新观察已处理前五条任务；其中一例 invalid_tool，其余产出模型回答。所有预测保持 unreviewed，不自动执行目标测试，不给正式语义分数。
+30 条公开开发预测已全部结束：12 条 model_finished、11 条 invalid_tool、7 条 budget_exceeded，共 399735 charged tokens。原始结果保留为 unreviewed，见 `benchmarks/results/agent-public-development-2026-09-19.json`，不能称为 40% 准确率。
 
-代码已提交至 `d1ac90f`，随后新增的数据集 runner、工程矩阵汇总和评测文档尚待阶段提交。原本的 `docs/interview-handbook-2026-09-10/` 不动。两个矩阵的进程均已正常结束（旧 sessions `36372`、`52369`），不要重跑。
+发现模型反复请求只读任务中不提供的 run_tests 后，增加明确的执行策略、一次有界纠错和持久符号工作记忆。在先前失败的 11 条选定任务上复验：7 条 model_finished、4 条 budget_exceeded，无 invalid_tool。该子集经过选择且同时包含多项修复，不是无偏收益比较。原始 30 条预测没有覆盖。
 
-后续优先完成：数据集运行结果审计；当前冻结版本的真实 UI/检索复验；逐项验收映射与交付状态/README/面试材料更新。正式人工评审与 holdout 门槛依然未满足，目标不能标 complete。
+核心实现冻结在 `f43820b`。其后 4 方案×2 fixture 的 8 次功能复验均完成可比较验证；新 Agent 与 single-shot 的引用回答通过。此次 smoke 与此前 44 次冻结矩阵分开保存，不混合计算性能。
+
+最新真实 UI 记录为 `agent-ui-postrepair-2026-09-19.json`：主任务授权恢复、一次验证、引用回答通过；父报告保留、追问隔离通过，页面错误 0。**该次子任务预算耗尽，不能报告为追问语义成功。** 较早成功和失败记录均保留，测试服务已停止。
+
+最新本地强检索复验通过两侧发布、固定 Head 绑定、实际 strong 查询、精确符号优先及子进程超时 5 项检查，见 `agent-retrieval-postrepair-2026-09-19.json`。没有独立相关性标签，不报告 Recall 提升。
+
+wheel 构建及内容校验通过；另建仅安装基础依赖的隔离虚拟环境，从仓库外运行已安装 wheel 的 register/analyze，公开 fixture 的固定流程成功，环境中没有 LangGraph 或 sentence-transformers。见 `agent-package-2026-09-19.json`；这不是全新机器部署验证。
+
+最终检查和证据 hash 见 `benchmarks/results/agent-final-verification-2026-09-19.json`。逐项验收见 [验收映射](agent-upgrade-audit-2026-09-19.md)，简历表述和 11 个面试深挖问题见 [面试材料](agent-project-interview.md)。
+
+### 剩余验收依赖
+
+工程实现和可独立运行的核对已收尾，完整 T00–T07 目标尚未达成。正式入口已实际拒绝未审核标签，见 `agent-formal-gate-2026-09-19.json`。剩余需要独立人工填写开发集参考答案/必要证据、确认来源分组、审核绑定报告 hash 的预测，再冻结未见 holdout 并运行原 B0–B4 的质量对照。
+
+人工入口：`benchmarks/agent/review-2026-09-19-v3/` 的任务与标注模板，以及 `artifacts/agent-upgrade/human-review-2026-09-19/` 的 30 份报告/引用/预测评审模板。应先独立标注任务，再看模型预测，减少答案锚定。不会用模型输出替代人工 gold，也不会为凑满任务数制造 holdout。
 
 ## 连续执行信息
 
 - 当前分支：`zhangshijie/agent-investigation`；原始基线 `8630a351c7efb083ce393a980bbf13eeaf7a5589`。
 - 既有 `docs/interview-handbook-2026-09-10/` 是任务开始前的未跟踪目录，保持不动。
-- 模型配置使用已有 `artifacts/runtime.env` 指向的本地文件；不复制凭据。真实外发开发探针目前限公开自建 fixture。
+- 模型配置使用已有 `artifacts/runtime.env` 指向的本地文件；不复制凭据。真实外发开发探针限公开 fixture 和公开 Click/HTTPX 历史任务。
 - 已创建当前任务的一次性早间回报 automation，ID `reposcope`，计划北京时间 2026-09-19 08:00；不等于目标已完成。
 - 继续运行前核对实际进程句柄；不要仅凭状态文件或观察超时重启实验。当前这份记录写入时，本地测试服务已停止。
-- 目标保持 active；只有逐项完成并验证 T00–T07 才能标 complete。人工复核未满足时不能改写正式完成条件。
+- 剩余目标依赖独立人工复核与后续正式评测；只有逐项完成并验证 T00–T07 才能标 complete，不能改写正式完成条件。

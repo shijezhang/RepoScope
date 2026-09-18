@@ -1,0 +1,78 @@
+{
+  "date": "2026-09-19",
+  "runtime_commit": "f43820b",
+  "scope": "Engineering delivery only; T00-T07 formal acceptance remains incomplete",
+  "backend": {
+    "command": "uv run --frozen pytest -q",
+    "passed": 192,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 142.86
+  },
+  "lint": {
+    "commands": [
+      "uv run --frozen ruff check src tests benchmarks/runners",
+      "uv run --frozen ruff format --check src tests benchmarks/runners"
+    ],
+    "passed": true,
+    "formatted_files": 94
+  },
+  "frontend": {
+    "contract_tests_passed": 8,
+    "npm_ci_and_build_passed": true,
+    "verification_reused": "Frontend unchanged since prior successful contract/build run; final real UI is separately recorded"
+  },
+  "formal_quality_metrics": null,
+  "remaining": [
+    "independent human task and prediction review",
+    "origin-group confirmation",
+    "untouched holdout",
+    "formal B0-B4 comparison"
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/agent-upgrade/backend-final.log",
+      "sha256": "1cb026908dffbd49124cbefead0921734ef2b95b0f1ad1319cf90756076d3883"
+    },
+    {
+      "path": "artifacts/agent-upgrade/frontend-tests-current.log",
+      "sha256": "f534afda214eaa239317dcdf32a6864d8c898ba3adbb43ea3f00225bbfb901c6"
+    },
+    {
+      "path": "benchmarks/results/agent-engineering-matrices-2026-09-19.json",
+      "sha256": "f227445ce6371e26bd821b72895d96bacd0a10b2b34764556ec5c99aa5634588"
+    },
+    {
+      "path": "benchmarks/results/agent-public-development-2026-09-19.json",
+      "sha256": "711236709f1ada7370d8b97022c668feb375365317b96933da165591803afb44"
+    },
+    {
+      "path": "benchmarks/results/agent-readonly-regression-2026-09-19.json",
+      "sha256": "cfcbcc9847ed5d4b0e47b7019bea12e2cc1071ff36d605752367e215aefcaf1a"
+    },
+    {
+      "path": "benchmarks/results/agent-recovery-2026-09-19.json",
+      "sha256": "13c47ab03db6b53d9ac66532c3ca4807be53ae064dcc51f612ec6d3afe4ab875"
+    },
+    {
+      "path": "benchmarks/results/agent-postrepair-smoke-2026-09-19.json",
+      "sha256": "dbd79aa8a5dc5f12b7b778e89b5dc970569e7396ae7011a638f065b86b30dbfe"
+    },
+    {
+      "path": "benchmarks/results/agent-ui-postrepair-2026-09-19.json",
+      "sha256": "576c546510ab0a740e9c4999835085b05d33f569f79686280a3e80c31dbb8bc9"
+    },
+    {
+      "path": "benchmarks/results/agent-retrieval-postrepair-2026-09-19.json",
+      "sha256": "4a1377b874eba3b4ae971a602ab69a9fcbecdb2a7c1a29536579755d3b86a1c5"
+    },
+    {
+      "path": "benchmarks/results/agent-package-2026-09-19.json",
+      "sha256": "399716b880167a5b91c9395b90af6f98d90991e64548e80ba2e2525598b330fd"
+    },
+    {
+      "path": "benchmarks/results/agent-formal-gate-2026-09-19.json",
+      "sha256": "629995106f6114401f99b2cab9bd9b7fa7db385e25624168cff8eeef3ea021cc"
+    }
+  ]
+}

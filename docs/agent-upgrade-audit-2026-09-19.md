@@ -93,7 +93,7 @@ Evidence Recall@k、答案支持率和相对固定检索的正式质量对照仍
 | 1 分层事件和版本/用量 | 实现/真实轨迹 | agent events、wire artifact/hash、canonical/wire decisions、关联 execution ID |
 | 2 失败、拒绝、未知用量与费用 | 实现/工程验证 | 失败诊断、tool_rejected、finish；未配置价格/未知用量保持未知 |
 | 3 调查面板 | 实现/真实 UI | 计划、时间线、引用、未决问题、token 与预算时长；复用源码与执行面板 |
-| 4 暂停/恢复/刷新/追问 | 实现/真实 UI与契约 | `agent-ui-v2-2026-09-19.json`；SSE cursor、刷新后持久状态重建 |
+| 4 暂停/恢复/刷新/追问 | 实现/真实 UI与契约 | `agent-ui-v2-2026-09-19.json` 与 `agent-ui-postrepair-2026-09-19.json`（最新子任务预算停止）；SSE cursor、刷新后持久状态重建 |
 | 5 离线回放 | 实现/工程验证 | replay 不构造 Provider，不请求模型或执行测试；无效输出只保留诊断 |
 | 6 本地默认与可选 OTLP | 实现，外部 collector 未联调 | metadata-only OTLP JSON/HTTP；失败不改报告；无 prompt/源码/凭据导出 |
 

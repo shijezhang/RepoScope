@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from benchmarks.runners.agent_evaluation import compare, evaluate, validate_dataset
+from benchmarks.runners.agent_evaluation import compare, evaluate, evidence_recall_at_k, validate_dataset
 from reposcope.models import digest
 
 
@@ -86,3 +86,18 @@ def test_insufficient_origin_groups_do_not_create_confidence_interval():
     result = evaluate(tasks()[:1], [])
     compared = compare(result, copy.deepcopy(result), "has_reference_validated_answer")
     assert compared["interval"] is None
+
+
+def test_evidence_recall_uses_unique_exact_ids_and_keeps_empty_gold_unavailable():
+    assert evidence_recall_at_k(["a", "b"], ["x", "a", "a", "b"], 2) == 0.5
+    assert evidence_recall_at_k([], ["x"], 5) is None
+
+
+def test_missing_validation_contract_and_legacy_tool_rates_are_explicit():
+    reviewed = annotations()
+    reviewed[0]["requires_validation"] = None
+    with pytest.raises(ValueError, match="explicitly state"):
+        evaluate(tasks(), [], reviewed, formal=True)
+    result = evaluate(tasks(), [{"task_id": "0", "report": {"tool_calls": [{"tool": "search_code", "result": []}]}}])
+    assert result["cases"][0]["tool_valid_rate"] is None
+    assert result["metrics"]["evidence_recall_at_5"]["value"] is None

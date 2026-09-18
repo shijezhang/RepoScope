@@ -1,0 +1,14 @@
+{
+  "scope": "Real local model engineering probe; no relevance labels or quality claims",
+  "artifact": "artifacts/agent-upgrade/retrieval-1eff689faba94837a2938c69d2877e3c/result.json",
+  "sha256": "0c623b3cd560e7e769fd99fc90c3cf85d5b4fc8a591b86103f51753dd0338a85",
+  "checks": {
+    "both_published": true,
+    "head_binding_preserved": true,
+    "strong_used": true,
+    "identifier_preferred": true,
+    "deadline_enforced": true
+  },
+  "seconds_including_index_publication": 43.83704545896035,
+  "semantic_retrieval_quality": null
+}

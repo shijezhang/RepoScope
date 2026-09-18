@@ -6,7 +6,7 @@
 
 本轮按 T00–T07 增量开发，保留原固定流程、parser v5、图/覆盖/runner 与旧 Controller。新增模型规划、结构化引用回答、typed references、可选 LangGraph 与显式运行时、预算及动作账本、执行对账、授权恢复、冻结强检索、上下文装箱、关联追问、观测与离线回放。
 
-- 当前完整后端回归 190 项通过，包含授权/跨版本/越权及并发恢复边界；前端 8 项契约、build 与 lint 通过。
+- 当前完整后端回归 192 项通过，包含授权/跨版本/越权及并发恢复边界；前端 8 项契约、build 与 lint 通过。
 - 真实 UI v2 在模型和 Docker 下完成授权暂停、恢复、一次验证、引用回答和同快照追问，见 [机器证据](../benchmarks/results/agent-ui-v2-2026-09-19.json)。
 - 实际 executor 落库后、报告保存前注入中断，恢复未创建新执行，四份原始执行记录 hash 不变，见 [恢复证据](../benchmarks/results/agent-recovery-2026-09-19.json)。
 - 24 次工程对照与 20 次消融已完成，见 [评测记录](agent-engineering-evaluation-2026-09-19.md)。多步 Agent 更贵；引用有效回答不等于完成验证或语义正确。

@@ -1,0 +1,100 @@
+{
+  "scope": "Post-repair functional smoke; one repeat, not a new performance/quality benchmark",
+  "artifact": "artifacts/agent-upgrade/matrix-b63f92328dc2431a8ce20d796e4dbcdf/matrix.json",
+  "sha256": "d6318366aff83cff8dab3a8b3f8551a42c0f9cdeb9787a4a0f3f2e50c12584ee",
+  "source_hash": "981b6a6a72f800e5842c380004792915804d7f80679256e2096448bbb8a19070",
+  "trials": [
+    {
+      "arm": "single-shot",
+      "cases": [
+        {
+          "case_id": "fixture-01",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": true,
+          "reason": "model_finished"
+        },
+        {
+          "case_id": "fixture-04",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": true,
+          "reason": "model_finished"
+        }
+      ]
+    },
+    {
+      "arm": "investigation",
+      "cases": [
+        {
+          "case_id": "fixture-01",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": true,
+          "reason": "model_finished"
+        },
+        {
+          "case_id": "fixture-04",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": true,
+          "reason": "model_finished"
+        }
+      ]
+    },
+    {
+      "arm": "legacy-normalized",
+      "cases": [
+        {
+          "case_id": "fixture-01",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": null,
+          "reason": "model_finished"
+        },
+        {
+          "case_id": "fixture-04",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": true,
+          "reference_validated_answer": null,
+          "reason": "model_finished"
+        }
+      ]
+    },
+    {
+      "arm": "product-fixed",
+      "cases": [
+        {
+          "case_id": "fixture-01",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": null,
+          "reference_validated_answer": null,
+          "reason": null
+        },
+        {
+          "case_id": "fixture-04",
+          "status": "completed",
+          "validation_count": 1,
+          "comparable_validation": true,
+          "model_finished": null,
+          "reference_validated_answer": null,
+          "reason": null
+        }
+      ]
+    }
+  ]
+}
