@@ -92,6 +92,19 @@ def assess_observation(plan, result):
                 for hit in hits[:3]
             ],
         )
+    if result["tool"] in {"get_neighbors", "find_paths"} and isinstance(data, dict):
+        edges = data.get("relations", [])
+        paths = data.get("paths", [])
+        feedback.update(
+            relations=edges[:3],
+            relations_omitted=max(0, len(edges) - 3),
+            paths=paths[:1],
+            paths_omitted=max(0, len(paths) - 1),
+            unresolved_total=data.get("unresolved_total", 0),
+            source_evidence=data.get("source_evidence", [])[:5],
+            artifact_id=result.get("artifact_id"),
+            truncated=data.get("truncated", False),
+        )
     if result["tool"] in {"run_tests", "get_test_result"} and isinstance(data, dict):
         feedback.update(test_status=data.get("status"), comparable=data.get("comparable", False))
         feedback.update(

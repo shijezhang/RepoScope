@@ -20,6 +20,7 @@ from reposcope.agent.contracts import (
     ToolResult,
 )
 from reposcope.agent.planner import assess_observation, initial_plan
+from reposcope.agent.references import ReferenceCodec, ReferenceProviderView
 from reposcope.agent.repo_map import repo_map
 from reposcope.agent.retrieval import FrozenRetrieval, freeze_retrieval
 from reposcope.agent.state import AgentJournal
@@ -109,8 +110,13 @@ class AgentRuntime:
         self.external_stop_reason = stop_reason
         state = self.journal.load(self.run_id)
         if state is None:
-            budget = AgentBudget.model_validate(getattr(store.settings, "agent_budget", {})).model_dump()
-            features = AgentFeatures.model_validate(store.settings.agent_features).model_dump()
+            try:
+                budget = AgentBudget.model_validate(getattr(store.settings, "agent_budget", {})).model_dump()
+                features = AgentFeatures.model_validate(store.settings.agent_features).model_dump()
+            except ValidationError as exc:
+                raise RepoScopeError(
+                    "agent_configuration_error", "Agent budget or feature configuration failed validation"
+                ) from exc
             retrieval = freeze_retrieval(store, report, getattr(store.settings, "agent_retrieval_profile", "basic"))
             scope = validation_scope(store, report, budget)
             parent_id = store.job(self.run_id)["payload"].get("parent_run_id")
@@ -157,6 +163,15 @@ class AgentRuntime:
                     "plan": initial_plan(report),
                     "history": [],
                     "evidence_seen": [],
+                    "graph_facts_seen": [],
+                    "source_content_seen": [],
+                    "artifact_content_seen": [],
+                    "references": {},
+                    "initial_plan_pending": features["planning"] and not features["single_shot"],
+                    "replan_pending": False,
+                    "plan_revision_count": 0,
+                    "observations_since_plan": 0,
+                    "plan_origin": "deterministic_seed",
                     "no_progress": 0,
                     "repairs": 0,
                     "packing": [],
@@ -195,6 +210,12 @@ class AgentRuntime:
             raise RepoScopeError("model_scope_changed", "Provider identity changed since this investigation started")
         self.state = state
         self._prior_overhead = state.get("overhead_seconds", 0.0)
+        self.reference_codec = ReferenceCodec(state.get("references", {}))
+        self.context_provider = (
+            ReferenceProviderView(self.provider, self.reference_codec)
+            if state["features"]["compact_references"]
+            else self.provider
+        )
         self.executor = ToolExecutor(store, self.report, provider=self.provider, test_executor=test_executor)
         self.registry = ToolRegistry(self.executor, FrozenRetrieval(store, report, state["retrieval"]))
 
@@ -219,8 +240,12 @@ class AgentRuntime:
         return usage
 
     def schemas(self):
+        if self.state.get("initial_plan_pending"):
+            return {"update_plan": InvestigationPlan.model_json_schema()}
         if self.state.get("finish_only"):
             return {"finish": AgentAnswer.model_json_schema()}
+        if self.state.get("replan_pending"):
+            return {"update_plan": InvestigationPlan.model_json_schema()}
         validation_used = any(action["kind"] == "validation" for action in self.journal.actions(self.run_id))
         schemas = self.registry.schemas(allow_validation=not validation_used)
         history = self.state.get("history", [])
@@ -296,6 +321,7 @@ class AgentRuntime:
                 "next_action": "Answer through the offered tools",
                 "stop_condition": "Finish or retain unknowns",
             }
+            self.state["plan_origin"] = "disabled"
         self.save(repo_map=mapping, phase="investigate")
 
     def _investigate(self):
@@ -312,7 +338,7 @@ class AgentRuntime:
             remaining = self.state["budget"]["tokens"] - usage["charged_tokens"]
             finalizing = (
                 self.state.get("finish_only")
-                or remaining < 7000
+                or (usage["decisions"] > 0 and remaining < 9000)
                 or usage["decisions"] >= self.state["budget"]["decisions"] - 1
             )
             schemas = {"finish": AgentAnswer.model_json_schema()} if finalizing else self.schemas()
@@ -332,7 +358,7 @@ class AgentRuntime:
             while True:
                 try:
                     wire, packing = prepare_context(
-                        self.report, self.state, self.provider, schemas, remaining, self.journal
+                        self.report, self.state, self.context_provider, schemas, remaining, self.journal
                     )
                     break
                 except RepoScopeError as exc:
@@ -343,6 +369,7 @@ class AgentRuntime:
                         schemas.pop(name)
                         omitted_tools.append(name)
             packing.update(available_tools=sorted(schemas), budget_omitted_tools=omitted_tools)
+            self.save(references=dict(self.reference_codec.references))
             timeout = min(25, self.state["budget"]["active_seconds"] - self.usage()["active_seconds"])
             if timeout <= 0:
                 raise RepoScopeError("budget_exceeded", "Active-time budget exhausted")
@@ -368,9 +395,21 @@ class AgentRuntime:
             started = time.monotonic()
             try:
                 decision = self.provider.decide_wire(wire, timeout)
-                receipt = {**(self.provider.last_receipt or {}), "decision": decision.model_dump()}
+                wire_decision = decision.model_dump()
+                if self.state["features"]["compact_references"]:
+                    decision.arguments = self.reference_codec.transform(decision.arguments, decode=True)
+                receipt = {
+                    **(self.provider.last_receipt or {}),
+                    "wire_decision": wire_decision,
+                    "decision": decision.model_dump(),
+                }
             except RepoScopeError as exc:
-                receipt = {**(self.provider.last_receipt or {}), "error_code": exc.code, "retryable": exc.retryable}
+                receipt = {
+                    **(self.provider.last_receipt or {}),
+                    "error_code": exc.code,
+                    "error_message": str(exc)[:500],
+                    "retryable": exc.retryable,
+                }
             elapsed = time.monotonic() - started
             self._measured_action_seconds += elapsed
             self.fault("after_model_before_receipt")
@@ -394,6 +433,7 @@ class AgentRuntime:
                     repairs=self.state["repairs"] + 1,
                     feedback={
                         "error_code": receipt["error_code"],
+                        "error_message": receipt.get("error_message"),
                         "instruction": "Correct the decision once within the remaining budget",
                     },
                 )
@@ -473,12 +513,25 @@ class AgentRuntime:
         if action and action["status"] != "reserved":
             result = ToolResult.model_validate(action["result"])
             if result.status == "ok" and name == "update_plan":
-                self.state["plan"] = result.data["plan"]
+                self.apply_plan(result.data["plan"])
             elif result.status == "ok" and name == "finish":
                 self.state["answer"], self.state["reason"] = result.data, "model_finished"
         else:
             cached = next(
-                (row for row in self.state["history"] if row["tool"] == name and row["arguments"] == arguments), None
+                (
+                    row
+                    for row in self.state["history"]
+                    if row["tool"] == name
+                    and row["arguments"] == arguments
+                    and name not in {"update_plan", "finish"}
+                    and row["result"]["status"] in {"ok", "cached"}
+                    and not row["result"].get("error_code")
+                    and (
+                        name not in {"get_test_candidates", "get_test_result"}
+                        or row.get("report_revision") == self.report["revision"]
+                    )
+                ),
+                None,
             )
             if cached:
                 result = ToolResult.model_validate(cached["result"])
@@ -544,6 +597,7 @@ class AgentRuntime:
             {
                 "call_id": call_id,
                 "provider_call_id": self.state.get("pending_provider_call_id"),
+                "report_revision": self.report["revision"],
                 "tool": name,
                 "arguments": arguments,
                 "summary": decision.get("summary", ""),
@@ -574,7 +628,7 @@ class AgentRuntime:
         try:
             if name == "update_plan":
                 plan = validate_plan(self.store, self.report, arguments).model_dump()
-                self.state["plan"] = plan
+                self.apply_plan(plan)
                 data = {"plan": plan}
             elif name == "finish":
                 data = validate_answer(self.store, self.report, arguments)
@@ -606,6 +660,25 @@ class AgentRuntime:
                 seconds=time.monotonic() - started,
             )
 
+    def apply_plan(self, plan):
+        revisions = sum(
+            row["tool"] == "update_plan" and row["result"]["status"] == "ok" for row in self.state["history"]
+        )
+        self.state.update(
+            plan=plan,
+            initial_plan_pending=False,
+            replan_pending=False,
+            plan_origin="model",
+            observations_since_plan=0,
+            plan_revision_count=revisions,
+        )
+        closed = all(
+            h["status"] in {"supported", "contradicted"} and all(g["resolved"] for g in h["gaps"])
+            for h in plan["hypotheses"]
+        )
+        if revisions and (plan.get("ready_to_answer") or closed):
+            self.state["finish_only"] = True
+
     def validation_cancelled(self):
         return self.cancelled() or (
             self.validation_deadline is not None and time.monotonic() >= self.validation_deadline
@@ -616,6 +689,23 @@ class AgentRuntime:
         seen = set(self.state["evidence_seen"])
         evidence = set(result.get("evidence_ids", []))
         progress = bool(evidence - seen)
+        content_seen = set(self.state.get("source_content_seen", []))
+        artifact_seen = set(self.state.get("artifact_content_seen", []))
+        if result["tool"] == "read_evidence" and result["status"] == "ok":
+            progress |= bool(evidence - content_seen)
+            content_seen.update(evidence)
+        if result["tool"] == "read_result" and result["status"] == "ok":
+            artifact_id = self.state["history"][-1]["arguments"]["artifact_id"]
+            progress |= artifact_id not in artifact_seen
+            artifact_seen.add(artifact_id)
+        facts_seen = set(self.state.get("graph_facts_seen", []))
+        facts = set()
+        if result["tool"] in {"get_neighbors", "find_paths"} and isinstance(result.get("data"), dict):
+            data = result["data"]
+            facts.update(digest(["edge", edge]) for edge in data.get("relations", []))
+            facts.update(digest(["path", path]) for path in data.get("paths", []))
+            facts.update(digest(["unresolved", row]) for row in data.get("unresolved", []))
+            progress |= bool(facts - facts_seen)
         if result["tool"] in {"run_tests", "get_test_result"}:
             if isinstance(result.get("data"), dict) and result["data"].get("total_test_results"):
                 fingerprint = digest(result["data"])
@@ -627,11 +717,28 @@ class AgentRuntime:
             self.state["plan_fingerprint"] = fingerprint
         count = 0 if progress and result["status"] != "cached" else self.state["no_progress"] + 1
         feedback = assess_observation(self.state["plan"], result)["feedback"]
+        observations = self.state.get("observations_since_plan", 0)
+        if result["status"] == "ok" and result["tool"] not in {"update_plan", "finish"}:
+            observations += 1
+        replan = (
+            self.state["features"]["planning"]
+            and not self.state["features"]["single_shot"]
+            and self.state.get("plan_revision_count", 0) == 0
+            and result["tool"] != "update_plan"
+            and result["status"] == "ok"
+            and (observations >= 2 or result["tool"] == "run_tests")
+            and self.usage()["decisions"] < self.state["budget"]["decisions"] - 1
+        )
         self.save(
             evidence_seen=sorted(seen | evidence),
+            graph_facts_seen=sorted(facts_seen | facts),
+            source_content_seen=sorted(content_seen),
+            artifact_content_seen=sorted(artifact_seen),
             no_progress=count,
             feedback=feedback,
             assessment=counterexample_checks(self.report, self.state["plan"]),
+            observations_since_plan=observations,
+            replan_pending=replan,
         )
         if result["status"] == "error":
             if result["retryable"] and self.state["repairs"] < 1 and not self.state["features"]["single_shot"]:
@@ -777,11 +884,14 @@ class AgentRuntime:
             "manifest_hash": digest(self.state["manifest"]),
             "manifest": self.state["manifest"],
             "plan": self.state["plan"],
+            "plan_origin": self.state.get("plan_origin"),
+            "plan_revision_count": self.state.get("plan_revision_count", 0),
             "assessment": self.state.get("assessment"),
             "context_packing": self.state["packing"],
             "approval": self.state.get("approval"),
             "prompt_version": PROMPT_VERSION,
             "parent_run_id": self.state.get("parent_run_id"),
+            "reference_handles": self.state.get("references", {}),
         }
         from reposcope.agent.events import configured_prices, estimate_cost
 

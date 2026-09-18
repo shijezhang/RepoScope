@@ -6,8 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from reposcope.models import Claim
 
-SCHEMA_VERSION = "investigation-v1"
-PROMPT_VERSION = "investigation-v1"
+SCHEMA_VERSION = "investigation-v2"
+PROMPT_VERSION = "investigation-v2-typed-plan"
 
 
 class StrictModel(BaseModel):
@@ -20,25 +20,27 @@ class EvidenceGap(StrictModel):
     resolved: bool = False
 
 
+class ExecutionReference(StrictModel):
+    execution_id: str = Field(min_length=1, max_length=200)
+    kind: Literal["collection", "comparison"] = "comparison"
+
+
 class Hypothesis(StrictModel):
     hypothesis_id: str = Field(min_length=1, max_length=80)
     statement: str = Field(min_length=1, max_length=600)
     status: Literal["open", "supported", "contradicted", "unknown"] = "open"
     evidence_ids: list[str] = Field(default_factory=list, max_length=12)
     counterevidence_ids: list[str] = Field(default_factory=list, max_length=12)
+    execution_refs: list[ExecutionReference] = Field(default_factory=list, max_length=3)
     gaps: list[EvidenceGap] = Field(default_factory=list, max_length=5)
 
 
 class InvestigationPlan(StrictModel):
     goal: str = Field(min_length=1, max_length=4000)
-    hypotheses: list[Hypothesis] = Field(default_factory=list, max_length=5)
+    hypotheses: list[Hypothesis] = Field(default_factory=list, min_length=1, max_length=5, validate_default=True)
     next_action: str = Field(default="Investigate the highest priority evidence gap", max_length=500)
     stop_condition: str = Field(default="Answer with evidence or preserve unresolved gaps", max_length=500)
-
-
-class ExecutionReference(StrictModel):
-    execution_id: str = Field(min_length=1, max_length=200)
-    kind: Literal["collection", "comparison"] = "comparison"
+    ready_to_answer: bool = False
 
 
 class InvestigationClaim(Claim):
@@ -69,6 +71,7 @@ class ToolResult(StrictModel):
     data: Any = None
     evidence_ids: list[str] = Field(default_factory=list)
     truncated: bool = False
+    payload_offloaded: bool = False
     artifact_id: str | None = None
     error_code: str | None = None
     error_message: str | None = Field(default=None, max_length=500)
@@ -93,6 +96,7 @@ class AgentFeatures(StrictModel):
     adaptive_queries: bool = True
     context_packing: bool = True
     single_shot: bool = False
+    compact_references: bool = True
 
 
 class ResumeInput(StrictModel):

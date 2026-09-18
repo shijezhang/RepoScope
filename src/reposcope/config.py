@@ -1,6 +1,23 @@
+import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+
+
+def agent_budget_settings():
+    source = os.getenv("REPOSCOPE_AGENT_BUDGET_CONFIG")
+    if not source:
+        return {}
+    try:
+        path = Path(source).expanduser()
+        if path.stat().st_size > 65536:
+            raise ValueError("Budget configuration exceeds 64 KB")
+        value = json.loads(path.read_text())
+        if not isinstance(value, dict):
+            raise ValueError("Expected a budget object")
+        return value
+    except (OSError, ValueError) as exc:
+        raise RepoScopeError("agent_configuration_error", "Cannot read server Agent budget configuration") from exc
 
 
 @dataclass
@@ -22,7 +39,7 @@ class Settings:
     agent_retrieval_profile: str = field(
         default_factory=lambda: os.getenv("REPOSCOPE_AGENT_RETRIEVAL_PROFILE", "basic")
     )
-    agent_budget: dict = field(default_factory=dict)
+    agent_budget: dict = field(default_factory=agent_budget_settings)
     agent_features: dict = field(default_factory=dict)
 
 

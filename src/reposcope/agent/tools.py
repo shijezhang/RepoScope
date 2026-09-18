@@ -212,6 +212,8 @@ class ToolRegistry:
             else:
                 data = self.executor.call(name, args.model_dump())
             validate_tool_result(name, data)
+            if name in {"get_neighbors", "find_paths"}:
+                data = self.graph_evidence(name, args, data)
             evidence_ids = collect_evidence_ids(data)
             if name == "read_evidence":
                 evidence_ids.append(args.evidence_id)
@@ -230,6 +232,7 @@ class ToolRegistry:
             )
             if len(encoded) > self.max_result_bytes:
                 result.truncated = True
+                result.payload_offloaded = True
                 result.artifact_id = digest(data)
             if deadline is not None and time.monotonic() > deadline:
                 result.status, result.error_code, result.retryable = "error", "tool_timeout", False
@@ -245,6 +248,48 @@ class ToolRegistry:
                 retryable=name != "run_tests" and recoverable,
                 seconds=time.monotonic() - started,
             )
+
+    def graph_evidence(self, name, args, data):
+        snapshot = self.executor.store.snapshot(args.snapshot_id)
+        symbols = {symbol.symbol_id: symbol for symbol in snapshot.symbols}
+        edges = data["relations"] if name == "get_neighbors" else [edge for path in data["paths"] for edge in path]
+        known = {digest(edge.model_dump()) for edge in snapshot.relations}
+        if any(digest(edge) not in known for edge in edges):
+            raise RepoScopeError("invalid_tool_result", "Graph tool returned an edge outside its snapshot")
+        ids = {args.symbol_id} if name == "get_neighbors" else {args.source_id, args.target_id}
+        ids.update(edge["source_id"] for edge in edges)
+        ids.update(edge["target_id"] for edge in edges)
+        selected = [symbols[sid] for sid in sorted(ids)[:30]]
+        source_refs = [
+            {
+                "symbol_id": symbol.symbol_id,
+                "snapshot_id": snapshot.snapshot_id,
+                "path": symbol.path,
+                "qualname": symbol.qualname,
+                "evidence_id": self.executor.store.evidence(snapshot, symbol),
+            }
+            for symbol in selected
+        ]
+        unknowns = [
+            row
+            for row in snapshot.unresolved
+            if any(
+                row.get("path") == symbol.path and symbol.start <= row.get("line", 0) <= symbol.end
+                for symbol in selected
+            )
+        ]
+        return {
+            **data,
+            "source_evidence": source_refs,
+            "evidence_ids": [row["evidence_id"] for row in source_refs],
+            "evidence_ids_total": len(ids),
+            "evidence_ids_truncated": len(ids) > len(selected),
+            "unresolved": unknowns[:20],
+            "unresolved_total": len(unknowns),
+            "unresolved_truncated": len(unknowns) > 20,
+            "snapshot_unresolved_count": len(snapshot.unresolved),
+            "limitation": "Static relationships only; empty paths do not establish dynamic unreachability",
+        }
 
 
 def collect_evidence_ids(value):

@@ -27,6 +27,7 @@ def observation_view(row):
             "hits": [
                 {
                     "symbol_id": hit["symbol"]["symbol_id"],
+                    "snapshot_id": hit["symbol"]["snapshot_id"],
                     "path": hit["symbol"]["path"],
                     "qualname": hit["symbol"]["qualname"],
                     "evidence_id": hit["evidence_id"],
@@ -38,7 +39,7 @@ def observation_view(row):
     view["result"] = {
         key: value
         for key, value in result.items()
-        if key in {"status", "data", "evidence_ids", "artifact_id", "error_code", "truncated"}
+        if key in {"status", "data", "evidence_ids", "artifact_id", "error_code", "truncated", "payload_offloaded"}
     }
     return view
 
@@ -77,13 +78,21 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
     context = {
         "run_id": report["run_id"],
         "question": report.get("question", ""),
+        "planning_stage": "initial" if state.get("initial_plan_pending") else "revision",
         "features": state.get("features", {}),
         "base": report["base"],
         "head": report["head"],
         "test_plan": {key: report["test_plan"][key] for key in ("plan_id", "status")},
         "changed_files": [{"path": item["path"], "status": item["status"]} for item in report.get("changes", [])[:12]],
+        "changed_files_total": len(report.get("changes", [])),
         "validation_authorized": (state.get("approval") or state["authorization"])["status"] == "approved",
-        "plan": {"next_action": plan["next_action"], "hypotheses": []},
+        "plan": {
+            "next_action": plan["next_action"],
+            "hypotheses": [
+                {key: hypothesis[key] for key in ("hypothesis_id", "statement", "status")}
+                for hypothesis in plan["hypotheses"]
+            ],
+        },
         "assessment": {
             key: value
             for key, value in (state.get("assessment") or {}).items()
@@ -99,25 +108,48 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "prior_question": state.get("prior_question"),
         "inherited_source_ids": state.get("inherited_evidence", []),
         "repo_map": [],
+        "repo_map_scope": "question-ranked sample, not an exhaustive repository listing",
         "active_evidence": [],
         "omitted_results": [],
         "feedback": state.get("feedback"),
         "budget": {"remaining_tokens": remaining, "output_reserve": state["budget"]["output_tokens"]},
     }
     finalizing = set(schemas) == {"finish"}
+    if state.get("initial_plan_pending"):
+        # Let the model plan the actual question, not copy generic seed hypotheses.
+        context["plan"] = {"goal": report.get("question", ""), "hypotheses": []}
     if finalizing:
         # Finalization needs evidence and constraints, not duplicated control instructions.
         context.pop("features", None)
         context["plan"] = {"hypotheses": []}
         context["feedback"] = {
-            key: value for key, value in (state.get("feedback") or {}).items() if key in {"error_code", "error_message"}
+            key: value
+            for key, value in (state.get("feedback") or {}).items()
+            if key in {"error_code", "error_message"} and value is not None
         }
+        for key in ("plan", "planning_stage", "assessment", "validation_authorized", "budget", "inherited_source_ids"):
+            context.pop(key, None)
+        if not context.get("prior_question"):
+            context.pop("prior_question", None)
+        if execution_feedback:
+            context.pop("execution_refs", None)
+            context.pop("test_plan", None)
+        context.pop("run_id", None)
+        unresolved = [
+            gap["question"]
+            for hypothesis in state["plan"]["hypotheses"]
+            for gap in hypothesis["gaps"]
+            if not gap["resolved"]
+        ]
+        if unresolved:
+            context["unresolved_questions"] = unresolved
     history = []
     output = state["budget"]["output_tokens"]
     admission_limit = remaining
 
     def wire():
-        return provider.prepare(context, schemas, history, output)
+        sent = {key: value for key, value in context.items() if value not in (None, [], {})} if finalizing else context
+        return provider.prepare(sent, schemas, history, output)
 
     def fits():
         return request_bound(wire()) <= admission_limit
@@ -144,18 +176,63 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         raise RepoScopeError("budget_exceeded", "Essential investigation context exceeds remaining budget")
     # Reserve useful room for later feedback/finalization instead of filling every early request.
     admission_limit = max(request_bound(wire()), min(remaining, 9000))
+    seen = set()
+    changed = [item for item in report.get("impacts", []) if item["distance"] == 0]
+    question = report.get("question", "").lower()
+    changed.sort(
+        key=lambda item: (
+            -int(bool(item["symbol"]["qualname"]) and item["symbol"]["qualname"].split(".")[-1].lower() in question),
+            item["symbol"]["end"] - item["symbol"]["start"],
+            item["side"],
+        )
+    )
+
+    def source_unit(eid):
+        value = journal.store.get("evidence", eid)
+        symbols = [
+            {"symbol_id": item["symbol"]["symbol_id"], "qualname": item["symbol"]["qualname"]}
+            for item in report.get("impacts", [])
+            if item["evidence_id"] == eid
+        ]
+        return {"evidence_id": eid, "symbols": symbols, **value}
+
+    if finalizing and not execution_feedback:
+        for side in ("base", "head"):
+            candidate = next((item for item in changed if item["side"] == side), None)
+            if candidate and candidate["evidence_id"] not in seen:
+                unit = source_unit(candidate["evidence_id"])
+                context["active_evidence"].append(unit)
+                needed = request_bound(wire())
+                if needed <= remaining:
+                    admission_limit = max(admission_limit, needed)
+                    seen.add(candidate["evidence_id"])
+                else:
+                    context["active_evidence"].pop()
     omitted = []
+    first_observation = True
     for row in reversed(state.get("history", [])):
+        if row["tool"] == "update_plan":
+            continue  # The current authoritative plan is already in context; retain the receipt in the journal.
+        if row["tool"] == "read_evidence" and row["arguments"].get("evidence_id") in seen:
+            continue
         if finalizing and execution_feedback and row["tool"] in {"run_tests", "get_test_result", "get_test_candidates"}:
             continue  # Current executor observations above already retain the authoritative result.
         candidate = observation_view(row)
         result = candidate["result"]
-        if result.get("artifact_id") and result.get("truncated"):
+        if result.get("artifact_id") and result.get("payload_offloaded"):
             candidate["result"] = {
                 key: result.get(key) for key in ("status", "artifact_id", "evidence_ids", "error_code", "truncated")
             }
             candidate["result"]["meaning"] = "Full result omitted; read_result or read_evidence before using details"
         history.insert(0, candidate)
+        if first_observation:
+            # Returning an observation to the controller but never admitting it to
+            # the next request creates blind repeats. Preserve a whole latest unit.
+            needed = request_bound(wire())
+            if needed > remaining:
+                raise RepoScopeError("budget_exceeded", "Latest observation and tool contracts need a smaller tool set")
+            admission_limit = max(admission_limit, needed)
+            first_observation = False
         if not fits():
             history.pop(0)
             omitted.append(
@@ -171,9 +248,6 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         context["omitted_results"].append(item)
         if not fits():
             context["omitted_results"].pop()
-    seen = set()
-    changed = [item for item in report.get("impacts", []) if item["distance"] == 0]
-    changed.sort(key=lambda item: (item["symbol"]["end"] - item["symbol"]["start"], item["side"]))
     source_ids = [item["evidence_id"] for item in changed]
     for hypothesis in state["plan"]["hypotheses"]:
         source_ids += hypothesis["evidence_ids"] + hypothesis["counterevidence_ids"]
@@ -181,14 +255,18 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         if eid in seen:
             continue
         seen.add(eid)
-        value = journal.store.get("evidence", eid)
-        context["active_evidence"].append({"evidence_id": eid, **value})
+        context["active_evidence"].append(source_unit(eid))
         if not fits():
             context["active_evidence"].pop()
-    for hypothesis in plan["hypotheses"]:
-        context["plan"]["hypotheses"].append(hypothesis)
-        if not fits():
-            context["plan"]["hypotheses"].pop()
+    detailed_hypotheses = 0
+    if not finalizing and not state.get("initial_plan_pending"):
+        for index, hypothesis in enumerate(plan["hypotheses"]):
+            minimal = context["plan"]["hypotheses"][index]
+            context["plan"]["hypotheses"][index] = hypothesis
+            if not fits():
+                context["plan"]["hypotheses"][index] = minimal
+            else:
+                detailed_hypotheses += 1
     for row in state.get("repo_map", []):
         context["repo_map"].append(row)
         if not fits():
@@ -202,6 +280,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "included_repo_symbols": len(context["repo_map"]),
         "omitted_repo_symbols": len(state.get("repo_map", [])) - len(context["repo_map"]),
         "included_source_units": len(context["active_evidence"]),
-        "omitted_hypotheses": len(plan["hypotheses"]) - len(context["plan"]["hypotheses"]),
+        "omitted_hypotheses": len(plan["hypotheses"]) - len(context.get("plan", {}).get("hypotheses", [])),
+        "hypothesis_details_omitted": len(plan["hypotheses"]) - detailed_hypotheses,
         "remaining_tokens": remaining,
     }

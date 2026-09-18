@@ -38,6 +38,14 @@ UI 截图位于上述 UI 目录：`awaiting-approval.png`、`investigation-answe
 5. T07：受控矩阵脚本已准备，需跑统一条件的 fixed、single-shot、legacy-normalized、investigation 及消融，保存重复运行与负面观察。
 6. T07：`benchmarks/agent/review-2026-09-19-v3/` 已有 30 条待复核任务（18 条真实历史变更），**全为 unreviewed**。正式语义标签、来源分组裁决、未见 holdout 与正式 B0–B4 效果仍未完成；已向用户询问人工评审安排。模型不能替代该人工金标门槛。
 
+### v2 调查协议
+
+已加入模型初始规划和按预算触发的计划修订，源码/图事实分别检测新进展，测试计划缓存绑定报告 revision；模型侧短引用还原为 canonical ID 后才执行。最新观察必须送达下一次模型请求，查询被截断不再被误当成整个结果已移出上下文。正式协议版本为 investigation-v2。
+
+`probe-d5eed01cbd2045cd9ed34863ef7f5cbc` 使用显式 24k/8 决策配置，实际经过模型规划、符号纠错、图补查、计划修订与回答，计划修订次数 1。它是开发证据，不与默认 12k 条件混算。`probe-c768be72b2004f2eb9d32fe457b1867d` 的两条默认预算测试反馈任务均产出引用有效答案。当前 v2 后端回归为 182 passed，日志 `artifacts/agent-upgrade/backend-investigation-v2.log`。
+
+仍保留一个重要负例：`probe-69e2b13ec5b3414da635cc148d4c085a` 的回答引用有效，却错误猜测未读取的 Base 行为。这说明 ID/hash 校验不能替代语义评测；后续增加了两侧源码优先保留和最终回答空间预留，也不据此宣称语义错误已经完全消除。
+
 ## 连续执行信息
 
 - 当前分支：`zhangshijie/agent-investigation`；原始基线 `8630a351c7efb083ce393a980bbf13eeaf7a5589`。

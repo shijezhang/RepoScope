@@ -39,6 +39,8 @@ class ScriptedProvider:
 
 @pytest.fixture
 def investigation(store, git_repo):
+    # Most tests isolate execution/recovery. Default model planning is exercised separately.
+    store.settings.agent_features = {"planning": False}
     repo, commit, _ = git_repo
     base_sha = commit(
         {
@@ -492,3 +494,144 @@ def test_missing_report_is_recovered_from_scoped_executor_records(store, investi
     assert comparison["recovered_from_executor"]
     assert comparison["comparison"]["tests"][0]["finding"] == "suspected_regression"
     assert not reconcile_validation(store, run_id, "recovery-owner")
+
+
+def test_new_graph_facts_count_as_progress_even_when_source_is_already_known(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    snapshot = store.snapshot(investigation["head"]["snapshot_id"])
+    target = next(symbol for symbol in snapshot.symbols if symbol.qualname == "total")
+    result = runtime.registry.invoke(
+        "get_neighbors", {"snapshot_id": snapshot.snapshot_id, "symbol_id": target.symbol_id}, "graph-read"
+    )
+    assert result.status == "ok" and result.data["relations"]
+    runtime.save(phase="assess", latest=result.model_dump(), evidence_seen=result.evidence_ids, no_progress=1)
+    runtime.step()
+    assert runtime.state["no_progress"] == 0
+    assert runtime.state["graph_facts_seen"]
+    runtime.save(phase="assess")
+    runtime.step()
+    assert runtime.state["no_progress"] == 1
+
+
+def test_partial_query_results_are_not_confused_with_offloaded_payloads(store, investigation):
+    from reposcope.agent.contracts import AgentAnswer
+    from reposcope.agent.working_context import prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime.state["history"] = [
+        {
+            "call_id": "partial",
+            "tool": "get_neighbors",
+            "arguments": {},
+            "summary": "Bounded graph",
+            "result": {
+                "status": "ok",
+                "data": {"relations": [], "truncated": True},
+                "truncated": True,
+                "payload_offloaded": False,
+                "artifact_id": "a" * 64,
+                "evidence_ids": [],
+            },
+        }
+    ]
+    wire, _ = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        24000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["history"][0]["result"]["data"]["truncated"] is True
+
+
+def test_mutable_test_plan_cache_is_bound_to_report_revision(store, investigation):
+    run_id, plan_id = investigation["run_id"], investigation["test_plan"]["plan_id"]
+    candidates = {"tool": "get_test_candidates", "arguments": {"run_id": run_id}, "summary": "Read plan"}
+    validate = {"tool": "run_tests", "arguments": {"run_id": run_id, "plan_id": plan_id}, "summary": "Validate"}
+
+    def execute():
+        report = copy.deepcopy(investigation)
+        report["revision"] += 1
+        report["test_plan"].update(status="completed", nodeids=["test_x"])
+        report["executions"] = [
+            {
+                "kind": "comparison",
+                "execution_id": run_id,
+                "comparison": {"comparable": True, "tests": [{"finding": "passed_both"}]},
+            }
+        ]
+        store.update(run_id, "analyzing", result=report)
+
+    result = AgentRuntime(
+        store,
+        investigation,
+        ScriptedProvider([candidates, validate, candidates, answer(investigation)]),
+        execute,
+        allow_tests=True,
+    ).run()
+    plans = [row for row in result["tool_calls"] if row["tool"] == "get_test_candidates"]
+    assert len(plans) == 2
+    assert plans[0]["result"]["data"]["collection_required"] is True
+    assert plans[1]["result"]["status"] == "ok"
+    assert plans[1]["result"]["data"]["status"] == "completed"
+
+
+def test_graph_tools_expose_dynamic_unknowns_without_inventing_edges(store, investigation, git_repo):
+    from reposcope.agent.tools import ToolExecutor, ToolRegistry
+
+    repo, commit, _ = git_repo
+    head_sha = commit({"dynamic.py": "import calc\ndef indirect(x):\n    return getattr(calc, 'total')(x)\n"})
+    head = build_snapshot(store, repo, head_sha)
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    report = analyze(store, repo, base, head, "dynamic-tools", question="Inspect dynamic dispatch")
+    symbol = next(symbol for symbol in head.symbols if symbol.qualname == "indirect")
+    registry = ToolRegistry(ToolExecutor(store, report, provider=object()))
+    result = registry.invoke(
+        "get_neighbors",
+        {"snapshot_id": head.snapshot_id, "symbol_id": symbol.symbol_id, "direction": "outgoing"},
+        "dynamic-read",
+    )
+    assert result.status == "ok"
+    assert result.data["unresolved_total"] > 0
+    assert not result.data["relations"]
+    assert result.evidence_ids
+
+
+@pytest.mark.parametrize("backend", ["durable", "langgraph"])
+def test_default_planning_creates_a_model_plan_before_investigation(store, investigation, backend):
+    from reposcope.agent.planner import initial_plan
+
+    if backend == "langgraph":
+        pytest.importorskip("langgraph")
+    store.settings.agent_features = {}
+    provider = ScriptedProvider(
+        [
+            {"tool": "update_plan", "arguments": initial_plan(investigation), "summary": "Plan investigation"},
+            answer(investigation),
+        ]
+    )
+    result = AgentRuntime(store, investigation, provider, backend=backend).run()
+    assert [row["tool"] for row in result["tool_calls"]] == ["update_plan", "finish"]
+    assert result["metadata"]["agent"]["plan"]["hypotheses"]
+    assert provider.calls[0]["_response_kind"] == "plan"
+
+
+def test_typed_reference_handles_roundtrip_and_reject_cross_kind():
+    from reposcope.agent.references import ReferenceCodec
+
+    codec = ReferenceCodec()
+    original = {
+        "snapshot_id": "snapshot-hash",
+        "symbol_id": "symbol-hash",
+        "evidence_ids": ["evidence-hash"],
+        "source": "do not rewrite S1 inside source text",
+    }
+    encoded = codec.transform(original)
+    assert encoded["symbol_id"] == "S1" and encoded["evidence_ids"] == ["E1"]
+    assert ReferenceCodec(codec.references).transform(encoded, decode=True) == original
+    with pytest.raises(RepoScopeError, match="Use S"):
+        codec.transform({"symbol_id": "E1"}, decode=True)
+    with pytest.raises(RepoScopeError, match="does not exist"):
+        ReferenceCodec().transform({"symbol_id": "S1"}, decode=True)

@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     root = ROOT / "artifacts/agent-upgrade" / ("recovery-" + uuid.uuid4().hex)
-    store = Store(Settings(home=root / "state", lease_seconds=2))
+    store = Store(Settings(home=root / "state", lease_seconds=2, agent_features={"planning": False}))
     case = locate_case("fixture-01")
     repo = {"repo_id": "fixture-01", "path": str(ROOT / case["replay_repository"]), "profile_id": "fixture"}
     store.put("repositories", repo["repo_id"], repo)

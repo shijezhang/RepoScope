@@ -16,6 +16,10 @@ uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA
 
 默认累计 12000 tokens、最多 6 次模型决策、12 个工具动作、一次双侧测试；新回答协议预留每次最多 1200 输出 tokens，计入同一总预算。模型未知 tokenizer 时用保守估计，实际用量缺失时显示未知并保留预留额度。
 
+初始模型请求产生调查计划，后续按证据与预算决定是否重规划；低预算优先留出最终回答空间。复杂调查可通过服务端 `REPOSCOPE_AGENT_BUDGET_CONFIG` 指向 JSON，例如 `{"tokens":24000,"decisions":8,"active_seconds":60,"output_tokens":1200}`。此配置只在新任务启动时冻结，模型和继续请求不能自行扩额。对照实验必须使用相同配置，不能混算不同预算。
+
+模型侧使用本任务内的带类型短引用（S 为符号、E 为源码证据、V 为快照、X 为执行）。所有工具执行前都还原并校验完整 ID；报告仍使用 canonical ID、SHA 与 evidence hash。短引用不跨任务复用。
+
 ## 测试与继续
 
 `--allow-tests` 授权本分析在已有服务端 Docker profile 下进行一次验证。没有授权时，Agent 可以请求验证并暂停；工作台显示具体范围，批准后由 worker 从同一检查点继续。

@@ -30,9 +30,12 @@ def validate_plan(store, report, plan):
     for hypothesis in plan.hypotheses:
         for eid in hypothesis.evidence_ids + hypothesis.counterevidence_ids:
             validate_evidence(store, report, eid)
-        if hypothesis.status == "supported" and not hypothesis.evidence_ids:
+        known_executions = {(row.get("execution_id"), row.get("kind")) for row in report.get("executions", [])}
+        if any((ref.execution_id, ref.kind) not in known_executions for ref in hypothesis.execution_refs):
+            raise RepoScopeError("invalid_execution", "Plan refers to an execution outside this report")
+        if hypothesis.status == "supported" and not (hypothesis.evidence_ids or hypothesis.execution_refs):
             raise RepoScopeError("invalid_plan", "Supported hypothesis requires evidence")
-        if hypothesis.status == "contradicted" and not hypothesis.counterevidence_ids:
+        if hypothesis.status == "contradicted" and not (hypothesis.counterevidence_ids or hypothesis.execution_refs):
             raise RepoScopeError("invalid_plan", "Contradicted hypothesis requires counterevidence")
     return plan
 
