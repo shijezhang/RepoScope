@@ -1,0 +1,59 @@
+# 使用 RepoScope 调查 Agent
+
+当前是增量开发能力，效果状态以 [阶段记录](agent-upgrade-progress-2026-09-19.md) 为准。固定分析仍是默认入口。
+
+## 启动
+
+配置模型使用现有 `REPOSCOPE_LLM_CONFIG` 或环境变量；配置文件与凭据不提交。新协议默认 JSON 模式；服务明确支持原生函数调用时可设置 `REPOSCOPE_LLM_TOOL_MODE=native`。
+
+```bash
+uv sync --frozen --extra agent --extra dev
+uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA \
+  --agent --agent-backend langgraph --question "哪些调用方可能受到影响？哪些行为仍未验证？"
+```
+
+不安装 LangGraph 扩展时可以使用 `--agent-backend durable`。`legacy` 保留旧决策循环用于对照。三种入口都复用现有图、快照和执行器。
+
+默认累计 12000 tokens、最多 6 次模型决策、12 个工具动作、一次双侧测试；新回答协议预留每次最多 1200 输出 tokens，计入同一总预算。模型未知 tokenizer 时用保守估计，实际用量缺失时显示未知并保留预留额度。
+
+## 测试与继续
+
+`--allow-tests` 授权本分析在已有服务端 Docker profile 下进行一次验证。没有授权时，Agent 可以请求验证并暂停；工作台显示具体范围，批准后由 worker 从同一检查点继续。
+
+```bash
+uv run --frozen --extra agent reposcope agent-status RUN_ID
+uv run --frozen --extra agent reposcope agent-resume RUN_ID VERSION \
+  --action approve --scope-hash PENDING_SCOPE_HASH
+uv run --frozen --extra agent reposcope worker
+```
+
+拒绝使用 `--action deny`；普通中断使用 `--action continue`。继续请求使用状态版本，重复请求不会创建第二次执行。执行结果不明确时先核对，不能用继续按钮绕过幂等检查。代码或模型配置变化时，旧 checkpoint 会拒绝直接恢复，需要新任务或显式迁移。
+
+等待授权与 `completed` 不同；任务完成也不代表报告完整。引用校验只验证来源与版本，不证明自然语言解释正确。
+
+## 检索与上下文
+
+默认使用基础检索。强检索需先准备本地模型和完整发布索引，再在服务端 home 下创建 `retrieval-profiles/PROFILE.json`，指定 `mode=strong`、`publication_profile` 与已有模型清单对象 `models`，并设置 `REPOSCOPE_AGENT_RETRIEVAL_PROFILE=PROFILE`。
+
+运行开始冻结两侧 publication ID；后续发布指针变化不会改变该调查的查询版本。找不到对应完整强索引或模型不能加载时，报告明确记录基础检索回退。不会在线下载权重。
+
+大结果存入本地内容寻址 artifact，模型通过引用回读。追问创建关联子任务；父报告不变，切换 SHA 不继承旧测试结论。
+
+## 回放与观测
+
+```bash
+uv run --frozen reposcope agent-replay RUN_ID --output artifacts/replay.json
+uv run --frozen reposcope agent-export-trace RUN_ID artifacts/trace.otlp.json
+```
+
+回放读取已记录的动作、结构化输出与输入 artifact，不发送新模型请求、不执行测试。无效模型响应只保存诊断，不保存推理正文。
+
+OTLP 默认仅保存本地 JSON。显式 `--endpoint` 才发送元数据到配置的 collector；不导出源码、prompt、工具参数或凭据。鉴权头可通过 `REPOSCOPE_OTLP_HEADERS` 的 JSON 配置，失败只返回错误类型，原报告不变。collector/Langfuse 的实际部署联调仍需按环境验证。
+
+可在服务端 home 下提供 `model-prices.json`：包含三字母 `currency`，及按模型名映射的 `models`，每项给出 `input_per_million`、`output_per_million`。费用是带配置 hash 的估算；用量或价格未知时不输出假精确值。
+
+## 评测边界
+
+`benchmarks/runners/agent_experiment_matrix.py` 提供独立状态、固定预算、随机顺序和重复运行的工程对照。它不把工具调用成功、合法引用或 worker 完成直接当作业务成功。
+
+正式评分入口 `benchmarks/runners/agent_evaluation.py --formal` 要求独立人工语义复核、来源分组确认及绑定 report hash 的答案复核。当前待审开发包尚未满足这个门槛；不能从它宣称准确率或 Agent 收益。

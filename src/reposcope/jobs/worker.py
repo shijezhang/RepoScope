@@ -96,26 +96,77 @@ class Worker:
                     snap = build_snapshot(self.store, repo, resolve(root, p["commit"]), cancelled=cancelled)
                     result = {"snapshot_id": snap.snapshot_id, "status": snap.status, "stats": snap.stats}
                 else:
-                    b, h = comparison(root, p["base"], p["head"], p.get("mode", "direct"))
-                    base = build_snapshot(self.store, repo, b, cancelled=cancelled)
-                    if cancelled():
-                        raise RepoScopeError("cancelled", "Cancelled during preparation")
-                    head = build_snapshot(self.store, repo, h, cancelled=cancelled)
-                    self.store.update(jid, "analyzing", "Comparing both immutable snapshots", owner=self.owner)
-                    result = analyze(self.store, repo, base, head, jid, p.get("mode", "direct"), p.get("question", ""))
-                    self.store.update(jid, "analyzing", "Deterministic report saved", result=result, owner=self.owner)
+                    from reposcope.agent.state import AgentJournal
+
+                    resumable = p.get("agent") and p.get("agent_backend", "legacy") != "legacy"
+                    existing_state = AgentJournal(self.store).load(jid) if resumable else None
+                    if existing_state and job["report"]:
+                        result = job["report"]
+                    else:
+                        b, h = comparison(root, p["base"], p["head"], p.get("mode", "direct"))
+                        base = build_snapshot(self.store, repo, b, cancelled=cancelled)
+                        if cancelled():
+                            raise RepoScopeError("cancelled", "Cancelled during preparation")
+                        head = build_snapshot(self.store, repo, h, cancelled=cancelled)
+                        self.store.update(jid, "analyzing", "Comparing both immutable snapshots", owner=self.owner)
+                        result = analyze(
+                            self.store, repo, base, head, jid, p.get("mode", "direct"), p.get("question", "")
+                        )
+                        self.store.update(
+                            jid, "analyzing", "Deterministic report saved", result=result, owner=self.owner
+                        )
+
+                    runtime = None
 
                     def execute_validation():
+                        validation_cancelled = runtime.validation_cancelled if runtime is not None else cancelled
+                        validation_payload = {"run_id": jid, "plan_id": result["test_plan"]["plan_id"]}
+                        if runtime is not None and runtime.current_validation_scope:
+                            validation_payload["expected_profile_hash"] = runtime.current_validation_scope[
+                                "profile_hash"
+                            ]
+
+                        def validation_stop_reason():
+                            return stop_reason() or ("budget_exceeded" if validation_cancelled() else None)
+
                         self.tests(
-                            jid, {"run_id": jid, "plan_id": result["test_plan"]["plan_id"]}, cancelled, stop_reason
+                            jid,
+                            validation_payload,
+                            validation_cancelled,
+                            validation_stop_reason,
                         )
                         self.store.update(jid, "analyzing", "Validation feedback saved", owner=self.owner)
 
                     if p.get("agent") and not cancelled():
                         self.store.update(jid, "retrieving", "Looking up evidence gaps", owner=self.owner)
-                        result = Controller(
-                            self.store, result, test_executor=execute_validation if p.get("allow_tests") else None
-                        ).run(cancelled)
+                        if resumable:
+                            from reposcope.agent.runtime import AgentRuntime
+
+                            runtime = AgentRuntime(
+                                self.store,
+                                result,
+                                test_executor=execute_validation,
+                                allow_tests=p.get("allow_tests", False),
+                                backend=p["agent_backend"],
+                                cancelled=cancelled,
+                                stop_reason=stop_reason,
+                            )
+                            result = runtime.run()
+                            phase = result["metadata"]["agent"]["phase"]
+                            if phase in {"await_input", "needs_attention"}:
+                                self.store.update(
+                                    jid,
+                                    "awaiting_input" if phase == "await_input" else "needs_attention",
+                                    "Investigation saved; worker released",
+                                    result=result,
+                                    owner=self.owner,
+                                )
+                                self.store.release(jid, self.owner)
+                                return True
+                        else:
+                            result = Controller(
+                                self.store, result, test_executor=execute_validation if p.get("allow_tests") else None
+                            ).run(cancelled)
                     elif p.get("allow_tests") and not cancelled():
                         execute_validation()
                         result = self.store.job(jid)["report"]
@@ -261,6 +312,14 @@ class Worker:
             raise RepoScopeError("invalid_plan", "Test plan is no longer current")
         repo = self.store.get("repositories", report["repo_id"])
         runner = TestRunner(self.store)
+        if payload.get("expected_profile_hash"):
+            from reposcope.models import digest
+
+            frozen_profile = runner.profile(repo)
+            if digest(frozen_profile) != payload["expected_profile_hash"]:
+                raise RepoScopeError("execution_scope_changed", "Execution profile changed after authorization")
+            # Every collection/run in this validation uses exactly this authorized profile.
+            runner.profile = lambda _repo: frozen_profile
         base, head = (self.store.snapshot(report[s]["snapshot_id"]) for s in ["base", "head"])
         self.store.update(jid, "testing", "Collecting tests in the registered isolated environment", owner=self.owner)
         collection = runner.collect(head, repo, jid + "-collect-head", cancelled)

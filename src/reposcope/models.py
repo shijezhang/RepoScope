@@ -58,6 +58,8 @@ class AnalysisInput(BaseModel):
     question: str = Field(default="", max_length=4000)
     agent: bool = False
     allow_tests: bool = False
+    agent_backend: Literal["legacy", "durable", "langgraph"] = "durable"
+    parent_run_id: str | None = None
 
 
 class RegisterInput(BaseModel):

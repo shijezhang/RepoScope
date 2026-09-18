@@ -1001,3 +1001,23 @@ footer > span {
   font-size: 12px;
   font-weight: 500;
 }
+.agent-panel { margin: 22px 0; padding: 26px; }
+.agent-panel h3 { font-size: 16px; margin: 14px 0; }
+.agent-panel p, .agent-panel li { line-height: 1.7; overflow-wrap: anywhere; }
+.agent-stats { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 14px 0; color: #65778a; font-size: 12px; }
+.agent-stats strong { color: #214e7a; margin-left: 6px; }
+.agent-approval { background: #fbf3e1; border: 1px solid #e8d5a9; border-radius: 8px; padding: 16px; margin: 16px 0; }
+.agent-answer { background: #f4f8fc; border-left: 3px solid #214e7a; padding: 8px 20px 16px; margin: 18px 0; }
+.agent-claim { padding: 4px 0 12px; border-bottom: 1px solid #dfe7ef; }
+.agent-plan, .agent-timeline { border-top: 1px solid #e4eaf0; padding: 18px 0; }
+.agent-panel summary { cursor: pointer; font-weight: 600; }
+.agent-hypothesis { padding: 12px 0; }
+.agent-hypothesis strong { font-size: 13px; margin-right: 10px; }
+.agent-hypothesis li { color: #65778a; font-size: 12px; }
+.agent-timeline ol { list-style: none; padding: 0; max-height: 380px; overflow: auto; }
+.agent-timeline li { display: flex; gap: 20px; padding: 12px 0; border-bottom: 1px solid #eef2f6; font-size: 12px; }
+.agent-timeline time { color: #65778a; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.agent-timeline small { display: inline-block; color: #65778a; margin-right: 8px; }
+.agent-followup { display: grid; gap: 12px; border-top: 1px solid #e4eaf0; padding-top: 20px; }
+.agent-followup label { display: grid; gap: 8px; font-size: 12px; }
+.agent-followup textarea { min-height: 80px; resize: vertical; }

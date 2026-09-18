@@ -148,7 +148,12 @@ class Store:
                 (now,),
             ).fetchall()
             for row in stale:
-                can_execute = row["kind"] == "test" or json.loads(row["payload"]).get("allow_tests", False)
+                payload = json.loads(row["payload"])
+                can_execute = (
+                    row["kind"] == "test"
+                    or payload.get("allow_tests", False)
+                    or (payload.get("agent") and payload.get("agent_backend", "legacy") != "legacy")
+                )
                 state = "interrupted" if can_execute else "cancelled" if row["cancel"] else "queued"
                 if can_execute:
                     db.execute("INSERT OR IGNORE INTO recovery VALUES(?,?,?)", (row["id"], "pending", "{}"))
@@ -196,9 +201,13 @@ class Store:
             return
         with self.connect() as db:
             db.execute("UPDATE jobs SET cancel=1 WHERE id=?", (jid,))
-            if job["state"] == "queued":
+            if job["state"] in {"queued", "awaiting_input", "needs_attention"}:
                 db.execute("UPDATE jobs SET state='cancelled' WHERE id=?", (jid,))
             self._event(db, jid, "cancel_requested", "Cancellation requested; waiting for resource cleanup")
+
+    def release(self, jid, owner):
+        with self.connect() as db:
+            db.execute("UPDATE jobs SET owner=NULL,lease=NULL WHERE id=? AND owner=?", (jid, owner))
 
     def events(self, jid, after=0):
         with self.connect() as db:

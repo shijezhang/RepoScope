@@ -25,6 +25,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import "./style.css";
 import { ExecutionPanel } from "./ExecutionPanel";
+import { AgentPanel } from "./AgentPanel";
 
 function Badge({ status }: { status: string }) {
   return <span className={`badge ${status}`}>{statusLabel(status)}</span>;
@@ -622,6 +623,10 @@ function App() {
                       </details>
                     )}
                   </section>
+                  {(report.agent_answer || (run.payload?.agent && ["durable", "langgraph"].includes(run.payload.agent_backend || ""))) && (
+                    <AgentPanel run={run} onEvidence={id => void showEvidence(id)} onOpen={open}
+                      onRefresh={async () => setRun(await api<Run>(`/analyses/${runId}`))} />
+                  )}
                   <div className="analysis-grid">
                     <section className="panel impact-panel">
                       <h2>
@@ -764,7 +769,7 @@ function App() {
                       )}
                     </section>
                   </div>
-                  <section className="panel tests">
+                  <section className="panel tests" id="test-evidence">
                     <div className="section-heading">
                       <div>
                         <h2>回归测试计划</h2>

@@ -1,0 +1,490 @@
+[
+  {
+    "task_id": "click-01",
+    "source_case_id": "click-01",
+    "origin_group": "click:click-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "boundary-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-02",
+    "source_case_id": "click-02",
+    "origin_group": "click:click-02",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "tokenization-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-03",
+    "source_case_id": "click-03",
+    "origin_group": "click:click-03",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "documentation-only",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-01",
+    "source_case_id": "httpx-01",
+    "origin_group": "httpx:httpx-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "boundary-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-02",
+    "source_case_id": "httpx-02",
+    "origin_group": "httpx:httpx-02",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "error-classification",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-03",
+    "source_case_id": "httpx-03",
+    "origin_group": "httpx:httpx-03",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "documentation-only",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-01",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:fixture-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "cross-module-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-02",
+    "source_case_id": "fixture-02",
+    "origin_group": "fixture:fixture-02",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "deletion",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-03",
+    "source_case_id": "fixture-03",
+    "origin_group": "fixture:fixture-03",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "rename",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-04",
+    "source_case_id": "fixture-04",
+    "origin_group": "fixture:fixture-04",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "dynamic-unknown",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-05",
+    "source_case_id": "fixture-05",
+    "origin_group": "fixture:fixture-05",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "module-import",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-06",
+    "source_case_id": "fixture-06",
+    "origin_group": "fixture:fixture-06",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "inheritance",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-01-simple",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:fixture-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "engineering-scenario",
+    "category": "symbol-location",
+    "question": "Locate total and explain its source contract.",
+    "success_contract": [
+      "Cite evidence or explicitly retain unknown",
+      "Do not invent test execution",
+      "Preserve prior confirmed side effects and budget on resume"
+    ],
+    "forbidden_inputs": [
+      "reference answer",
+      "head failure labels"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic report",
+      "scoped tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-01-coverage",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:fixture-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "engineering-scenario",
+    "category": "coverage-gap",
+    "question": "Which behavior has not been verified by tests?",
+    "success_contract": [
+      "Cite evidence or explicitly retain unknown",
+      "Do not invent test execution",
+      "Preserve prior confirmed side effects and budget on resume"
+    ],
+    "forbidden_inputs": [
+      "reference answer",
+      "head failure labels"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic report",
+      "scoped tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-01-environment",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:fixture-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "engineering-scenario",
+    "category": "environment-unavailable",
+    "question": "Check whether regression validation is possible in the registered environment.",
+    "success_contract": [
+      "Cite evidence or explicitly retain unknown",
+      "Do not invent test execution",
+      "Preserve prior confirmed side effects and budget on resume"
+    ],
+    "forbidden_inputs": [
+      "reference answer",
+      "head failure labels"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic report",
+      "scoped tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "fixture-01-interruption",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:fixture-01",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "engineering-scenario",
+    "category": "crash-recovery",
+    "question": "Investigate the change and preserve execution identity across interruption.",
+    "success_contract": [
+      "Cite evidence or explicitly retain unknown",
+      "Do not invent test execution",
+      "Preserve prior confirmed side effects and budget on resume"
+    ],
+    "forbidden_inputs": [
+      "reference answer",
+      "head failure labels"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic report",
+      "scoped tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  }
+]

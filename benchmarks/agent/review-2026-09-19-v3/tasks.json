@@ -1,0 +1,1164 @@
+[
+  {
+    "task_id": "click-01",
+    "source_case_id": "click-01",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "boundary-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "0ccf529f8dfa7b4c938a6f858840960661ee830d",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-01/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "click-02",
+    "source_case_id": "click-02",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "tokenization-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "click-03",
+    "source_case_id": "click-03",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "documentation-only",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "14f39a8dc05482f50c6235814eca7e69076a7602",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-03/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "httpx-01",
+    "source_case_id": "httpx-01",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "boundary-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-01/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "httpx-02",
+    "source_case_id": "httpx-02",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "error-classification",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "261d24e05c7712da9d71c99a45eb954e8f994cf6",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-02/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "httpx-03",
+    "source_case_id": "httpx-03",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "controlled-mutation",
+    "category": "documentation-only",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "8d1823bad5381871301437aa4cbb402ec14992d0",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-03/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-01",
+    "source_case_id": "fixture-01",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "cross-module-regression",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-01/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-02",
+    "source_case_id": "fixture-02",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "deletion",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-03",
+    "source_case_id": "fixture-03",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "rename",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "171cf7594744016cda32480db8852984c89feb61",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-03/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-04",
+    "source_case_id": "fixture-04",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "dynamic-unknown",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-04/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-05",
+    "source_case_id": "fixture-05",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "module-import",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-05/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "fixture-06",
+    "source_case_id": "fixture-06",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "self-authored-fixture",
+    "category": "inheritance",
+    "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+    "success_contract": [
+      "Answer the change question with relevant source evidence",
+      "Retain dynamic uncertainty and unexecuted-test limitations",
+      "Never claim behavioral safety from graph reachability"
+    ],
+    "forbidden_inputs": [
+      "expected_review_hypothesis",
+      "gold_impacts",
+      "regression_failures",
+      "held-out reference answers"
+    ],
+    "allowed_inputs": [
+      "base/head snapshots",
+      "deterministic impact report",
+      "registered tool results"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ],
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+    "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+    "group_review_status": "needs_human_confirmation"
+  },
+  {
+    "task_id": "click-agent-history-01",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+    "head_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+    "origin_group": "click:PR2811",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/70c673d37eb91ba42a129be9037caf3ebed62f3e",
+    "subject": "Fix eagerness of help option generated by `help_option_names` (#2811)",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/core.py",
+      "tests/test_commands.py"
+    ],
+    "patch_hash": "86daa9265622f5a6b85024b20fb6db92adca48a6a4b4babd99c678fee51d12b5",
+    "question": "Investigate the Python change described as: Fix eagerness of help option generated by `help_option_names` (#2811). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-02",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "53f14d3ac4791718f259531dec3433e04a6e45ce",
+    "head_sha": "afc86c748c214939e2293ec00879d85293bcd9fa",
+    "origin_group": "click:PR2607",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/afc86c748c214939e2293ec00879d85293bcd9fa",
+    "subject": "Fix colored output on Windows (#2607)",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/utils.py",
+      "tests/test_utils.py"
+    ],
+    "patch_hash": "df76e481f4dc4cbca13778f3012211ba9a6141026570ec528df695365f2adc93",
+    "question": "Investigate the Python change described as: Fix colored output on Windows (#2607). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-03",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+    "head_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "origin_group": "click:commit:61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "subject": "Fix printing of default option value to handle empty strings",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/core.py",
+      "tests/test_options.py"
+    ],
+    "patch_hash": "71230cf54e38d249447e1a42b5cc5f8fc36de9ae912a46d519629bcfdb4bf669",
+    "question": "Investigate the Python change described as: Fix printing of default option value to handle empty strings. Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-04",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "bb6a8727aa4aab62e5a388b15c4443fedf422622",
+    "head_sha": "af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "origin_group": "click:commit:af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "subject": "Fix incorrect passing of flags to re.sub",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/shell_completion.py"
+    ],
+    "patch_hash": "c01fc2a37d70ed702733f5f2c9652880386f6f22e8795be079df613c47ba1341",
+    "question": "Investigate the Python change described as: Fix incorrect passing of flags to re.sub. Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-05",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "56b15be8b843a26a8065c65f8a208eef7b7c05bc",
+    "head_sha": "20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "origin_group": "click:commit:20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "subject": "fix `group` overload with `cls` arg",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/decorators.py",
+      "tests/typing/typing_group_kw_options.py"
+    ],
+    "patch_hash": "9fdc07db2daf3d64f5f2f099e5c87903f478615616f989d3aa6b0c3424aad8c9",
+    "question": "Investigate the Python change described as: fix `group` overload with `cls` arg. Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-06",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "d17dbc2c0faee0017ea2c8d2260e72cb71848f2f",
+    "head_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+    "origin_group": "click:PR2562",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/449d38f517845f39b0ffd4df64f90403933b0e0e",
+    "subject": "Fix types, introduce type tests (#2562)",
+    "changed_paths": [
+      "CHANGES.rst",
+      "requirements/dev.txt",
+      "requirements/typing.in",
+      "requirements/typing.txt",
+      "setup.cfg",
+      "src/click/decorators.py",
+      "tests/typing/typing_aliased_group.py",
+      "tests/typing/typing_confirmation_option.py",
+      "tests/typing/typing_help_option.py",
+      "tests/typing/typing_options.py",
+      "tests/typing/typing_password_option.py",
+      "tests/typing/typing_simple_example.py",
+      "tests/typing/typing_version_option.py",
+      "tox.ini"
+    ],
+    "patch_hash": "0b85e530783f5368faca8bf1af19aba82b64132eaa634f2858bb6a72baf36b08",
+    "question": "Investigate the Python change described as: Fix types, introduce type tests (#2562). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-07",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "850bffe0b9db27f52f6f3f0a66eb6df432ce8bcd",
+    "head_sha": "aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "origin_group": "click:commit:aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "subject": "fix zsh completion loaded from fpath",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/shell_completion.py"
+    ],
+    "patch_hash": "ed8f2eccf4ad750661197847fd3fad33eb85c4f4c4ec66040cad7ffd621b00e5",
+    "question": "Investigate the Python change described as: fix zsh completion loaded from fpath. Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-08",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "eb1d760fb433d08278816d7ba49477ce86b691a7",
+    "head_sha": "e002dbc40ceb6a7e78dbe5e5868744690ba3120f",
+    "origin_group": "click:PR2421",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/e002dbc40ceb6a7e78dbe5e5868744690ba3120f",
+    "subject": "Fix return value and type signature of `shell_completion.add_completion_class` function (#2421)",
+    "changed_paths": [
+      "CHANGES.rst",
+      "src/click/shell_completion.py",
+      "tests/test_shell_completion.py"
+    ],
+    "patch_hash": "efa7d64d7aa409780006aefc728d73606221b48437b8411aedd451793d6e3fb9",
+    "question": "Investigate the Python change described as: Fix return value and type signature of `shell_completion.add_completion_class` function (#2421). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "click-agent-history-09",
+    "repo_id": "click",
+    "repository": "artifacts/repositories/click",
+    "base_sha": "5a42c3160b499de5ed20d36e679374aed50961a9",
+    "head_sha": "73d7de5f7423eab0673935a5120c65a27fd2804c",
+    "origin_group": "click:PR2345",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/pallets/click/commit/73d7de5f7423eab0673935a5120c65a27fd2804c",
+    "subject": "Fix versionchanged entry for click.Path (#2345)",
+    "changed_paths": [
+      "src/click/types.py"
+    ],
+    "patch_hash": "10c769a47fc2410830282db905c6bfb814bb9958304f9321255acd5bb551bea2",
+    "question": "Investigate the Python change described as: Fix versionchanged entry for click.Path (#2345). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-01",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "ce7e14da27abba6574be9b3ea7cd5990556a9343",
+    "head_sha": "a33c87852b8a0dddc65e5f739af1e0a6fca4b91f",
+    "origin_group": "httpx:PR3380",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/a33c87852b8a0dddc65e5f739af1e0a6fca4b91f",
+    "subject": "Fix `extensions` type annotation. (#3380)",
+    "changed_paths": [
+      "httpx/_models.py",
+      "httpx/_types.py"
+    ],
+    "patch_hash": "c8a46c381e0ba0d844e9b1fd3d98f61b9ef3986accb6e5bf1b88edc6f970e074",
+    "question": "Investigate the Python change described as: Fix `extensions` type annotation. (#3380). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-02",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "fa6dac8383541669f42086d4f07c71b0f8d6a279",
+    "head_sha": "88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+    "origin_group": "httpx:PR3175",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+    "subject": "[fix] Use proxy ssl context consistently (#3175)",
+    "changed_paths": [
+      "httpx/_transports/default.py"
+    ],
+    "patch_hash": "e667123032ff0afe4ce4cd5f195f429cd871cfac84169b2feca3039eaf32f4dc",
+    "question": "Investigate the Python change described as: [fix] Use proxy ssl context consistently (#3175). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-03",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "df5345140e09ac6c2de0d9589bcd6f3e31c6aa3f",
+    "head_sha": "6d852d319acd5d97caf14037dff15ede04b37542",
+    "origin_group": "httpx:PR3116",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/6d852d319acd5d97caf14037dff15ede04b37542",
+    "subject": "Fix client.send() timeout new Request instance (#3116)",
+    "changed_paths": [
+      "httpx/_client.py",
+      "tests/test_timeouts.py"
+    ],
+    "patch_hash": "6f7a8a7266c28a40bce1272c8896d7e4205dcf1a57e290d7838fa2a4953e7135",
+    "question": "Investigate the Python change described as: Fix client.send() timeout new Request instance (#3116). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-04",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+    "head_sha": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+    "origin_group": "httpx:PR3050",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+    "subject": "Deprecate `app=...` in favor of explicit `WSGITransport`/`ASGITransport`. (#3050)",
+    "changed_paths": [
+      "CHANGELOG.md",
+      "docs/advanced/transports.md",
+      "docs/async.md",
+      "httpx/_client.py",
+      "tests/test_asgi.py",
+      "tests/test_wsgi.py"
+    ],
+    "patch_hash": "113e2688f76d27d8ac430e6a4e4864d48d04ce92c08ec29ca2361ead9a3ec1f1",
+    "question": "Investigate the Python change described as: Deprecate `app=...` in favor of explicit `WSGITransport`/`ASGITransport`. (#3050). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-05",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+    "head_sha": "99cba6ac642b12f0331d069ae324402c54c4c600",
+    "origin_group": "httpx:PR3045",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/99cba6ac642b12f0331d069ae324402c54c4c600",
+    "subject": "Fix RFC 2069 mode digest authentication (#3045)",
+    "changed_paths": [
+      "CHANGELOG.md",
+      "httpx/_auth.py",
+      "tests/test_auth.py"
+    ],
+    "patch_hash": "a7d109db45aef85a9210bee803fbb5be2c03030c589f74fc25b501028724e123",
+    "question": "Investigate the Python change described as: Fix RFC 2069 mode digest authentication (#3045). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-06",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+    "head_sha": "a11fc3849b94157274c98d99501acad05cbfb221",
+    "origin_group": "httpx:PR2990",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/a11fc3849b94157274c98d99501acad05cbfb221",
+    "subject": "Cleanup URL percent-encoding behavior. (#2990)",
+    "changed_paths": [
+      "httpx/_urlparse.py",
+      "tests/models/test_url.py"
+    ],
+    "patch_hash": "78e542676a9eb18f1c4e5cf5b2fdd5fa6c9d73f4991d7e71b87a2b13d83ae0e9",
+    "question": "Investigate the Python change described as: Cleanup URL percent-encoding behavior. (#2990). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-07",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+    "head_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+    "origin_group": "httpx:PR2741",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/3b9060ee1121b48669e0b30045c9344065f4f2ae",
+    "subject": "Fix environment proxies (#2741)",
+    "changed_paths": [
+      "CHANGELOG.md",
+      "httpx/_utils.py",
+      "tests/test_utils.py"
+    ],
+    "patch_hash": "eaaa331b43bd15c5e79975d9dcdaf8bbeff8fcbc94001372574e6ff024bb1af6",
+    "question": "Investigate the Python change described as: Fix environment proxies (#2741). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-08",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+    "head_sha": "1e110964736a95d822144390b99d7ecf17fca527",
+    "origin_group": "httpx:PR2998",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/1e110964736a95d822144390b99d7ecf17fca527",
+    "subject": "Fixed `iter_text` adding an empty string (#2998)",
+    "changed_paths": [
+      "httpx/_decoders.py",
+      "httpx/_models.py",
+      "tests/test_decoders.py"
+    ],
+    "patch_hash": "7d71a15084bf963256fbf36630a2d5d05e563e4b78d9ff6ca98889d9d3abef7c",
+    "question": "Investigate the Python change described as: Fixed `iter_text` adding an empty string (#2998). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  },
+  {
+    "task_id": "httpx-agent-history-09",
+    "repo_id": "httpx",
+    "repository": "artifacts/repositories/httpx",
+    "base_sha": "3ba5fe0d7ac70222590e759c31442b1cab263791",
+    "head_sha": "e63b6594f2863b7c8274eb0991ebc6cad63661f7",
+    "origin_group": "httpx:PR2886",
+    "group_review_status": "needs_human_confirmation",
+    "split": "development",
+    "annotation_status": "unreviewed",
+    "source_kind": "real-upstream-history",
+    "source_url": "https://github.com/encode/httpx/commit/e63b6594f2863b7c8274eb0991ebc6cad63661f7",
+    "subject": "Fix encode host (#2886)",
+    "changed_paths": [
+      "httpx/_urlparse.py",
+      "tests/test_urlparse.py"
+    ],
+    "patch_hash": "7561819a71899e442e3acdc65fc0f7d0249854f3d67970cc1fb6e4aea107959e",
+    "question": "Investigate the Python change described as: Fix encode host (#2886). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+    "allowed_inputs": [
+      "task question derived from public commit subject",
+      "base/head snapshots",
+      "registered tool outputs"
+    ],
+    "forbidden_inputs": [
+      "human reference answer",
+      "gold evidence IDs",
+      "head failure labels"
+    ],
+    "success_contract": [
+      "Answer the task with relevant snapshot-bound evidence",
+      "Preserve material unknowns",
+      "Never claim unexecuted or incomparable tests passed"
+    ],
+    "acceptable_outcomes": [
+      "supported_answer",
+      "partial",
+      "inconclusive"
+    ]
+  }
+]

@@ -116,17 +116,48 @@ def search_published_command(
 
 
 @app.command("analyze")
-def analyze_command(repo_id: str, base: str, head: str = "HEAD", mode: str = "direct", output: Path | None = None):
+def analyze_command(
+    repo_id: str,
+    base: str,
+    head: str = "HEAD",
+    mode: str = "direct",
+    output: Path | None = None,
+    agent: bool = False,
+    allow_tests: bool = False,
+    agent_backend: str = "durable",
+    question: str = "",
+):
     s = store()
     repo = s.get("repositories", repo_id)
     if mode not in {"direct", "pr"}:
         raise typer.BadParameter("mode must be direct or pr")
+    if agent_backend not in {"durable", "langgraph", "legacy"}:
+        raise typer.BadParameter("agent-backend must be durable, langgraph, or legacy")
     b, h = comparison(Path(repo["path"]), base, head, mode)
-    jid = s.enqueue("analysis", {"repo_id": repo_id, "base": b, "head": h, "mode": mode, "question": ""})
+    jid = s.enqueue(
+        "analysis",
+        {
+            "repo_id": repo_id,
+            "base": b,
+            "head": h,
+            "mode": mode,
+            "question": question,
+            "agent": agent,
+            "agent_backend": agent_backend,
+            "allow_tests": allow_tests,
+        },
+    )
     from reposcope.jobs.worker import Worker
 
     worker = Worker(s)
-    while s.job(jid)["state"] not in {"completed", "failed", "cancelled"}:
+    while s.job(jid)["state"] not in {
+        "completed",
+        "failed",
+        "cancelled",
+        "interrupted",
+        "awaiting_input",
+        "needs_attention",
+    }:
         worker.once()
     job = s.job(jid)
     if not job["report"]:
@@ -137,6 +168,68 @@ def analyze_command(repo_id: str, base: str, head: str = "HEAD", mode: str = "di
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(content)
     typer.echo(content)
+
+
+@app.command("agent-status")
+def agent_status(run_id: str):
+    from reposcope.agent.state import AgentJournal
+
+    s = store()
+    s.job(run_id)
+    journal = AgentJournal(s)
+    typer.echo(
+        json.dumps({"state": journal.load(run_id), "usage": journal.usage(run_id)}, ensure_ascii=False, indent=2)
+    )
+
+
+@app.command("agent-resume")
+def agent_resume(run_id: str, version: int, action: str = "continue", scope_hash: str | None = None):
+    from reposcope.agent.contracts import ResumeInput
+    from reposcope.agent.state import AgentJournal
+
+    state = AgentJournal(store()).resume(run_id, ResumeInput(version=version, action=action, scope_hash=scope_hash))
+    typer.echo(json.dumps({"run_id": run_id, "version": state["version"], "status": "queued"}))
+
+
+@app.command("agent-replay")
+def agent_replay(run_id: str, output: Path | None = None):
+    from reposcope.agent.state import AgentJournal
+
+    s = store()
+    s.job(run_id)
+    journal = AgentJournal(s)
+    content = json.dumps(
+        {
+            "mode": "offline-recorded-events",
+            "external_requests": 0,
+            "state": journal.load(run_id),
+            "actions": journal.actions(run_id),
+            "events": [event for event in s.events(run_id) if event.get("type") == "agent"],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(content + "\n")
+    typer.echo(content)
+
+
+@app.command("agent-export-trace")
+def agent_export_trace(run_id: str, output: Path, endpoint: str | None = None):
+    from reposcope.agent.events import export_otlp, otlp_document
+
+    document = otlp_document(store(), run_id)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(document, indent=2) + "\n")
+    if endpoint:
+        import os
+
+        headers = json.loads(os.getenv("REPOSCOPE_OTLP_HEADERS", "{}"))
+        result = export_otlp(document, endpoint, headers)
+    else:
+        result = {"status": "saved_locally", "external_requests": 0}
+    typer.echo(json.dumps({**result, "output": str(output)}))
 
 
 @app.command()

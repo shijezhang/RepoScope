@@ -63,10 +63,19 @@ def publish_index(store, snapshot, profile="default", models=None):
     }
 
 
-def search_published(store, repo_id, query, profile="default", models=None, limit=20):
+def search_published(store, repo_id, query, profile="default", models=None, limit=20, *, publication_id=None):
     # Read pointer+record in one SQLite statement; retain this record throughout
     # the query even when another build publishes a newer version.
-    record = store.active_index(repo_id, profile)
+    if publication_id is None:
+        record = store.active_index(repo_id, profile)
+    else:
+        import json
+
+        with store.connect() as db:
+            row = db.execute("SELECT data FROM index_publications WHERE id=?", (publication_id,)).fetchone()
+        record = json.loads(row[0]) if row else None
+        if record and (record["repo_id"] != repo_id or record["profile"] != profile):
+            raise RepoScopeError("index_profile_mismatch", "Frozen publication belongs to another repository/profile")
     if record is None:
         raise RepoScopeError("index_not_published", "No complete index is published for this repository/profile")
     if record["publication_id"] != digest({k: v for k, v in record.items() if k != "publication_id"}):

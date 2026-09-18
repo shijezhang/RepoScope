@@ -8,6 +8,16 @@ from reposcope.models import digest
 def validate_report(store, report):
     from reposcope.analysis.impact import PROPAGATES, changed_symbols
 
+    if report.get("agent_answer") and report["agent_answer"].get("reference_validation") == "passed":
+        from reposcope.agent.contracts import AgentAnswer
+        from reposcope.agent.verifier import validate_answer
+
+        validate_answer(
+            store,
+            report,
+            {key: value for key, value in report["agent_answer"].items() if key in AgentAnswer.model_fields},
+        )
+
     allowed = {report["base"]["snapshot_id"], report["head"]["snapshot_id"]}
     snapshots = {sid: store.snapshot(sid) for sid in allowed}
 
@@ -99,6 +109,35 @@ def markdown(report):
         "",
     ]
     lines += [f"- {item}" for item in report["limitations"]]
+    answer = report.get("agent_answer")
+    if answer:
+        lines += [
+            "",
+            "## Investigation answer",
+            "",
+            answer["summary"],
+            "",
+            f"Completeness: {answer['completeness']} · Semantic review: {answer['semantic_validation']}",
+        ]
+        for claim in answer.get("claims", []):
+            lines += ["", f"- [{claim['status']}] {claim['text']}"]
+            if claim["evidence_ids"]:
+                lines += ["  Evidence: " + ", ".join(f"`{eid}`" for eid in claim["evidence_ids"])]
+            if claim.get("execution_refs"):
+                lines += [
+                    "  Execution: "
+                    + ", ".join(f"`{ref['execution_id']}` ({ref['kind']})" for ref in claim["execution_refs"])
+                ]
+            if claim.get("counterevidence_ids"):
+                lines += ["  Counterevidence: " + ", ".join(f"`{eid}`" for eid in claim["counterevidence_ids"])]
+        lines += ["", "### Unresolved", ""] + [f"- {item}" for item in answer.get("unknowns", [])]
+        if answer.get("execution_refs"):
+            lines += [
+                "",
+                "Execution references: "
+                + ", ".join(f"`{ref['execution_id']}` ({ref['kind']})" for ref in answer["execution_refs"]),
+            ]
+        lines += ["", "### Next steps", ""] + [f"- {item}" for item in answer.get("next_steps", [])]
     return "\n".join(lines)
 
 

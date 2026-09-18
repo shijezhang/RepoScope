@@ -1,0 +1,1627 @@
+{
+  "run_id": "run-b4d010bd8ce14dae8b05fd82d375400a",
+  "state": "completed",
+  "scope": "Two unreviewed development fixtures; not a gold evaluation or causal quality claim",
+  "budget": {
+    "job_seconds": 180,
+    "agent_seconds": 60,
+    "model_decisions": 6,
+    "tool_calls": 12,
+    "tokens": 12000,
+    "base_head_validations": 1,
+    "test_seconds": 120
+  },
+  "profile": {
+    "image": "sha256:f8f79ca52e3acbd15007628491597ce67846037dc04dbb404b04d12536deea9f",
+    "python": "python",
+    "timeout": 120,
+    "memory": "512m",
+    "cpus": 1,
+    "pids_limit": 128,
+    "test_paths": [
+      "test_calc.py"
+    ]
+  },
+  "profile_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+  "scope_inherited_from": "run-17da207b8d9b48f4a60f5c6d794cd78b",
+  "scope_verification_before_run": {
+    "destination": "https://api.deepseek.com",
+    "model": "deepseek-v4-pro",
+    "preview_sha256": "ed97e10d66d4eb2eaaae516941f5e645dde3bc1ef45ba0b076a108610dc199b8",
+    "source_hashes_verified": true
+  },
+  "question": "Review the supplied Python change and use the authorized base/head test comparison when it would resolve a meaningful uncertainty. State whether existing tests detect a change and preserve unresolved dynamic behavior. Do not equate passing tests with proof of safety.",
+  "arms": [
+    {
+      "case_id": "fixture-01",
+      "arm": "fixed",
+      "run_id": "af727d48de214ff8a8f8a664f17ee49f",
+      "job_status": "completed",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+      "budget": {
+        "job_seconds": 180,
+        "agent_seconds": 60,
+        "model_decisions": 6,
+        "tool_calls": 12,
+        "tokens": 12000,
+        "base_head_validations": 1,
+        "test_seconds": 120
+      },
+      "wall_seconds": 6.411249416996725,
+      "time_measurement": "worker wall clock",
+      "model": null,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "agent_metadata": {},
+      "tool_calls": [],
+      "validation_count": 1,
+      "comparisons": [
+        {
+          "base": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.008776206988841295,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0019295290112495422,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00022916501620784402,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.010934901016298681
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 9.116600267589092e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0012359729735180736,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00013596401549875736,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0014631029916927218
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.599301170557737e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0013088289997540414,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.0001617330126464367,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0015465550241060555
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.40880093164742e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0014709020033478737,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00010896701132878661,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0016639570239931345
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "head": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.011607497988734394,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0012192860012874007,
+                    "message": "def test_legacy():\n>       assert old_order(10) == 10\nE       assert 11 == 10\nE        +  where 11 = old_order(10)\n\ntest_calc.py:13: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00017511198529973626,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.013001895975321531
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.279801113530993e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0009664310491643846,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00012064998736605048,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001169879047665745
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.927196566015482e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0012238750350661576,
+                    "message": "def test_plugin():\n>       assert plugin(10) == 10\nE       assert 11 == 10\nE        +  where 11 = plugin(10)\n\ntest_calc.py:17: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00012319901725277305,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0014263460179790854
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.761502638459206e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0012700950028374791,
+                    "message": "def test_positive():\n>       assert order(10) == 10\nE       assert 11 == 10\nE        +  where 11 = order(10)\n\ntest_calc.py:5: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00011381099466234446,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0014615210238844156
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "comparison": {
+            "comparable": true,
+            "status": "suspected_regression",
+            "tests": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              }
+            ],
+            "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+          }
+        }
+      ],
+      "test_status": "completed",
+      "selected_nodeids": [
+        "test_calc.py::test_legacy",
+        "test_calc.py::test_negative",
+        "test_calc.py::test_plugin",
+        "test_calc.py::test_positive"
+      ],
+      "limitations": [
+        "old: 4 unresolved/candidate call sites in affected files",
+        "new: 4 unresolved/candidate call sites in affected files",
+        "No valid version-bound coverage imported; test selection must fall back conservatively",
+        "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review"
+      ],
+      "job_error": null,
+      "annotation_status": "unreviewed",
+      "quality_metrics": null
+    },
+    {
+      "case_id": "fixture-01",
+      "arm": "agent",
+      "run_id": "bd2a7a5f4c884d1587a9ea89959d80c0",
+      "job_status": "completed",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+      "budget": {
+        "job_seconds": 180,
+        "agent_seconds": 60,
+        "model_decisions": 6,
+        "tool_calls": 12,
+        "tokens": 12000,
+        "base_head_validations": 1,
+        "test_seconds": 120
+      },
+      "wall_seconds": 8.45392212504521,
+      "time_measurement": "worker wall clock",
+      "model": "deepseek-v4-pro",
+      "usage": {
+        "input_tokens": 3848,
+        "output_tokens": 244,
+        "requests": 2,
+        "failed_requests": 0,
+        "unknown_token_usage": 0
+      },
+      "agent_metadata": {
+        "model": "deepseek-v4-pro",
+        "usage": {
+          "input_tokens": 3848,
+          "output_tokens": 244,
+          "requests": 2,
+          "failed_requests": 0,
+          "unknown_token_usage": 0
+        },
+        "provider_diagnostics": [
+          {
+            "request_number": 1,
+            "request_upper_bound": 6897,
+            "request_options": {
+              "thinking": {
+                "type": "disabled"
+              }
+            },
+            "finish_reason": "stop",
+            "content_characters": 445
+          },
+          {
+            "request_number": 2,
+            "request_upper_bound": 7687,
+            "request_options": {
+              "thinking": {
+                "type": "disabled"
+              }
+            },
+            "finish_reason": "stop",
+            "content_characters": 490
+          }
+        ],
+        "seconds": 7.794335042010061,
+        "prompt_version": "lookup-v4-explicit-contracts",
+        "completion_reason": "model_finished",
+        "decision_after_test_feedback": true,
+        "request_options": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "context_packing": [
+          {
+            "remaining_tokens": 12000,
+            "request_upper_bound": 6897,
+            "omitted_impacts": 0,
+            "omitted_results": 0,
+            "omitted_limitations": 0,
+            "available_tools": [
+              "find_paths",
+              "find_symbol",
+              "finish",
+              "get_neighbors",
+              "get_test_candidates",
+              "get_test_result",
+              "read_evidence",
+              "run_tests",
+              "search_code"
+            ],
+            "included_result_tools": []
+          },
+          {
+            "remaining_tokens": 10055,
+            "request_upper_bound": 7687,
+            "omitted_impacts": 0,
+            "omitted_results": 0,
+            "omitted_limitations": 0,
+            "available_tools": [
+              "find_paths",
+              "find_symbol",
+              "finish",
+              "get_neighbors",
+              "get_test_candidates",
+              "get_test_result",
+              "read_evidence",
+              "search_code"
+            ],
+            "included_result_tools": [
+              "run_tests"
+            ]
+          }
+        ],
+        "mode": "bounded investigation and validation",
+        "test_validation_submitted": true
+      },
+      "tool_calls": [
+        {
+          "id": "65584a76bcaf3fb44221381ff95d80a0e3f00831915d0638cdca4ccbe3940bd8",
+          "tool": "run_tests",
+          "arguments": {
+            "run_id": "bd2a7a5f4c884d1587a9ea89959d80c0",
+            "plan_id": "803fccb937be4dab86ee067b1a6bd7ce2cd6ad3f776a32c9dd7d14071cbb1802"
+          },
+          "summary": "Authorized base/head test comparison is needed to determine whether existing tests detect the change in calc.total and api.order. Running tests will collect and execute the plan, resolving uncertainty about detection and preserving dynamic behavior.",
+          "result": {
+            "status": "completed",
+            "selected_count": 4,
+            "comparable": true,
+            "findings": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              }
+            ],
+            "findings_truncated": false,
+            "total_test_results": 4
+          }
+        }
+      ],
+      "validation_count": 1,
+      "comparisons": [
+        {
+          "base": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.05428121000295505,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.011504623980727047,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.0001711690565571189,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.06595700304023921
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.60010040923953e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.010813779023010284,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00014428101712837815,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.011044061044231057
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.441699901595712e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.02306323399534449,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00014448899310082197,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.02329213998746127
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.141598664224148e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.012757499993313104,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00014386395923793316,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.012982779939193279
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "head": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.0070242719957605,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0013384449994191527,
+                    "message": "def test_legacy():\n>       assert old_order(10) == 10\nE       assert 11 == 10\nE        +  where 11 = old_order(10)\n\ntest_calc.py:13: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00015388696920126677,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.00851660396438092
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.387397974729538e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0009267230052500963,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 8.332700235769153e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0010939239873550832
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.160997483879328e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0009148789686150849,
+                    "message": "def test_plugin():\n>       assert plugin(10) == 10\nE       assert 11 == 10\nE        +  where 11 = plugin(10)\n\ntest_calc.py:17: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.0001186070148833096,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0011050959583371878
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "failed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.82449496909976e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "failed",
+                    "duration": 0.0009753159829415381,
+                    "message": "def test_positive():\n>       assert order(10) == 10\nE       assert 11 == 10\nE        +  where 11 = order(10)\n\ntest_calc.py:5: AssertionError"
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 9.781698463484645e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0011513779172673821
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "comparison": {
+            "comparable": true,
+            "status": "suspected_regression",
+            "tests": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "base_status": "passed",
+                "head_status": "failed",
+                "finding": "suspected_regression"
+              }
+            ],
+            "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+          }
+        }
+      ],
+      "test_status": "completed",
+      "selected_nodeids": [
+        "test_calc.py::test_legacy",
+        "test_calc.py::test_negative",
+        "test_calc.py::test_plugin",
+        "test_calc.py::test_positive"
+      ],
+      "limitations": [
+        "old: 4 unresolved/candidate call sites in affected files",
+        "new: 4 unresolved/candidate call sites in affected files",
+        "No valid version-bound coverage imported; test selection must fall back conservatively",
+        "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review"
+      ],
+      "job_error": null,
+      "annotation_status": "unreviewed",
+      "quality_metrics": null
+    },
+    {
+      "case_id": "fixture-04",
+      "arm": "fixed",
+      "run_id": "8e4a9212667049178cd6b02f0962a52c",
+      "job_status": "completed",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+      "budget": {
+        "job_seconds": 180,
+        "agent_seconds": 60,
+        "model_decisions": 6,
+        "tool_calls": 12,
+        "tokens": 12000,
+        "base_head_validations": 1,
+        "test_seconds": 120
+      },
+      "wall_seconds": 3.3284392079804093,
+      "time_measurement": "worker wall clock",
+      "model": null,
+      "usage": {
+        "requests": 0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "agent_metadata": {},
+      "tool_calls": [],
+      "validation_count": 1,
+      "comparisons": [
+        {
+          "base": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.005406762997154146,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0022029669489711523,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00011374097084626555,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.007723470916971564
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.916300091892481e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0018679909990169108,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00010440999176353216,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0020515639916993678
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.886800449341536e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0010246849851682782,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 9.343301644548774e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0011969860061071813
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.34629575163126e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0009403289877809584,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00013708899496123195,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001150880940258503
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "head": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.008787630998995155,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0011508800089359283,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00014802400255575776,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.010086535010486841
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.338503539562225e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0010674960212782025,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 8.950702613219619e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001240388082806021
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.582700345665216e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0008783499943092465,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 7.392698898911476e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0010281039867550135
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 6.818503607064486e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0008819799986667931,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00011454400373622775,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0010647090384736657
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "comparison": {
+            "comparable": true,
+            "status": "inconclusive",
+            "tests": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              }
+            ],
+            "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+          }
+        }
+      ],
+      "test_status": "completed",
+      "selected_nodeids": [
+        "test_calc.py::test_legacy",
+        "test_calc.py::test_negative",
+        "test_calc.py::test_plugin",
+        "test_calc.py::test_positive"
+      ],
+      "limitations": [
+        "old: 4 unresolved/candidate call sites in affected files",
+        "new: 4 unresolved/candidate call sites in affected files",
+        "No valid version-bound coverage imported; test selection must fall back conservatively",
+        "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review"
+      ],
+      "job_error": null,
+      "annotation_status": "unreviewed",
+      "quality_metrics": null
+    },
+    {
+      "case_id": "fixture-04",
+      "arm": "agent",
+      "run_id": "e5c5e74eadd549329446e832b8a426cd",
+      "job_status": "completed",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+      "budget": {
+        "job_seconds": 180,
+        "agent_seconds": 60,
+        "model_decisions": 6,
+        "tool_calls": 12,
+        "tokens": 12000,
+        "base_head_validations": 1,
+        "test_seconds": 120
+      },
+      "wall_seconds": 8.542039499967359,
+      "time_measurement": "worker wall clock",
+      "model": "deepseek-v4-pro",
+      "usage": {
+        "input_tokens": 6179,
+        "output_tokens": 260,
+        "requests": 3,
+        "failed_requests": 0,
+        "unknown_token_usage": 0
+      },
+      "agent_metadata": {
+        "model": "deepseek-v4-pro",
+        "usage": {
+          "input_tokens": 6179,
+          "output_tokens": 260,
+          "requests": 3,
+          "failed_requests": 0,
+          "unknown_token_usage": 0
+        },
+        "provider_diagnostics": [
+          {
+            "request_number": 1,
+            "request_upper_bound": 6933,
+            "request_options": {
+              "thinking": {
+                "type": "disabled"
+              }
+            },
+            "finish_reason": "stop",
+            "content_characters": 196
+          },
+          {
+            "request_number": 2,
+            "request_upper_bound": 8147,
+            "request_options": {
+              "thinking": {
+                "type": "disabled"
+              }
+            },
+            "finish_reason": "stop",
+            "content_characters": 290
+          },
+          {
+            "request_number": 3,
+            "request_upper_bound": 7534,
+            "request_options": {
+              "thinking": {
+                "type": "disabled"
+              }
+            },
+            "finish_reason": "stop",
+            "content_characters": 519
+          }
+        ],
+        "seconds": 8.013781834044494,
+        "prompt_version": "lookup-v4-explicit-contracts",
+        "completion_reason": "model_finished",
+        "decision_after_test_feedback": true,
+        "request_options": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "context_packing": [
+          {
+            "remaining_tokens": 12000,
+            "request_upper_bound": 6933,
+            "omitted_impacts": 0,
+            "omitted_results": 0,
+            "omitted_limitations": 0,
+            "available_tools": [
+              "find_paths",
+              "find_symbol",
+              "finish",
+              "get_neighbors",
+              "get_test_candidates",
+              "get_test_result",
+              "read_evidence",
+              "run_tests",
+              "search_code"
+            ],
+            "included_result_tools": []
+          },
+          {
+            "remaining_tokens": 10131,
+            "request_upper_bound": 8147,
+            "omitted_impacts": 0,
+            "omitted_results": 0,
+            "omitted_limitations": 0,
+            "available_tools": [
+              "find_paths",
+              "find_symbol",
+              "finish",
+              "get_neighbors",
+              "get_test_candidates",
+              "get_test_result",
+              "read_evidence",
+              "run_tests",
+              "search_code"
+            ],
+            "included_result_tools": [
+              "get_test_candidates"
+            ]
+          },
+          {
+            "remaining_tokens": 7710,
+            "request_upper_bound": 7534,
+            "omitted_impacts": 4,
+            "omitted_results": 0,
+            "omitted_limitations": 0,
+            "available_tools": [
+              "find_paths",
+              "find_symbol",
+              "finish",
+              "get_neighbors",
+              "get_test_candidates",
+              "get_test_result",
+              "read_evidence",
+              "search_code"
+            ],
+            "included_result_tools": [
+              "get_test_candidates",
+              "run_tests"
+            ]
+          }
+        ],
+        "mode": "bounded investigation and validation",
+        "test_validation_submitted": true
+      },
+      "tool_calls": [
+        {
+          "id": "4ab9b46ccee8190698dc8ab10df79838bc2079f495950d4f078e95ddccf762cd",
+          "tool": "get_test_candidates",
+          "arguments": {
+            "run_id": "e5c5e74eadd549329446e832b8a426cd"
+          },
+          "summary": "Retrieve test candidates for the plan to see which tests are selected for base/head comparison.",
+          "result": {
+            "plan_id": "42f8a62845f1b4aabb60055e23bf9e50ce721acb2a32e0826cd4f44372303d04",
+            "nodeids": [],
+            "status": "collection_required",
+            "strategy": "all",
+            "reasons": [
+              "Coverage unavailable: collect and run the full registered test pool"
+            ],
+            "snapshot_id": "0b88f67edb92b1e805b04d8da3a0dee3ff651e49c64cff9bfda5af58c69c5ddf",
+            "uncovered": [
+              "7418b2fac8855f9d1796f0f40d3f574944652e0da636c5a36359a674d99b21b8",
+              "52fc78dc6609cb106ec431717c25c507ee70edd366c4031a141d50b30b52f494",
+              "e9426ac1fde914e5a0d7f8ce8c11b32f7775d11560337d5a410802364f8a06bb",
+              "de759b12bc1adaf236b055d050d6096d1bbbb78fda7f1706cbaca61830570f81",
+              "6ccacdad3d0f09e3c4999a1ceef7232b2caf0bc84a7487b8bb278e5f3c4eb9a7",
+              "91b783804284114514011abfa081e913495123153f761ba00019f7e8753603f2"
+            ],
+            "nodeids_total": 0,
+            "nodeids_truncated": false,
+            "uncovered_total": 12,
+            "uncovered_truncated": true,
+            "coverage_evidence_ids": [],
+            "coverage_evidence_ids_total": 0,
+            "coverage_evidence_ids_truncated": false,
+            "collection_required": true
+          }
+        },
+        {
+          "id": "b5936bf0afc4fc24e4527494e88711fd4c9dde215d529a9ffd2fe772b7d5c687",
+          "tool": "run_tests",
+          "arguments": {
+            "run_id": "e5c5e74eadd549329446e832b8a426cd",
+            "plan_id": "42f8a62845f1b4aabb60055e23bf9e50ce721acb2a32e0826cd4f44372303d04"
+          },
+          "summary": "Run authorized base/head test comparison to collect and execute tests, resolving whether existing tests detect the change.",
+          "result": {
+            "status": "completed",
+            "selected_count": 4,
+            "comparable": true,
+            "findings": [],
+            "findings_truncated": false,
+            "total_test_results": 4
+          }
+        }
+      ],
+      "validation_count": 1,
+      "comparisons": [
+        {
+          "base": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.005926011013798416,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0011599750141613185,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00012546003563329577,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.00721144606359303
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 8.13750084489584e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0009848229819908738,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 9.56029980443418e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001161800988484174
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.572700269520283e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.001069849997293204,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 8.324295049533248e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0012288199504837394
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.046002428978682e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.00151983299292624,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00019642902771010995,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0017867220449261367
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "head": {
+            "status": "completed",
+            "results": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.005934462998993695,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.00105647201417014,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_legacy",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00012371898628771305,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.007114653999451548
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 0.00011870701564475894,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0009360659751109779,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_negative",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 0.00010571099119260907,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001160483981948346
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.368798833340406e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0013673619832843542,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_plugin",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 8.031399920582771e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.001521363970823586
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "status": "passed",
+                "phases": [
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "setup",
+                    "status": "passed",
+                    "duration": 7.04599660821259e-05,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "call",
+                    "status": "passed",
+                    "duration": 0.0008616989944130182,
+                    "message": ""
+                  },
+                  {
+                    "nodeid": "test_calc.py::test_positive",
+                    "phase": "teardown",
+                    "status": "passed",
+                    "duration": 7.700000423938036e-05,
+                    "message": ""
+                  }
+                ],
+                "duration": 0.0010091589647345245
+              }
+            ],
+            "environment_hash": "af152c2fcf3d5f04ffaa99b924180279f69294044a935d826bbc32ee4da18141",
+            "comparison_hash": "9a9f37fb3f108a54818645959a6e7ff55207dc806df7a3f8e2ae230b17df1294",
+            "cleanup_status": "completed"
+          },
+          "comparison": {
+            "comparable": true,
+            "status": "inconclusive",
+            "tests": [
+              {
+                "nodeid": "test_calc.py::test_legacy",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_negative",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_plugin",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              },
+              {
+                "nodeid": "test_calc.py::test_positive",
+                "base_status": "passed",
+                "head_status": "passed",
+                "finding": "passed_both"
+              }
+            ],
+            "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+          }
+        }
+      ],
+      "test_status": "completed",
+      "selected_nodeids": [
+        "test_calc.py::test_legacy",
+        "test_calc.py::test_negative",
+        "test_calc.py::test_plugin",
+        "test_calc.py::test_positive"
+      ],
+      "limitations": [
+        "old: 4 unresolved/candidate call sites in affected files",
+        "new: 4 unresolved/candidate call sites in affected files",
+        "No valid version-bound coverage imported; test selection must fall back conservatively",
+        "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review"
+      ],
+      "job_error": null,
+      "annotation_status": "unreviewed",
+      "quality_metrics": null
+    }
+  ],
+  "case_comparisons": [
+    {
+      "case_id": "fixture-01",
+      "both_executed_validation": true,
+      "same_selected_test_pool": true,
+      "agent_extra_wall_seconds": 2.042672708048485,
+      "agent_model_requests": 2,
+      "outcome": "No formal benefit conclusion; inspect preserved execution findings, errors and limitations"
+    },
+    {
+      "case_id": "fixture-04",
+      "both_executed_validation": true,
+      "same_selected_test_pool": true,
+      "agent_extra_wall_seconds": 5.21360029198695,
+      "agent_model_requests": 3,
+      "outcome": "No formal benefit conclusion; inspect preserved execution findings, errors and limitations"
+    }
+  ],
+  "fairness": "Same base/head, profile, task, and maximum budget; independent Store and no preloaded coverage per arm"
+}

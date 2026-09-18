@@ -1,0 +1,48 @@
+# RepoScope Agent 增强阶段记录
+
+2026-09-19，持续实施中。目标仍是 `reposcope-agent-roadmap.md` 的 T00–T07；本文件不是全部完成声明。
+
+## 已形成的实现
+
+- 保留旧 Controller 决策循环与固定流程，新增 `durable`、可选 `langgraph` 调查运行时。LangGraph 使用 plan/investigate/act/assess/synthesize/await_input 节点及 SQLite checkpointer；业务状态、预算和执行意图由独立事务账本负责。
+- 共用原 8 个工具，加入严格的输入/输出契约、结构化答案、执行引用、计划更新与结果回读。模型 claim 不能标成 verified；源码和执行引用分别校验。
+- 新 Provider 支持 JSON 动作、独立 JSON 最终答案和原生 function calling。原生响应必须恰好一个动作；没有静默降级请求。模型内部 reasoning 不持久化。
+- 请求前预留预算；缺失用量或崩溃导致结果未知时保守记账。测试意图先保存，已确认的执行可回读对账；授权绑定计划、快照、环境与预算，等待时释放 worker。
+- 动态工具集合、证据缺口计划、无进展停止、反例检查；支持通过实验 feature flags 分别关闭规划、图工具、动态查询和上下文装箱。
+- Agent 检索接入固定的已发布强索引，精确符号优先，按 Base/Head 区分。强检索在可终止子进程中执行，模型缺失等情况显式回退。
+- Repo map、完整源码单元装箱、结构化观察摘要、持久结果指针；已知本地 tokenizer 可通过模型/revision/文件 hash 绑定启用，未知模型使用 UTF-8 保守计量。
+- 关联追问保留父报告，同版本复用源码索引，切换版本重新建立作用域，测试授权和通过状态不继承。
+- Web 调查面板、授权继续、引用跳转、时间线、离线回放；CLI 增加 agent-status/resume/replay/export-trace。OTLP 导出默认只写本地，显式传 endpoint 才发送元数据。
+
+## 当前验证证据
+
+| 证据 | 观察 | 范围 |
+| --- | --- | --- |
+| `artifacts/agent-upgrade/backend-tests-current.log` | 170 项后端测试通过 | 当前阶段工程检查，后续修改仍需相称复验 |
+| `artifacts/agent-upgrade/frontend-tests-current.log` | 8 项 Playwright 契约通过；Vite/TypeScript build 通过 | 契约 mock 不代表语义精度 |
+| `benchmarks/results/agent-baseline-2026-09-19.json` | 旧 fixed/Agent 各两例真实 Docker/模型对照，Agent 更慢 | 独立留存的旧实现基线 |
+| `artifacts/agent-upgrade/probe-a2b9dbad37074555a29ff524be4ddbe4/result.json` | 两例完成测试、读取反馈并产出引用有效回答 | 12k 累计预算下的开发闭环；不是正式质量指标 |
+| `artifacts/agent-upgrade/native-e47e388137ac4e629fb650865b5dd7c0/result.json` | 两次真实 native 请求，中间执行了实际源码读取工具，最终引用校验通过 | 原生协议链路；不是通用模型能力证明 |
+| `artifacts/agent-upgrade/retrieval-5663da7984c343e787d1abe92422e756/result.json` | 两侧强索引发布、指针变化后 Head 绑定、精确优先、子进程 deadline 均通过 | 本地 MiniLM/CrossEncoder 工程验证，无检索金标 |
+| `artifacts/agent-upgrade/ui-c98855b60f8c4be7aa8bc88839c4e673/ui-verification.json` | 真实 API/模型/Docker：等待授权→恢复→一次验证→带引用回答；追问不改父报告、不继承授权；页面错误 0 | 非 mock UI 验证；服务已停止 |
+| `artifacts/agent-upgrade/experiment-index.json` | 保存开发过程中失败与成功实验的入口 | 不能选择性只保留成功结果 |
+
+UI 截图位于上述 UI 目录：`awaiting-approval.png`、`investigation-answer.png`、`source-evidence.png`。第一轮 UI 输出上限不足的记录保留在 `ui-f2d1dd22c0c7421dbb35ac31f60a792d`，不覆盖成成功。
+
+## 尚待完成与继续审计
+
+1. T02：继续核对整个活动时长、未知只读工具重放、实际 executor 已落库但报告尚未落库的恢复窗口，以及 lease/继续请求竞争。不能把少数故障注入通过推广成全部恢复保证。
+2. T03：补充真实的多跳调查、反例修正和计划变化场景；当前测试反馈闭环不等于所有复杂任务都有收益。
+3. T04/T05：继续补齐索引/大结果/跨版本上下文的边界测试；验证最终版本的检索分块证据与缓存绑定。
+4. T06：当前真实 UI 主流程通过，仍需最终代码版本复验与完整交付文档。费用没有配置价格时保持未知，不填猜测价格。
+5. T07：受控矩阵脚本已准备，需跑统一条件的 fixed、single-shot、legacy-normalized、investigation 及消融，保存重复运行与负面观察。
+6. T07：`benchmarks/agent/review-2026-09-19-v3/` 已有 30 条待复核任务（18 条真实历史变更），**全为 unreviewed**。正式语义标签、来源分组裁决、未见 holdout 与正式 B0–B4 效果仍未完成；已向用户询问人工评审安排。模型不能替代该人工金标门槛。
+
+## 连续执行信息
+
+- 当前分支：`zhangshijie/agent-investigation`；原始基线 `8630a351c7efb083ce393a980bbf13eeaf7a5589`。
+- 既有 `docs/interview-handbook-2026-09-10/` 是任务开始前的未跟踪目录，保持不动。
+- 模型配置使用已有 `artifacts/runtime.env` 指向的本地文件；不复制凭据。真实外发开发探针目前限公开自建 fixture。
+- 已创建当前任务的一次性早间回报 automation，ID `reposcope`，计划北京时间 2026-09-19 08:00；不等于目标已完成。
+- 继续运行前核对实际进程句柄；不要仅凭状态文件或观察超时重启实验。当前这份记录写入时，本地测试服务已停止。
+- 目标保持 active；只有逐项完成并验证 T00–T07 才能标 complete。人工复核未满足时不能改写正式完成条件。

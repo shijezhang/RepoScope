@@ -23,6 +23,13 @@ export type Impact = {
   evidence_id: string;
 };
 export type Report = {
+  agent_answer?: {
+    summary: string; completeness: string; semantic_validation: string;
+    claims: { claim_id: string; text: string; status: string; evidence_ids: string[]; counterevidence_ids?: string[];
+      execution_refs?: { execution_id: string; kind: string }[] }[];
+    execution_refs?: { execution_id: string; kind: string }[];
+    unknowns: string[]; next_steps: string[];
+  };
   run_id: string;
   revision: number;
   base: { snapshot_id: string; commit_sha: string };
@@ -55,6 +62,8 @@ export type Run = {
     question?: string;
     agent?: boolean;
     allow_tests?: boolean;
+    agent_backend?: "legacy" | "durable" | "langgraph";
+    parent_run_id?: string;
   };
   created?: number;
   run_id: string;
@@ -132,4 +141,9 @@ export const statusLabel = (s: string) =>
     passed: "已通过",
     cancel_requested: "正在取消",
     interrupted: "已中断",
+    awaiting_input: "等待授权",
+    needs_attention: "待核对结果",
+    supported: "已有支持证据",
+    contradicted: "已有反证",
+    open: "待调查",
   })[s] || s;

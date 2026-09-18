@@ -19,6 +19,11 @@ class Settings:
     job_seconds: int = 180
     test_seconds: int = 120
     lease_seconds: int = 30
+    agent_retrieval_profile: str = field(
+        default_factory=lambda: os.getenv("REPOSCOPE_AGENT_RETRIEVAL_PROFILE", "basic")
+    )
+    agent_budget: dict = field(default_factory=dict)
+    agent_features: dict = field(default_factory=dict)
 
 
 class RepoScopeError(Exception):
