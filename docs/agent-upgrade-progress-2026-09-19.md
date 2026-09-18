@@ -46,6 +46,20 @@ UI 截图位于上述 UI 目录：`awaiting-approval.png`、`investigation-answe
 
 仍保留一个重要负例：`probe-69e2b13ec5b3414da635cc148d4c085a` 的回答引用有效，却错误猜测未读取的 Base 行为。这说明 ID/hash 校验不能替代语义评测；后续增加了两侧源码优先保留和最终回答空间预留，也不据此宣称语义错误已经完全消除。
 
+### 冻结工程矩阵已完成
+
+代码 `d1ac90f` 下，4 个方案×2 个 fixture×3 次重复，共 24 次对照，以及 5 个配置×2 个 fixture×2 次重复，共 20 次消融均已运行。实际核对了源码 hash、预算、SHA 对、profile 与测试池一致。汇总见 [工程评测记录](agent-engineering-evaluation-2026-09-19.md) 和 `benchmarks/results/agent-engineering-matrices-2026-09-19.json`。
+
+新调查链路完成 6/6 次验证及引用有效回答，平均 13.35 秒、6558 tokens；单次回答为 8.22 秒、2679 tokens，固定流程为 3.12 秒、0 tokens。不能宣称新 Agent 更快或有正式语义收益。去规划在简单任务上仍完成验证，去上下文整理则因预算守卫全部提前停止；去图/动态查询的部分运行有合法引用却没有完成要求的验证。
+
+### 当前持续运行的工作
+
+30 条公开开发任务的只读预测已启动，结果根目录：`artifacts/agent-upgrade/dataset-52bff7fa63a14a1085fa6076527f2925/`。工具执行 session 为 `41362`，必须通过该 live handle 或实际进程确认状态，不能仅凭文件判断运行结束。最新观察已处理前五条任务；其中一例 invalid_tool，其余产出模型回答。所有预测保持 unreviewed，不自动执行目标测试，不给正式语义分数。
+
+代码已提交至 `d1ac90f`，随后新增的数据集 runner、工程矩阵汇总和评测文档尚待阶段提交。原本的 `docs/interview-handbook-2026-09-10/` 不动。两个矩阵的进程均已正常结束（旧 sessions `36372`、`52369`），不要重跑。
+
+后续优先完成：数据集运行结果审计；当前冻结版本的真实 UI/检索复验；逐项验收映射与交付状态/README/面试材料更新。正式人工评审与 holdout 门槛依然未满足，目标不能标 complete。
+
 ## 连续执行信息
 
 - 当前分支：`zhangshijie/agent-investigation`；原始基线 `8630a351c7efb083ce393a980bbf13eeaf7a5589`。
