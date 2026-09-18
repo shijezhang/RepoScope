@@ -7,6 +7,14 @@ from reposcope.config import RepoScopeError
 from reposcope.models import digest
 
 
+def tool_count(rows):
+    return sum(
+        1 + (json.loads(row["result"]) if row["result"] else {}).get("replayed_unknown_attempts", 0)
+        for row in rows
+        if row["kind"] in {"tool", "validation"}
+    )
+
+
 class AgentJournal:
     def __init__(self, store):
         self.store = store
@@ -76,6 +84,8 @@ class AgentJournal:
             rows = db.execute(
                 "SELECT kind,status,charged_tokens,elapsed,result FROM agent_actions WHERE run_id=?", (run_id,)
             ).fetchall()
+            state = db.execute("SELECT data FROM agent_runs WHERE run_id=?", (run_id,)).fetchone()
+        overhead = json.loads(state[0]).get("overhead_seconds", 0) if state else 0
         usage = {
             "charged_tokens": 0,
             "input_tokens": 0,
@@ -84,6 +94,8 @@ class AgentJournal:
             "decisions": 0,
             "tools": 0,
             "active_seconds": 0.0,
+            "action_seconds": 0.0,
+            "overhead_seconds": overhead,
         }
         for row in rows:
             usage["charged_tokens"] += row["charged_tokens"]
@@ -98,7 +110,11 @@ class AgentJournal:
                     usage["input_tokens"] += tokens["prompt_tokens"]
                     usage["output_tokens"] += tokens["completion_tokens"]
             elif row["kind"] in {"tool", "validation"}:
-                usage["tools"] += 1
+                usage["tools"] += 1 + (json.loads(row["result"]) if row["result"] else {}).get(
+                    "replayed_unknown_attempts", 0
+                )
+        usage["action_seconds"] = usage["active_seconds"]
+        usage["active_seconds"] += overhead
         return usage
 
     def reserve(self, run_id, action_id, kind, request, budget, tokens=0, seconds=0):
@@ -110,18 +126,17 @@ class AgentJournal:
                     raise RepoScopeError("agent_action_conflict", "Action identity was reused with different inputs")
                 return False
             rows = db.execute(
-                "SELECT kind,charged_tokens,elapsed FROM agent_actions WHERE run_id=?", (run_id,)
+                "SELECT kind,charged_tokens,elapsed,result FROM agent_actions WHERE run_id=?", (run_id,)
             ).fetchall()
+            state = db.execute("SELECT data FROM agent_runs WHERE run_id=?", (run_id,)).fetchone()
+            overhead = json.loads(state[0]).get("overhead_seconds", 0) if state else 0
             if sum(row["charged_tokens"] for row in rows) + tokens > budget["tokens"]:
                 raise RepoScopeError("budget_exceeded", "Cumulative model budget exhausted")
-            if sum(row["elapsed"] for row in rows) + seconds > budget["active_seconds"]:
+            if sum(row["elapsed"] for row in rows) + overhead + seconds > budget["active_seconds"]:
                 raise RepoScopeError("budget_exceeded", "Cumulative active-time budget exhausted")
             if kind == "model" and sum(row["kind"] == "model" for row in rows) >= budget["decisions"]:
                 raise RepoScopeError("decision_limit", "Model decision budget exhausted")
-            if (
-                kind in {"tool", "validation"}
-                and sum(row["kind"] in {"tool", "validation"} for row in rows) >= budget["tools"]
-            ):
+            if kind in {"tool", "validation"} and tool_count(rows) >= budget["tools"]:
                 raise RepoScopeError("tool_limit", "Tool budget exhausted")
             if kind == "validation" and any(row["kind"] == "validation" for row in rows):
                 raise RepoScopeError("validation_limit", "One base/head validation is allowed")
@@ -131,6 +146,30 @@ class AgentJournal:
                 (action_id, run_id, kind, "reserved", json.dumps(request), None, tokens, tokens, seconds, now, now),
             )
         return True
+
+    def reserve_read_replay(self, action_id, budget, seconds):
+        """One uncertain read may be replayed; retain its previous time reservation."""
+        with self.store.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            action = db.execute("SELECT * FROM agent_actions WHERE action_id=?", (action_id,)).fetchone()
+            if not action or action["kind"] != "tool" or action["status"] != "reserved":
+                raise RepoScopeError("agent_action_conflict", "Only an uncertain read can be replayed")
+            prior = json.loads(action["result"]) if action["result"] else {}
+            if prior.get("replayed_unknown_attempts", 0):
+                raise RepoScopeError("recovery_attempt_limit", "The uncertain read was already replayed once")
+            rows = db.execute("SELECT * FROM agent_actions WHERE run_id=?", (action["run_id"],)).fetchall()
+            state = db.execute("SELECT data FROM agent_runs WHERE run_id=?", (action["run_id"],)).fetchone()
+            overhead = json.loads(state[0]).get("overhead_seconds", 0) if state else 0
+            if (
+                tool_count(rows) >= budget["tools"]
+                or sum(row["elapsed"] for row in rows) + overhead + seconds > budget["active_seconds"]
+            ):
+                raise RepoScopeError("budget_exceeded", "Read recovery cannot reset the time or tool budget")
+            db.execute(
+                "UPDATE agent_actions SET result=?,elapsed=elapsed+?,updated=? WHERE action_id=?",
+                (json.dumps({"replayed_unknown_attempts": 1}), seconds, time.time(), action_id),
+            )
+            return action["elapsed"]
 
     def settle(self, action_id, result, elapsed, status="completed"):
         with self.store.connect() as db:
@@ -201,18 +240,22 @@ class AgentJournal:
             elif request.action != "continue":
                 raise RepoScopeError("invalid_resume", "Interrupted investigations require continue")
             elif state["phase"] == "needs_attention":
-                if state.get("reason") != "model_response_unknown":
+                if state.get("reason") in {"execution_result_unknown", "read_action_in_flight"}:
+                    state["phase"], state["reason"] = "act", None
+                elif state.get("reason") != "model_response_unknown":
                     raise RepoScopeError(
                         "execution_reconciliation_required", "An uncertain execution must be reconciled first"
                     )
-                # Explicit continuation abandons the unknown model response, not its cost.
-                db.execute(
-                    "UPDATE agent_actions SET status='abandoned',result=?,updated=? "
-                    "WHERE run_id=? AND kind='model' AND status='reserved'",
-                    (json.dumps({"usage": None, "error_code": "model_response_unknown"}), time.time(), run_id),
-                )
-                state["model_index"] += 1
-                state["phase"], state["reason"] = "investigate", None
+                else:
+                    # A late receipt can now be consumed. Only abandon still-unknown requests.
+                    cursor = db.execute(
+                        "UPDATE agent_actions SET status='abandoned',result=?,updated=? "
+                        "WHERE run_id=? AND kind='model' AND status='reserved'",
+                        (json.dumps({"usage": None, "error_code": "model_response_unknown"}), time.time(), run_id),
+                    )
+                    if cursor.rowcount:
+                        state["model_index"] += 1
+                    state["phase"], state["reason"] = "investigate", None
             elif state["phase"] == "interrupted":
                 state["phase"] = state.get("resume_phase", "investigate")
                 state["reason"] = None

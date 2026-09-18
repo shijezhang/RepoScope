@@ -14,6 +14,8 @@ Store 中的 Agent 状态、预算账本、动作意图、授权与报告是业�
 
 新 JSON 动作的简短叙述可省略，此时使用程序生成的动作名作为显示标签，与原生 tool calling 一致；工具身份、参数和引用校验不放宽。旧 Controller 的必填 summary 协议保持不变。最终回答使用独立 JSON schema，避免外层动作 summary 与内层答案 summary 混淆。
 
+时间预算包含动作耗时与持久化的编排耗时，排除等待授权。正在执行或结果未知的动作保留保守时间预留，因此 UI 显示的是“时长预算占用”。未知只读动作最多重放一次，保留旧预留并同时计入工具次数；验证动作不重放。恢复可以从相同 SHA、环境 hash 且清理完成的 executor 记录重建缺失报告。旧授权过期不阻止读取已经确认的结果，但新执行仍必须检查有效授权。
+
 评测开发任务及旧实现基线见 `benchmarks/agent/`。现有历史 holdout candidates 已被检查与诊断，本轮不冒充未见测试集。正式语义金标需要独立人工复核；自动检查、模型审阅和开发 fixture 只产生工程证据。
 
 参考：[LangGraph 状态图](https://docs.langchain.com/oss/python/langgraph/graph-api)、[持久化](https://docs.langchain.com/oss/python/langgraph/persistence)、[interrupt 重入语义](https://docs.langchain.com/oss/python/langgraph/interrupts)。实际依赖版本及兼容验证在锁文件和阶段记录中保存。

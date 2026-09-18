@@ -74,6 +74,7 @@ class ToolResult(StrictModel):
     error_message: str | None = Field(default=None, max_length=500)
     retryable: bool = False
     seconds: float = 0
+    replayed_unknown_attempts: int = Field(default=0, ge=0, le=1)
 
 
 class AgentBudget(StrictModel):
@@ -81,6 +82,7 @@ class AgentBudget(StrictModel):
     decisions: int = Field(default=6, ge=1, le=20)
     tools: int = Field(default=12, ge=1, le=40)
     active_seconds: float = Field(default=60, ge=1, le=600)
+    tool_seconds: float = Field(default=30, ge=1, le=120)
     output_tokens: int = Field(default=1200, ge=128, le=4096)
     validations: Literal[1] = 1
 

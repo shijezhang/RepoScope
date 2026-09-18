@@ -101,7 +101,10 @@ class Worker:
                     resumable = p.get("agent") and p.get("agent_backend", "legacy") != "legacy"
                     existing_state = AgentJournal(self.store).load(jid) if resumable else None
                     if existing_state and job["report"]:
-                        result = job["report"]
+                        from reposcope.agent.recovery import reconcile_validation
+
+                        reconcile_validation(self.store, jid, self.owner)
+                        result = self.store.job(jid)["report"]
                     else:
                         b, h = comparison(root, p["base"], p["head"], p.get("mode", "direct"))
                         base = build_snapshot(self.store, repo, b, cancelled=cancelled)

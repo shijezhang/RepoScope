@@ -96,6 +96,8 @@ class AgentRuntime:
         stop_reason=None,
         fault=None,
     ):
+        self._segment_started = time.monotonic()
+        self._measured_action_seconds = 0.0
         self.store, self.report = store, deepcopy(report)
         self.run_id = report["run_id"]
         self.journal = AgentJournal(store)
@@ -192,12 +194,17 @@ class AgentRuntime:
         ):
             raise RepoScopeError("model_scope_changed", "Provider identity changed since this investigation started")
         self.state = state
+        self._prior_overhead = state.get("overhead_seconds", 0.0)
         self.executor = ToolExecutor(store, self.report, provider=self.provider, test_executor=test_executor)
         self.registry = ToolRegistry(self.executor, FrozenRetrieval(store, report, state["retrieval"]))
 
     def save(self, **updates):
         self.state.update(updates)
+        self.state["overhead_seconds"] = self.overhead_seconds()
         self.state = self.journal.save(self.run_id, self.state, self.state["version"])
+
+    def overhead_seconds(self):
+        return self._prior_overhead + max(0.0, time.monotonic() - self._segment_started - self._measured_action_seconds)
 
     def refresh_report(self):
         persisted = self.store.job(self.run_id)["report"]
@@ -206,7 +213,10 @@ class AgentRuntime:
         self.executor.report = self.report
 
     def usage(self):
-        return self.journal.usage(self.run_id)
+        usage = self.journal.usage(self.run_id)
+        usage["overhead_seconds"] = self.overhead_seconds()
+        usage["active_seconds"] = usage["action_seconds"] + usage["overhead_seconds"]
+        return usage
 
     def schemas(self):
         if self.state.get("finish_only"):
@@ -333,10 +343,10 @@ class AgentRuntime:
                         schemas.pop(name)
                         omitted_tools.append(name)
             packing.update(available_tools=sorted(schemas), budget_omitted_tools=omitted_tools)
-            timeout = min(25, self.state["budget"]["active_seconds"] - usage["active_seconds"])
+            timeout = min(25, self.state["budget"]["active_seconds"] - self.usage()["active_seconds"])
             if timeout <= 0:
                 raise RepoScopeError("budget_exceeded", "Active-time budget exhausted")
-            self.journal.reserve(
+            acquired = self.journal.reserve(
                 self.run_id,
                 action_id,
                 "model",
@@ -350,6 +360,9 @@ class AgentRuntime:
                 packing["request_upper_bound"],
                 timeout,
             )
+            if not acquired:
+                self.save(phase="needs_attention", reason="model_response_unknown")
+                return
             self.journal.artifact(self.run_id, wire)
             self.fault("before_model")
             started = time.monotonic()
@@ -358,10 +371,10 @@ class AgentRuntime:
                 receipt = {**(self.provider.last_receipt or {}), "decision": decision.model_dump()}
             except RepoScopeError as exc:
                 receipt = {**(self.provider.last_receipt or {}), "error_code": exc.code, "retryable": exc.retryable}
+            elapsed = time.monotonic() - started
+            self._measured_action_seconds += elapsed
             self.fault("after_model_before_receipt")
-            self.journal.settle(
-                action_id, receipt, time.monotonic() - started, "failed" if receipt.get("error_code") else "completed"
-            )
+            self.journal.settle(action_id, receipt, elapsed, "failed" if receipt.get("error_code") else "completed")
             self.journal.event(
                 self.run_id,
                 "investigate",
@@ -435,7 +448,23 @@ class AgentRuntime:
             if comparisons:
                 result = self.registry.invoke("get_test_result", {"run_id": self.run_id}, call_id)
                 result.tool = "run_tests"
-                self.journal.settle(call_id, result.model_dump(), action["elapsed"])
+                timings = []
+                for row in self.report["executions"]:
+                    values = [row] if row.get("kind") == "collection" else [row.get("base", {}), row.get("head", {})]
+                    for value in values:
+                        if (
+                            value.get("execution_id", "").startswith(self.run_id + "-")
+                            and value.get("wall_seconds") is not None
+                        ):
+                            timings.append(value)
+                if timings:
+                    elapsed = max(
+                        sum(row["wall_seconds"] for row in timings),
+                        max(row["started_at"] + row["wall_seconds"] for row in timings) - action["created"],
+                    )
+                else:
+                    elapsed = min(self.state["budget"]["active_seconds"], max(0, time.time() - action["created"]))
+                self.journal.settle(call_id, result.model_dump(), elapsed)
                 action = self.journal.action(call_id)
                 self.journal.event(self.run_id, "act", "execution_reconciled", action_id=call_id)
             else:
@@ -453,15 +482,25 @@ class AgentRuntime:
             )
             if cached:
                 result = ToolResult.model_validate(cached["result"])
-                result = result.model_copy(update={"status": "cached", "call_id": call_id})
-                self.journal.reserve(
+                result = result.model_copy(
+                    update={"status": "cached", "call_id": call_id, "seconds": 0, "replayed_unknown_attempts": 0}
+                )
+                acquired = self.journal.reserve(
                     self.run_id, call_id, "tool", {"cached_from": cached["call_id"]}, self.state["budget"]
                 )
+                if not acquired:
+                    self.save(phase="needs_attention", reason="read_action_in_flight")
+                    return
                 self.journal.settle(call_id, result.model_dump(), 0)
             else:
                 kind = "validation" if name == "run_tests" else "tool"
+                remaining = self.state["budget"]["active_seconds"] - self.usage()["active_seconds"]
+                timeout = min(remaining, self.state["budget"]["tool_seconds"]) if kind == "tool" else remaining
+                if timeout <= 0:
+                    raise RepoScopeError("budget_exceeded", "Active-time budget exhausted before tool execution")
+                prior_unknown_seconds = 0
                 if action is None:
-                    self.journal.reserve(
+                    acquired = self.journal.reserve(
                         self.run_id,
                         call_id,
                         kind,
@@ -473,12 +512,29 @@ class AgentRuntime:
                             else None,
                         },
                         self.state["budget"],
+                        seconds=timeout,
                     )
+                    if not acquired:
+                        self.save(
+                            phase="needs_attention",
+                            reason="execution_result_unknown" if kind == "validation" else "read_action_in_flight",
+                        )
+                        return
+                else:
+                    prior_unknown_seconds = self.journal.reserve_read_replay(call_id, self.state["budget"], timeout)
                 self.fault("before_tool")
-                result = self._invoke(name, arguments, call_id)
+                started = time.monotonic()
+                result = self._invoke(name, arguments, call_id, timeout)
+                elapsed = time.monotonic() - started
+                self._measured_action_seconds += elapsed
+                if action is not None:
+                    result.replayed_unknown_attempts = 1
                 self.fault("after_tool_before_receipt")
                 self.journal.settle(
-                    call_id, result.model_dump(), result.seconds, "failed" if result.status == "error" else "completed"
+                    call_id,
+                    result.model_dump(),
+                    prior_unknown_seconds + elapsed,
+                    "failed" if result.status == "error" else "completed",
                 )
         self.fault("after_tool_receipt")
         artifact_id = self.journal.artifact(self.run_id, result.data)
@@ -513,7 +569,7 @@ class AgentRuntime:
             phase="done" if name == "finish" and result.status == "ok" else "assess",
         )
 
-    def _invoke(self, name, arguments, call_id):
+    def _invoke(self, name, arguments, call_id, timeout):
         started = time.monotonic()
         try:
             if name == "update_plan":
@@ -528,11 +584,10 @@ class AgentRuntime:
                 args = ReadResult.model_validate(arguments)
                 data = self.journal.read_artifact(self.run_id, args.artifact_id)
             else:
-                remaining = self.state["budget"]["active_seconds"] - self.usage()["active_seconds"]
                 if name == "run_tests":
-                    self.validation_deadline = started + remaining
+                    self.validation_deadline = started + timeout
                 result = self.registry.invoke(
-                    name, arguments, call_id, deadline=started + remaining, cancelled=self.cancelled
+                    name, arguments, call_id, deadline=started + timeout, cancelled=self.cancelled
                 )
                 self.refresh_report()
                 return result
@@ -689,6 +744,7 @@ class AgentRuntime:
             else:
                 self._run_explicit()
         self.refresh_report()
+        self.save()
         report = deepcopy(self.report)
         report["revision"] += 1
         if self.state.get("answer"):

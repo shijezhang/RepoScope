@@ -372,3 +372,123 @@ def test_tool_output_failure_is_not_blame_on_model_arguments(store, investigatio
     result = runtime.registry.invoke("get_test_result", {"run_id": investigation["run_id"]}, "bad-result")
     assert result.error_code == "invalid_tool_result"
     assert result.retryable is False
+
+
+def test_orchestration_time_survives_restart_and_blocks_new_requests(store, investigation, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr("reposcope.agent.runtime.time.monotonic", lambda: clock[0])
+    store.settings.agent_budget = {"active_seconds": 2}
+    provider = ScriptedProvider([])
+    runtime = AgentRuntime(store, investigation, provider)
+    runtime.step()
+    clock[0] += 3
+    runtime.save()
+    resumed = AgentRuntime(store, investigation, provider)
+    result = resumed.run()
+    assert result["metadata"]["agent"]["completion_reason"] == "budget_exceeded"
+    assert result["metadata"]["agent"]["usage"]["overhead_seconds"] >= 3
+    assert not provider.calls
+
+
+def test_unknown_read_replay_keeps_prior_time_and_counts_both_attempts(store, investigation):
+    eid = investigation["impacts"][0]["evidence_id"]
+    decision = {"tool": "read_evidence", "arguments": {"evidence_id": eid}, "summary": "Read source"}
+
+    def fault(point):
+        if point == "after_tool_before_receipt":
+            raise KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        AgentRuntime(store, investigation, ScriptedProvider([decision]), fault=fault).run()
+    result = AgentRuntime(store, investigation, ScriptedProvider([answer(investigation)])).run()
+    assert result["metadata"]["agent"]["completion_reason"] == "model_finished"
+    usage = result["metadata"]["agent"]["usage"]
+    assert usage["tools"] == 3  # unknown read, its replay, final answer
+    assert usage["active_seconds"] >= 30
+    assert result["tool_calls"][0]["result"]["replayed_unknown_attempts"] == 1
+
+
+def test_lost_reservation_race_cannot_send_a_second_model_request(store, investigation, monkeypatch):
+    provider = ScriptedProvider([])
+    runtime = AgentRuntime(store, investigation, provider)
+    original = runtime.journal.reserve
+
+    def race(*args, **kwargs):
+        original(*args, **kwargs)  # Another owner acquired the identical intent first.
+        return False
+
+    monkeypatch.setattr(runtime.journal, "reserve", race)
+    result = runtime.run()
+    assert not provider.calls
+    assert result["metadata"]["agent"]["phase"] == "needs_attention"
+    assert result["metadata"]["agent"]["usage"]["decisions"] == 1
+
+
+def test_late_model_receipt_is_consumed_without_abandoning_it(store, investigation):
+    def fault(point):
+        if point == "after_model_before_receipt":
+            raise KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        AgentRuntime(store, investigation, ScriptedProvider([answer(investigation)]), fault=fault).run()
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    paused = runtime.run()
+    store.update(investigation["run_id"], "needs_attention", result=paused)
+    action = runtime.journal.actions(investigation["run_id"])[0]
+    runtime.journal.settle(
+        action["action_id"],
+        {"decision": answer(investigation), "usage": {"prompt_tokens": 100, "completion_tokens": 50}},
+        0.01,
+    )
+    state = runtime.journal.load(investigation["run_id"])
+    runtime.journal.resume(investigation["run_id"], ResumeInput(version=state["version"], action="continue"))
+    provider = ScriptedProvider([])
+    result = AgentRuntime(store, paused, provider).run()
+    assert result["metadata"]["agent"]["completion_reason"] == "model_finished"
+    assert not provider.calls
+
+
+def test_missing_report_is_recovered_from_scoped_executor_records(store, investigation, monkeypatch):
+    from reposcope.agent.recovery import reconcile_validation
+    from reposcope.execution.runner import TestRunner
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]), allow_tests=True)
+    scope = runtime.state["manifest"]["validation_scope"]
+    run_id = investigation["run_id"]
+    store.update(run_id, "queued", result=investigation)
+    assert store.claim("recovery-owner") == run_id
+    runtime.journal.reserve(run_id, "validation-intent", "validation", {"scope": scope}, runtime.state["budget"])
+    TestRunner(store)
+    records = {}
+    for suffix in ("collect-base", "collect-head", "base", "head"):
+        side = "head" if suffix.endswith("head") else "base"
+        record = {
+            "execution_id": run_id + "-" + suffix,
+            "snapshot_id": investigation[side]["snapshot_id"],
+            "status": "completed",
+            "cleanup_status": "completed",
+            "environment_hash": scope["profile_hash"],
+            "comparison_hash": "same-test-assets",
+            "nodeids": ["test_total"],
+            "results": [{"nodeid": "test_total", "status": "passed" if side == "base" else "failed"}],
+        }
+        records[suffix] = record
+        with store.connect() as db:
+            db.execute("INSERT INTO executions VALUES(?,?,?)", (record["execution_id"], "request", json.dumps(record)))
+    monkeypatch.setattr(TestRunner, "run", lambda *_args: pytest.fail("Recovery cannot execute tests"))
+    monkeypatch.setattr(TestRunner, "collect", lambda *_args: pytest.fail("Recovery cannot collect tests"))
+    bad = {**records["head"], "snapshot_id": "different-snapshot"}
+    with store.connect() as db:
+        db.execute("UPDATE executions SET data=? WHERE id=?", (json.dumps(bad), bad["execution_id"]))
+    assert not reconcile_validation(store, run_id, "recovery-owner")
+    with store.connect() as db:
+        db.execute(
+            "UPDATE executions SET data=? WHERE id=?", (json.dumps(records["head"]), records["head"]["execution_id"])
+        )
+    assert reconcile_validation(store, run_id, "recovery-owner")
+    recovered = store.job(run_id)["report"]
+    assert recovered["revision"] == investigation["revision"] + 1
+    comparison = recovered["executions"][-1]
+    assert comparison["recovered_from_executor"]
+    assert comparison["comparison"]["tests"][0]["finding"] == "suspected_regression"
+    assert not reconcile_validation(store, run_id, "recovery-owner")

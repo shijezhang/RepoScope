@@ -70,7 +70,7 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
       <span>模型调用 <strong>{usage.decisions}</strong></span>
       <span>工具动作 <strong>{usage.tools}</strong></span>
       <span>实际 token <strong>{usage.input_tokens + usage.output_tokens}</strong></span>
-      <span>活动耗时 <strong>{usage.active_seconds.toFixed(1)}s</strong></span>
+      <span title="包含已记录耗时与结果不明动作的保守时间预留，不含等待授权">时长预算占用 <strong>{usage.active_seconds.toFixed(1)}s</strong></span>
       {usage.unknown_usage > 0 && <span>另有 {usage.unknown_usage} 次用量未知，已保守占用预算</span>}
     </div>}
     {state?.phase === "await_input" && state.approval && <div className="agent-approval" role="status">
@@ -86,6 +86,7 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
     {state?.phase === "needs_attention" && <p className="agent-approval">
       上一次请求或执行的结果尚不明确，调查已停止自动重试。请核对已有执行记录；已用预算和证据均已保留。
       {state.reason === "model_response_unknown" && <button disabled={busy} onClick={() => void resume("continue")}>保留未知请求预算并继续</button>}
+      {state.reason === "execution_result_unknown" && <button disabled={busy} onClick={() => void resume("continue")}>核对已有执行记录</button>}
     </p>}
     {answer && <div className="agent-answer">
       <h3>调查回答 <span className="badge">{statusLabel(answer.completeness)}</span></h3>

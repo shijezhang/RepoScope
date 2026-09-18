@@ -1,0 +1,20 @@
+{
+  "scope": "Scripted decisions + real Docker; engineering fault injection, not model/gold quality",
+  "artifact": "artifacts/agent-upgrade/recovery-14940fd1b4014e06b826179c017dad34/result.json",
+  "artifact_sha256": "61ab6392945f3ccd7084c970a6875c367c3a3f0f546a50211d0f5318465554aa",
+  "run_id": "aab4f264de6f46cfb6608a60ee83f2ca",
+  "checks": {
+    "fault_injected": true,
+    "executor_before_report": true,
+    "executor_records_unchanged": true,
+    "one_recovered_comparison": true,
+    "resumed_answer": true,
+    "completed": true
+  },
+  "status": "completed",
+  "implementation_hash": "cbcfe279a000d39aec368e6e90816301db4e7b68a19963b21028658c7acd0abd",
+  "verification": {
+    "backend": "175 passed; artifacts/agent-upgrade/backend-recovery-phase2.log",
+    "frontend": "8 Playwright contract tests and build passed"
+  }
+}
