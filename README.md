@@ -4,7 +4,7 @@
 
 **从代码变更出发，追踪影响路径，用测试核对判断。**
 
-面向 Python Git 仓库的代码变更影响分析与回归验证工作台。
+面向 Python Git 仓库的证据约束调查 Agent 与回归验证工作台。
 
 [快速上手](#快速上手) · [核心能力](#核心能力) · [验证与边界](#验证与边界) · [文档](#文档)
 
@@ -15,6 +15,8 @@
 一个函数被修改或删除之后，哪些调用方可能受影响？应该检查哪些测试？测试失败是否真的与这次变更有关？
 
 RepoScope 将 **Git diff、代码关系图、源码证据和 Base/Head 测试结果**放进同一份报告。你可以从变化的符号出发，沿路径查看潜在影响，跳转到对应版本的源码，再按需执行测试验证。适合提交审查、回归排查和理解陌生 Python 仓库。
+
+可选调查 Agent 会围绕问题提出假设、选择检索和图工具、检查执行反馈，再给出带引用和未决问题的回答。调查计划、工具轨迹、预算和授权均可持久化；中断后先核对已有执行，再决定如何继续。
 
 > 当前为可运行开发版 **0.2.0**。核心分析无需模型或 API Key；本地语义检索、Agent 和 Docker 测试按需启用。正式效果评测仍在推进，详见[交付状态](docs/delivery-status.md)。
 
@@ -33,7 +35,8 @@ RepoScope 将 **Git diff、代码关系图、源码证据和 Base/Head 测试结
 - **增量索引**：复用未变文件的解析结果，依据已观察到的导出依赖决定哪些文件需要重新解析引用；全量与增量结果通过语义 hash 对照。
 - **可选混合检索**：默认提供标识符、BM25 与 RRF 检索；本地模型模式增加 Dense 检索和 CrossEncoder 重排，复用内容寻址的向量缓存。
 - **一致的索引发布**：按 profile 发布不可变索引版本；发布失败或语料不完整时保留上一版本，查询使用已发布的完整版本。
-- **有界 Agent**：通过结构化工具补查证据，在轮数、工具和时间预算内工作；显式授权后可触发一次双侧测试并读取反馈。
+- **有界调查 Agent**：模型规划与按需重规划、JSON/原生工具调用、带类型短引用和证据工作集；预算内调查，授权后最多一次双侧验证。
+- **可恢复与可观察**：显式状态机或可选 LangGraph，SQLite 预算/动作账本，持久化授权，离线回放与工作台时间线。执行事实由 runner 提供，模型不能自行标记测试通过。
 
 ## 快速上手
 
@@ -132,7 +135,7 @@ uv run --frozen reposcope search-published REPO_ID "query" --profile default
 </details>
 
 <details>
-<summary><strong>Agent 补查</strong> · 接入兼容 OpenAI 的推理服务</summary>
+<summary><strong>调查 Agent</strong> · 规划、工具调用、授权恢复与引用回答</summary>
 
 在本地配置文件中提供 `base_url`、`model`、`api_key`，或用 `api_key_env` 引用密钥环境变量。在启动 API 和 worker 前设置：
 
@@ -142,22 +145,31 @@ export REPOSCOPE_LLM_CONFIG=/absolute/path/to/provider.local.json
 
 也支持 `REPOSCOPE_LLM_BASE_URL`、`REPOSCOPE_LLM_MODEL`、`REPOSCOPE_LLM_API_KEY`，环境变量优先于配置文件。启用 Agent 后，相关源码证据会发送到所配置的推理服务。
 
-Agent 默认只补查证据，不执行任意 shell 或修改代码；只有显式开启 `allow_tests` 才能请求测试。当前 Agent 工具使用基础检索，尚未默认接入上述本地强检索。错误或预算耗尽时保留已有分析结果。
+默认使用基础检索；服务端可配置冻结的强检索 profile。Agent 不执行任意 shell 或修改代码。`allow_tests` 可提前授权一次登记验证；否则需要测试时暂停等待用户授权。错误或预算耗尽时保留确定性报告与明确的未完成原因。
+
+```bash
+uv sync --frozen --extra agent
+uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA \
+  --agent --agent-backend langgraph --question "哪些调用方受到影响，哪些行为还没有验证？"
+```
+
+无需 LangGraph 时使用 `--agent-backend durable`，旧循环以 `legacy` 保留用于对照。默认累计 12000 tokens、6 次模型决策；复杂任务可由服务端配置更大的冻结预算。详情见[调查 Agent 使用说明](docs/agent-investigation.md)。
 
 </details>
 
 ## 验证与边界
 
-截至 **2026-09-10** 的工程验证：
+截至 **2026-09-19** 的工程验证：
 
 | 检查 | 已验证范围 |
 | --- | --- |
-| 自动化检查 | 140 项后端测试、5 项前端契约测试；构建与 lint 通过。前端契约测试使用 mock，不代表效果评测。 |
+| 自动化检查 | Agent v2 的 190 项后端回归、8 项前端契约测试及构建/lint 已通过，覆盖授权变化、跨 SHA 追问、并发继续和越权指令边界。契约测试不代表模型语义精度。 |
 | 增量一致性 | parser v5 在 12 条开发变更与 2 条历史修复上，全量/增量语义 hash 一致。 |
 | 真实执行 | Click、HTTPX 固定测试池完成 Docker Base/Head 对照；取消、超时与覆盖率链路有实测记录。 |
-| Agent 闭环 | 两个开发 fixture 在原预算内完成测试与反馈；未证明优于固定流程。 |
+| Agent 闭环 | 真实模型、Docker、授权暂停/恢复、引用回答与追问完成 UI 联调；真实故障注入后恢复 executor 记录，无重复测试提交。 |
+| 工程对照 | 24 次统一条件对照及 20 次消融已保存。多步调查比固定流程/单次回答更贵，尚未证明正式语义收益。 |
 
-原始记录见[验证清单](docs/validation.json)、[最新工程验收](docs/progress-v5-2026-09-10.md)与[基准重放说明](benchmarks/README.md)。这些结果验证当前实现的工程行为；正式质量标注、完整消融与泛化评测尚未完成，现有测试池也未获得测试数量缩减收益。
+原始记录见[Agent 阶段记录](docs/agent-upgrade-progress-2026-09-19.md)、[工程对照与消融](docs/agent-engineering-evaluation-2026-09-19.md)、[parser v5 验收](docs/progress-v5-2026-09-10.md)与[基准重放说明](benchmarks/README.md)。正式人工质量标注、未见 holdout 与 B0–B4 质量比较仍未完成；开发预测不会自动变成金标。
 
 使用时需要理解三个边界：
 
@@ -172,6 +184,8 @@ Agent 默认只补查证据，不执行任意 shell 或修改代码；只有显�
 | [演示流程](docs/demo.md) | 从登记仓库到查看报告的操作步骤 |
 | [部署与配置](docs/deployment.md) | API、worker、存储与容器运行方式 |
 | [实现契约](docs/decisions/001-implementation-boundaries.md) | 快照、证据、解析与执行边界 |
+| [调查 Agent](docs/agent-investigation.md) / [运行时决策](docs/decisions/015-agent-investigation-runtime.md) | 工具协议、状态恢复、预算、上下文与回放 |
+| [Agent 工程评测](docs/agent-engineering-evaluation-2026-09-19.md) | 固定流程、单次回答、旧/新 Agent 对照与负面结果 |
 | [依赖失效设计](docs/decisions/013-resolution-dependency-cache.md) / [向量复用设计](docs/decisions/012-content-vector-reuse.md) | 连续变更时如何减少重复工作 |
 | [交付状态](docs/delivery-status.md) / [升级计划](docs/reposcope-upgrade-plan.md) | 当前进度与后续验收目标 |
 
@@ -180,7 +194,7 @@ Agent 默认只补查证据，不执行任意 shell 或修改代码；只有显�
 后端位于 `src/reposcope/`，使用 Python AST、NetworkX、FastAPI 与 SQLite；前端位于 `apps/web/`，使用 React、TypeScript 与 React Flow。
 
 ```bash
-uv sync --frozen --extra dev
+uv sync --frozen --extra dev --extra agent
 uv run --frozen pytest
 uv run --frozen ruff check src/reposcope tests/reposcope benchmarks
 uv run --frozen ruff format --check src/reposcope tests/reposcope benchmarks

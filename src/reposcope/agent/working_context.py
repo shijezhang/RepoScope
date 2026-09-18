@@ -79,6 +79,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "run_id": report["run_id"],
         "question": report.get("question", ""),
         "planning_stage": "initial" if state.get("initial_plan_pending") else "revision",
+        "execution_policy": state.get("execution_policy", "read_only"),
         "features": state.get("features", {}),
         "base": report["base"],
         "head": report["head"],
@@ -110,6 +111,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "repo_map": [],
         "repo_map_scope": "question-ranked sample, not an exhaustive repository listing",
         "active_evidence": [],
+        "entity_memory": [],
         "omitted_results": [],
         "feedback": state.get("feedback"),
         "budget": {"remaining_tokens": remaining, "output_reserve": state["budget"]["output_tokens"]},
@@ -144,6 +146,26 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         if unresolved:
             context["unresolved_questions"] = unresolved
     history = []
+    symbols = list(state.get("known_symbols", {}).values())
+    query = report.get("question", "").lower()
+    symbols.sort(
+        key=lambda row: (
+            -int(bool(row.get("qualname")) and row["qualname"].split(".")[-1].lower() in query),
+            row["path"],
+            row["qualname"],
+            row["snapshot_id"],
+        )
+    )
+    if not finalizing or not execution_feedback:
+        context["entity_memory"] = [
+            {
+                "symbol_id": row["symbol_id"],
+                "snapshot_id": row["snapshot_id"],
+                "label": row["path"] + ":" + (row["qualname"] or "<module>"),
+                "evidence_id": row["evidence_id"],
+            }
+            for row in symbols[:8]
+        ]
     output = state["budget"]["output_tokens"]
     admission_limit = remaining
 

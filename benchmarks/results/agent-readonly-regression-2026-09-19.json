@@ -1,0 +1,32 @@
+{
+  "scope": "Selected failure regression subset, not an unbiased benchmark or semantic accuracy claim",
+  "artifact": "artifacts/agent-upgrade/dataset-a5615b79484e4d37a675276e50daaab7/result.json",
+  "sha256": "b754926c06f78a7e12a84eb2094e19af0dda63b1d3924289f2bd58053b6af1ba",
+  "implementation_hash": "df8f6977baab86ae87b3895610498d2ee4f8a0657913d064c1c2f0732b851879",
+  "task_ids": [
+    "click-01",
+    "fixture-05",
+    "fixture-06",
+    "click-agent-history-02",
+    "click-agent-history-04",
+    "click-agent-history-05",
+    "click-agent-history-08",
+    "httpx-agent-history-03",
+    "httpx-agent-history-04",
+    "httpx-agent-history-08",
+    "httpx-agent-history-09"
+  ],
+  "count": 11,
+  "completion_reasons": {
+    "budget_exceeded": 4,
+    "model_finished": 7
+  },
+  "charged_tokens": 178383,
+  "semantic_success": null,
+  "changes": [
+    "explicit read-only policy",
+    "one bounded correction for unavailable actions",
+    "persistent symbol identity context"
+  ],
+  "caveat": "Multiple changes; selected prior failures; original 30 predictions retained"
+}

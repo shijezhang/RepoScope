@@ -172,6 +172,12 @@ class AgentRuntime:
                     "plan_revision_count": 0,
                     "observations_since_plan": 0,
                     "plan_origin": "deterministic_seed",
+                    "execution_policy": "read_only"
+                    if test_executor is None
+                    else "authorized"
+                    if allow_tests
+                    else "approval_required",
+                    "known_symbols": {},
                     "no_progress": 0,
                     "repairs": 0,
                     "packing": [],
@@ -247,7 +253,7 @@ class AgentRuntime:
         if self.state.get("replan_pending"):
             return {"update_plan": InvestigationPlan.model_json_schema()}
         validation_used = any(action["kind"] == "validation" for action in self.journal.actions(self.run_id))
-        schemas = self.registry.schemas(allow_validation=not validation_used)
+        schemas = self.registry.schemas(allow_validation=not validation_used and self.test_executor is not None)
         history = self.state.get("history", [])
         if history and self.state["features"]["planning"]:
             schemas["update_plan"] = {
@@ -314,6 +320,10 @@ class AgentRuntime:
 
     def _plan(self):
         mapping = repo_map(self.store, self.report)
+        for row in mapping:
+            self.state["known_symbols"][row["symbol_id"]] = {
+                key: row[key] for key in ("symbol_id", "snapshot_id", "path", "qualname", "evidence_id")
+            }
         if not self.state["features"]["planning"]:
             self.state["plan"] = {
                 "goal": self.report.get("question", ""),
@@ -450,6 +460,27 @@ class AgentRuntime:
         )
         offered = (model_action or {}).get("request", {}).get("packing", {}).get("available_tools", [])
         if name not in offered:
+            self.journal.event(
+                self.run_id,
+                "act",
+                "tool_rejected",
+                tool=name,
+                error_code="invalid_tool",
+                policy=self.state.get("execution_policy"),
+                executed=False,
+            )
+            if self.state["repairs"] < 1:
+                self.save(
+                    phase="investigate",
+                    pending=None,
+                    repairs=self.state["repairs"] + 1,
+                    feedback={
+                        "error_code": "invalid_tool",
+                        "error_message": "This action is unavailable. Choose only an offered tool; read_only forbids test requests.",
+                        "offered_tools": offered,
+                    },
+                )
+                return
             raise RepoScopeError("invalid_tool", "Model selected an action that was not offered in this step")
         call_id = digest([self.run_id, "tool", self.state["model_index"], name, arguments])
         action = self.journal.action(call_id)
@@ -686,6 +717,16 @@ class AgentRuntime:
 
     def _assess(self):
         result = self.state["latest"]
+        if result["status"] == "ok" and isinstance(result.get("data"), dict):
+            data = result["data"]
+            for hit in data.get("hits", []):
+                symbol = hit["symbol"]
+                self.state["known_symbols"][symbol["symbol_id"]] = {
+                    **{key: symbol[key] for key in ("symbol_id", "snapshot_id", "path", "qualname")},
+                    "evidence_id": hit["evidence_id"],
+                }
+            for reference in data.get("source_evidence", []):
+                self.state["known_symbols"][reference["symbol_id"]] = dict(reference)
         seen = set(self.state["evidence_seen"])
         evidence = set(result.get("evidence_ids", []))
         progress = bool(evidence - seen)

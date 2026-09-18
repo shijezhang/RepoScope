@@ -39,6 +39,8 @@ SYSTEM = (
     "Do not expose hidden reasoning; a brief action summary is sufficient. "
     "Reference prefixes are typed: S is a symbol, E source evidence, V snapshot, X execution. Never interchange them. "
     "Use the snapshot associated with a returned symbol. Never infer unread Base code from Head code. "
+    "Respect execution_policy: read_only forbids all test requests; existing execution observations may still be used. "
+    "Use entity_memory to retain the names, symbol IDs and snapshots of earlier discoveries. "
 )
 ANSWER_SYSTEM = (
     "Answer the code-change question using the supplied immutable evidence and recorded tool results. "
@@ -78,6 +80,7 @@ def wire_request(context, schemas, history, mode, output_tokens):
             + instruction
             + "State at least one falsifiable hypothesis, evidence gaps and a useful next action. "
             "Use only supplied reference handles; do not invent facts or hidden reasoning."
+            " Respect execution_policy: read_only permits source/graph investigation only, not test requests."
         )
     if mode == "native":
         messages = [{"role": "system", "content": system}, {"role": "user", "content": compact_json(context)}]

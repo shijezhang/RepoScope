@@ -1,6 +1,6 @@
 # RepoScope Agent 增强 ToDoList
 
-日期：2026-09-19。状态：规划，以下任务均未实施。
+日期：2026-09-19。状态：T00–T07 实施与验收中。勾选仅表示该代码/工程工作项已有证据，不表示整个阶段或正式效果已达标；逐项范围见 [验收映射](agent-upgrade-audit-2026-09-19.md)。正式人工语义复核与 holdout 等门槛仍未完成。
 
 审计基线：`8630a351c7efb083ce393a980bbf13eeaf7a5589`，RepoScope 0.2.0。本次核对了源码、现有规划、ADR 与交付记录；没有重跑历史实验，也没有把文档中的历史测试数量当成本次验证结果。
 
@@ -91,12 +91,12 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：防止一边改 Agent，一边改变测试题、预算和成功定义，最后无法解释提升来自哪里。
 
-- [ ] 新建 Agent 增强 ADR，说明本计划与原 M4/M7 的关系；保留 [实施边界](decisions/001-implementation-boundaries.md) 和 [原升级计划](reposcope-upgrade-plan.md) 的主线。后续测试生成、多 Agent 属于明确的新阶段，不追溯改写 V1 范围。
-- [ ] 冻结运行 manifest：源码 SHA、两侧快照、parser/index/profile 版本、模型/供应商、prompt/schema 版本、预算、执行授权、数据 split。
-- [ ] 从已有 fixture 与真实历史变更建立 12–20 条开发任务：简单定位、多跳影响、删除/改名、动态关系未知、覆盖缺口、环境不匹配、无影响、工具错误/中断。
-- [ ] 每条任务写清业务成功条件、允许的数据、禁止偷看的标签、可接受的 `unknown/inconclusive`；不要求固定工具序列。
-- [ ] 保存当前 fixed 与旧 Controller 的独立运行结果；历史 ADR 结果引用为历史证据，不覆盖、不混算新基线。
-- [ ] T00 起即记录最小 step event、时延和 token 用量，为后续 T06 复用。
+- [x] 新建 Agent 增强 ADR，说明本计划与原 M4/M7 的关系；保留 [实施边界](decisions/001-implementation-boundaries.md) 和 [原升级计划](reposcope-upgrade-plan.md) 的主线。后续测试生成、多 Agent 属于明确的新阶段，不追溯改写 V1 范围。
+- [x] 冻结运行 manifest：源码 SHA、两侧快照、parser/index/profile 版本、模型/供应商、prompt/schema 版本、预算、执行授权、数据 split。
+- [x] 从已有 fixture 与真实历史变更建立 12–20 条开发任务：简单定位、多跳影响、删除/改名、动态关系未知、覆盖缺口、环境不匹配、无影响、工具错误/中断。
+- [x] 每条任务写清业务成功条件、允许的数据、禁止偷看的标签、可接受的 `unknown/inconclusive`；不要求固定工具序列。
+- [x] 保存当前 fixed 与旧 Controller 的独立运行结果；历史 ADR 结果引用为历史证据，不覆盖、不混算新基线。
+- [x] T00 起即记录最小 step event、时延和 token 用量，为后续 T06 复用。
 
 改动入口：`benchmarks/runners/agent_validation.py`、`benchmarks/runners/metrics.py`、`benchmarks/review/`；拟新增 `benchmarks/agent/` 及增强 ADR。
 
@@ -108,14 +108,14 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：当前 Agent 能选择工具，但最终 `finish` 没有交付对应用户问题的结构化答案。
 
-- [ ] 抽出 `ToolRegistry`：schema、参数/结果校验、作用域、只读/副作用属性、超时、结果大小限制；复用现有 8 个工具实现。
-- [ ] 定义统一 `ToolResult`：`call_id/status/data/evidence_ids/truncated/error_code/retryable`；保留业务校验，注册表不能代替权限检查。
-- [ ] Provider 支持原生 tool-call/result 消息和 JSON fallback，显式保存调用模式；不宣称 JSON mode 本身保证完整 JSON Schema。
-- [ ] 定义 `AgentAnswer`，复用/扩展现有 `Claim`：问题答案、支持证据、反证、未知项、建议下一步、对应 execution 引用。`finish` 接收并持久化该结果。
-- [ ] 区分静态结构事实、行为推断、测试观察和未决问题。`verified` 必须有明确可程序核对的含义；模型不能自行把推测或 passed 状态升级为事实。
-- [ ] 对引用做 ID/快照/行号/hash 校验；执行证据引用通过独立类型与 runner 记录核验。引用有效不等于语义正确，后者由 T07 复核。
-- [ ] Schema 错误和只读工具可恢复错误最多一次预算内修正；重复调用返回已知结果/无新增证据提示，再次无进展则停止。不可恢复越界直接终止该动作。
-- [ ] 统一更新 JSON、Markdown、HTML 与前端类型；答案校验失败保留确定性报告与失败原因。
+- [x] 抽出 `ToolRegistry`：schema、参数/结果校验、作用域、只读/副作用属性、超时、结果大小限制；复用现有 8 个工具实现。
+- [x] 定义统一 `ToolResult`：`call_id/status/data/evidence_ids/truncated/error_code/retryable`；保留业务校验，注册表不能代替权限检查。
+- [x] Provider 支持原生 tool-call/result 消息和 JSON fallback，显式保存调用模式；不宣称 JSON mode 本身保证完整 JSON Schema。
+- [x] 定义 `AgentAnswer`，复用/扩展现有 `Claim`：问题答案、支持证据、反证、未知项、建议下一步、对应 execution 引用。`finish` 接收并持久化该结果。
+- [x] 区分静态结构事实、行为推断、测试观察和未决问题。`verified` 必须有明确可程序核对的含义；模型不能自行把推测或 passed 状态升级为事实。
+- [x] 对引用做 ID/快照/行号/hash 校验；执行证据引用通过独立类型与 runner 记录核验。引用有效不等于语义正确，后者由 T07 复核。
+- [x] Schema 错误和只读工具可恢复错误最多一次预算内修正；重复调用返回已知结果/无新增证据提示，再次无进展则停止。不可恢复越界直接终止该动作。
+- [x] 统一更新 JSON、Markdown、HTML 与前端类型；答案校验失败保留确定性报告与失败原因。
 
 改动入口：`agent/controller.py`、`llm/provider.py`、`llm/messages.py`、`models.py`、`reports/render.py`；拟新增 `agent/tools.py`、`agent/contracts.py`。以上源码路径均相对 `src/reposcope/`。
 
@@ -127,15 +127,15 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：持久轨迹不能自动提供断点续跑；恢复时必须核对测试副作用是否已发生。
 
-- [ ] 引入 `AgentRuntime` 接口及可选 LangGraph backend，包裹现有工具和 Provider；固定流程和旧 Controller 保留用于兼容和对照。
-- [ ] 建模 `plan → investigate → assess → await_input/validate → synthesize`，以及 `partial/cancelled/interrupted` 出口；计划、已知证据、待决问题、累计预算进入 checkpoint。
-- [ ] 明确权威数据：Store 管 jobs/executions/report revision/授权/预算账本；checkpointer 保存 Agent 控制状态和这些记录的 ID。恢复先与 Store 对账，不能用旧 checkpoint 覆盖新执行事实。
-- [ ] 模型调用前预留预算，完成后按实际 usage 结算；usage 缺失或请求结果不明时保守记账。重启不能清零已消耗 token 或恢复已失效授权。
-- [ ] 测试动作先写 execution intent 与幂等键，再提交 executor；键至少绑定 run、plan、两侧 SHA、环境、测试资产及 attempt。依靠已有 execution ID 对账，不能只依靠内存 `test_submitted`。
-- [ ] 处理“动作已执行、结果尚未记账”的崩溃窗口；状态不明确则等待核对或标需处理，不盲目重跑。不宣称外部执行天然 exactly-once。
-- [ ] 扩展现有 `allow_tests`：已授权且范围不变可直接执行；新增/改变执行范围才进入持久化审批。审批绑定 plan hash、profile、预算和 attempt，拒绝后输出部分报告。
-- [ ] 暂停不占 worker lease；记录等待时间与实际执行时间，设置明确的授权有效期。继续、重复继续、取消与过期请求都校验状态版本。
-- [ ] 增加只读可解释的 resume 状态接口及工作台按钮；不把重新创建分析任务伪装成从原步骤恢复。
+- [x] 引入 `AgentRuntime` 接口及可选 LangGraph backend，包裹现有工具和 Provider；固定流程和旧 Controller 保留用于兼容和对照。
+- [x] 建模 `plan → investigate → assess → await_input/validate → synthesize`，以及 `partial/cancelled/interrupted` 出口；计划、已知证据、待决问题、累计预算进入 checkpoint。
+- [x] 明确权威数据：Store 管 jobs/executions/report revision/授权/预算账本；checkpointer 保存 Agent 控制状态和这些记录的 ID。恢复先与 Store 对账，不能用旧 checkpoint 覆盖新执行事实。
+- [x] 模型调用前预留预算，完成后按实际 usage 结算；usage 缺失或请求结果不明时保守记账。重启不能清零已消耗 token 或恢复已失效授权。
+- [x] 测试动作先写 execution intent 与幂等键，再提交 executor；键至少绑定 run、plan、两侧 SHA、环境、测试资产及 attempt。依靠已有 execution ID 对账，不能只依靠内存 `test_submitted`。
+- [x] 处理“动作已执行、结果尚未记账”的崩溃窗口；状态不明确则等待核对或标需处理，不盲目重跑。不宣称外部执行天然 exactly-once。
+- [x] 扩展现有 `allow_tests`：已授权且范围不变可直接执行；新增/改变执行范围才进入持久化审批。审批绑定 plan hash、profile、预算和 attempt，拒绝后输出部分报告。
+- [x] 暂停不占 worker lease；记录等待时间与实际执行时间，设置明确的授权有效期。继续、重复继续、取消与过期请求都校验状态版本。
+- [x] 增加只读可解释的 resume 状态接口及工作台按钮；不把重新创建分析任务伪装成从原步骤恢复。
 
 改动入口：`agent/controller.py`、`jobs/worker.py`、`jobs/submission.py`、`graph/store.py`、`api/app.py`；拟新增 `agent/runtime.py`、`agent/state.py`、`agent/budget.py`。
 
@@ -147,13 +147,13 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：让 Agent 围绕业务问题选择动作，而不只是轮流调用工具。
 
-- [ ] 定义 `InvestigationPlan/Hypothesis/EvidenceGap`：待回答问题、已有支持/反证、缺什么证据、可采取动作、终止条件。只保存简短决策理由，不保存内部思维链。
-- [ ] 从确定性报告提取有限个调查目标，例如“删除符号是否仍被 Base 调用方依赖”“行为变化是否只有候选动态路径”。
-- [ ] 根据证据缺口选择 `search_code/get_neighbors/find_paths/read_evidence` 等；工具结果驱动计划更新，环境错误不能当成业务反证。
+- [x] 定义 `InvestigationPlan/Hypothesis/EvidenceGap`：待回答问题、已有支持/反证、缺什么证据、可采取动作、终止条件。只保存简短决策理由，不保存内部思维链。
+- [x] 从确定性报告提取有限个调查目标，例如“删除符号是否仍被 Base 调用方依赖”“行为变化是否只有候选动态路径”。
+- [x] 根据证据缺口选择 `search_code/get_neighbors/find_paths/read_evidence` 等；工具结果驱动计划更新，环境错误不能当成业务反证。
 - [ ] 增加反例检查节点：关键结论发布前，核对反方向证据、版本混淆、未覆盖分支；先程序校验，仅对确有歧义的问题使用预算内模型审查。
-- [ ] 增加无进展检测：相同证据集合、同类无效查询或无法满足的缺口触发停止；新改写 query 不自动算新增证据。
-- [ ] 只读证据足够即可结束；行为问题在已授权范围内使用现有测试计划验证。模型不能无依据删除原始影响候选、缩小保守回退测试池或补造静态图边。
-- [ ] 保持当前每分析一次双侧验证上限，直到 T08 通过单独 ADR 引入新的预算/attempt 契约；不能靠无限试错制造闭环。
+- [x] 增加无进展检测：相同证据集合、同类无效查询或无法满足的缺口触发停止；新改写 query 不自动算新增证据。
+- [x] 只读证据足够即可结束；行为问题在已授权范围内使用现有测试计划验证。模型不能无依据删除原始影响候选、缩小保守回退测试池或补造静态图边。
+- [x] 保持当前每分析一次双侧验证上限，直到 T08 通过单独 ADR 引入新的预算/attempt 契约；不能靠无限试错制造闭环。
 
 改动入口：拟新增 `agent/planner.py`、`agent/verifier.py`，接入 T01/T02；复用 `analysis/impact.py`、`analysis/selection.py`。
 
@@ -165,12 +165,12 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：把已有强检索、图结构和版本一致性真正接到 Agent 决策上。
 
-- [ ] 工具接受服务端批准的 retrieval profile；运行开始冻结基础/强检索模式、发布版本、模型 revision，查询过程中不追随会变化的发布指针。
-- [ ] 优先符号/路径精确查询，失败后按问题选择 BM25/混合检索；跨函数影响再进行有界图扩展，避免每个问题都启动最重链路。
-- [ ] 增加预算内问题拆分/查询改写，把业务问法映射到代码概念；保留原问题、子查询及返回证据来源。
-- [ ] Base 和 Head 检索结果分别标记，删除符号从 Base 继续追踪；候选与 unknown 动态关系不升级为确定边。
-- [ ] 合并去重、重排结果，保留检索分数来源及截断信息；新增证据仍绑定正确快照，向量复用不复用过期 evidence ID。
-- [ ] 模型权重缺失、发布语料 partial 或无法满足预算时显式降级；不静默下载模型，不把缺失当空结果。
+- [x] 工具接受服务端批准的 retrieval profile；运行开始冻结基础/强检索模式、发布版本、模型 revision，查询过程中不追随会变化的发布指针。
+- [x] 优先符号/路径精确查询，失败后按问题选择 BM25/混合检索；跨函数影响再进行有界图扩展，避免每个问题都启动最重链路。
+- [x] 增加预算内问题拆分/查询改写，把业务问法映射到代码概念；保留原问题、子查询及返回证据来源。
+- [x] Base 和 Head 检索结果分别标记，删除符号从 Base 继续追踪；候选与 unknown 动态关系不升级为确定边。
+- [x] 合并去重、重排结果，保留检索分数来源及截断信息；新增证据仍绑定正确快照，向量复用不复用过期 evidence ID。
+- [x] 模型权重缺失、发布语料 partial 或无法满足预算时显式降级；不静默下载模型，不把缺失当空结果。
 
 改动入口：`agent/tools.py`、`retrieval/search.py`、`retrieval/index_bundle.py`、`indexing/publication.py`；保持现有算法实现。
 
@@ -182,12 +182,12 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：简单截取最近结果容易丢失早先的重要证据，完整上下文又可能提前耗尽预算。
 
-- [ ] 用现有符号图生成面向问题的 repo map：路径、签名、重要关系、证据定位；按相关性和预算选择，不增加另一套解析器。
-- [ ] 分离任务工作集、证据全文和历史摘要：prompt 保留活跃假设、关键证据 ID、最近失败和未决问题，大结果落 Store 并按 ID 回读。
+- [x] 用现有符号图生成面向问题的 repo map：路径、签名、重要关系、证据定位；按相关性和预算选择，不增加另一套解析器。
+- [x] 分离任务工作集、证据全文和历史摘要：prompt 保留活跃假设、关键证据 ID、最近失败和未决问题，大结果落 Store 并按 ID 回读。
 - [ ] 摘要保留出处、遗漏列表和来源 hash；最终行为结论必须回到原始证据，不能把摘要作为新的事实来源。
-- [ ] 已有 tokenizer 可确认时精确计量；未知模型保留保守上界，误差可观察。预留下一步结果和最终回答的空间，而非只预算输入。
-- [ ] 同快照追问复用证据索引并创建 child run，原报告/预算/授权不被覆盖；会话上下文按父子运行显式关联。
-- [ ] 切换 commit 创建新作用域，只继承问题背景；旧证据与测试通过状态必须失效或重新绑定后验证。
+- [x] 已有 tokenizer 可确认时精确计量；未知模型保留保守上界，误差可观察。预留下一步结果和最终回答的空间，而非只预算输入。
+- [x] 同快照追问复用证据索引并创建 child run，原报告/预算/授权不被覆盖；会话上下文按父子运行显式关联。
+- [x] 切换 commit 创建新作用域，只继承问题背景；旧证据与测试通过状态必须失效或重新绑定后验证。
 
 改动入口：`agent/context.py`、`llm/messages.py`、`graph/store.py`、`api/app.py`；拟新增 `agent/repo_map.py`，保持现有不可变报告契约。
 
@@ -199,12 +199,12 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 
 要解决：用户和面试官能看见 Agent 在查什么、证据如何改变结论、失败在哪里。
 
-- [ ] 定义 run → step → model/tool/execution 的关联事件；记录 prompt/template 版本、输入摘要/hash、脱敏后的结构化决策、结果引用、时延、token、错误和预算余额。
-- [ ] 补齐请求失败、工具失败、被拒动作和 finish 事件；没有 usage 的调用显示未知，费用按显式价格配置版本估算，不展示伪精确值。
-- [ ] 在现有 SSE 和报告页上增加“调查计划、证据时间线、结论/反证、未决问题、成本”面板；复用当前源码和执行结果查看器。
-- [ ] 集成 T02 暂停/继续与 T05 同快照追问；页面刷新能从持久状态重建，事件可按 cursor 补读。
-- [ ] 区分离线回放与重新执行：回放已记录的输入输出，不发新模型请求、不重跑测试；缺少模型输出时明确只能回放元数据。
-- [ ] 本地记录为默认，可选 OpenTelemetry/Langfuse exporter；凭据不入 trace，源码上传遵循显式配置，exporter 失败不影响报告交付。
+- [x] 定义 run → step → model/tool/execution 的关联事件；记录 prompt/template 版本、输入摘要/hash、脱敏后的结构化决策、结果引用、时延、token、错误和预算余额。
+- [x] 补齐请求失败、工具失败、被拒动作和 finish 事件；没有 usage 的调用显示未知，费用按显式价格配置版本估算，不展示伪精确值。
+- [x] 在现有 SSE 和报告页上增加“调查计划、证据时间线、结论/反证、未决问题、成本”面板；复用当前源码和执行结果查看器。
+- [x] 集成 T02 暂停/继续与 T05 同快照追问；页面刷新能从持久状态重建，事件可按 cursor 补读。
+- [x] 区分离线回放与重新执行：回放已记录的输入输出，不发新模型请求、不重跑测试；缺少模型输出时明确只能回放元数据。
+- [x] 本地记录为默认，可选 OpenTelemetry/Langfuse exporter；凭据不入 trace，源码上传遵循显式配置，exporter 失败不影响报告交付。
 
 改动入口：`api/app.py`、`graph/store.py`、`reports/render.py`、`apps/web/src/main.tsx`、`apps/web/src/types.ts`；拟新增 `agent/events.py`、`apps/web/src/AgentPanel.tsx`。
 
@@ -220,10 +220,10 @@ P0 是简历主线，P1 是业务与接入扩展，P2 是按实测需要选择�
 - [ ] 覆盖真实历史变更、无影响、动态未知、环境不可用、覆盖缺口等类别。标签包含最小必要证据、允许的未知结论、关键错误和可接受答案，不要求措辞一致。
 - [ ] 按 origin group/同源 issue/变更系列划分，防止修复前后、近似变体泄漏；holdout 不参与 prompt 调整。真实漏洞修复可能被模型预训练见过，应注明这个无法完全排除的限制。
 - [ ] 保留原 B0–B4 定义，尤其 B4 对 B3 的 Agent 边际贡献；另外命名“当前产品固定流程”“相同证据单次 LLM 回答”“旧 Controller”“新 Agent”的工程对照，不能冒称缺少组件的模式是完整 B3。
-- [ ] 在开发集做去规划、去图扩展、去自适应检索、去上下文压缩等单变量消融，再冻结候选方案；不在 holdout 上试遍组合选赢家。
-- [ ] 相同问题、模型、快照、候选池、环境、权限和预算上限；所有方案均报告实际 token、测试时长、总成本。缓存冷热条件一致，固定流程不能偷看 Head 失败标签。
+- [x] 在开发集做去规划、去图扩展、去自适应检索、去上下文压缩等单变量消融，再冻结候选方案；不在 holdout 上试遍组合选赢家。
+- [x] 相同问题、模型、快照、候选池、环境、权限和预算上限；所有方案均报告实际 token、测试时长、总成本。缓存冷热条件一致，固定流程不能偷看 Head 失败标签。
 - [ ] 指标至少包括业务任务成功率、证据支持率、无依据结论率、正确保留未知率、工具有效率、重复调用率、恢复成功率、P50/P95 时延与每成功任务成本。基于评测集的零违规只能说明该集通过，不能宣称系统绝对安全。
-- [ ] 为业务成功定义硬条件：回答关键问题、有有效且支持结论的证据、不出现关键错误；要求验证的任务必须实际完成可比验证。区分完整、部分、不可判断，均保留在分母说明中。
+- [x] 为业务成功定义硬条件：回答关键问题、有有效且支持结论的证据、不出现关键错误；要求验证的任务必须实际完成可比验证。区分完整、部分、不可判断，均保留在分母说明中。
 - [ ] 正式语义标签由独立人工复核；LLM judge 仅辅助预审，并报告抽样一致性，不能直接当金标。复用已有 metrics 对未复核样例与跨 split 同源样例的拒绝逻辑。
 - [ ] 对模型随机性做预先约定的重复运行，按来源组做配对置信区间；样本/独立组太少则标探索性观察。失败、超时和缺失按预先规则计入，不能只报成功请求。
 - [ ] 写证据包：任务清单、manifest、原始轨迹、机器指标、语义复核、至少一个无收益/更慢案例、最小复现命令。
