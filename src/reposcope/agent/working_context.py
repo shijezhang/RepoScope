@@ -1,7 +1,9 @@
 """Budget-admitted context with immutable result references and explicit omissions."""
 
 from copy import deepcopy
+from itertools import islice
 
+from reposcope.agent.change_evidence import change_windows
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 
@@ -86,6 +88,9 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "test_plan": {key: report["test_plan"][key] for key in ("plan_id", "status")},
         "changed_files": [{"path": item["path"], "status": item["status"]} for item in report.get("changes", [])[:12]],
         "changed_files_total": len(report.get("changes", [])),
+        "changed_hunks": [],
+        "changed_hunks_total": sum(len(c["hunks"]) for c in report.get("changes", [])),
+        "changed_hunks_omitted": sum(len(c["hunks"]) for c in report.get("changes", [])),
         "validation_authorized": (state.get("approval") or state["authorization"])["status"] == "approved",
         "plan": {
             "next_action": plan["next_action"],
@@ -218,18 +223,22 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         ]
         return {"evidence_id": eid, "symbols": symbols, **value}
 
-    if finalizing and not execution_feedback:
-        for side in ("base", "head"):
-            candidate = next((item for item in changed if item["side"] == side), None)
-            if candidate and candidate["evidence_id"] not in seen:
-                unit = source_unit(candidate["evidence_id"])
-                context["active_evidence"].append(unit)
-                needed = request_bound(wire())
-                if needed <= remaining:
-                    admission_limit = max(admission_limit, needed)
-                    seen.add(candidate["evidence_id"])
-                else:
-                    context["active_evidence"].pop()
+    # Actual diff windows precede broad impact seeds and repo-map candidates.
+    # Reserve evidence room even when tool schemas already exceed the normal packing target.
+    # Latest observation remains mandatory; older history is admitted only afterward.
+    admission_limit = min(remaining, max(admission_limit, request_bound(wire()) + 4096))
+    for pair in islice(change_windows(journal.store, report), 32):
+        if not any("evidence_id" in pair[side] for side in ("base", "head")):
+            continue
+        context["changed_hunks"].append(pair)
+        context["changed_hunks_omitted"] -= 1
+        if not fits():
+            context["changed_hunks"].pop()
+            context["changed_hunks_omitted"] += 1
+        else:
+            seen.update(pair[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in pair[side])
+        if len(context["changed_hunks"]) == 4:
+            break
     omitted = []
     first_observation = True
     for row in reversed(state.get("history", [])):
@@ -251,6 +260,13 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             # Returning an observation to the controller but never admitting it to
             # the next request creates blind repeats. Preserve a whole latest unit.
             needed = request_bound(wire())
+            while needed > remaining and len(context["changed_hunks"]) > 1:
+                removed = context["changed_hunks"].pop()
+                context["changed_hunks_omitted"] += 1
+                seen.difference_update(
+                    removed[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in removed[side]
+                )
+                needed = request_bound(wire())
             if needed > remaining:
                 raise RepoScopeError("budget_exceeded", "Latest observation and tool contracts need a smaller tool set")
             admission_limit = max(admission_limit, needed)
@@ -270,6 +286,18 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         context["omitted_results"].append(item)
         if not fits():
             context["omitted_results"].pop()
+    if finalizing and not execution_feedback and not context["changed_hunks"]:
+        for side in ("base", "head"):
+            candidate = next((item for item in changed if item["side"] == side), None)
+            if candidate and candidate["evidence_id"] not in seen:
+                unit = source_unit(candidate["evidence_id"])
+                context["active_evidence"].append(unit)
+                needed = request_bound(wire())
+                if needed <= remaining:
+                    admission_limit = max(admission_limit, needed)
+                    seen.add(candidate["evidence_id"])
+                else:
+                    context["active_evidence"].pop()
     source_ids = [item["evidence_id"] for item in changed]
     for hypothesis in state["plan"]["hypotheses"]:
         source_ids += hypothesis["evidence_ids"] + hypothesis["counterevidence_ids"]
@@ -302,6 +330,8 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "included_repo_symbols": len(context["repo_map"]),
         "omitted_repo_symbols": len(state.get("repo_map", [])) - len(context["repo_map"]),
         "included_source_units": len(context["active_evidence"]),
+        "included_change_hunks": len(context["changed_hunks"]),
+        "omitted_change_hunks": context["changed_hunks_omitted"],
         "omitted_hypotheses": len(plan["hypotheses"]) - len(context.get("plan", {}).get("hypotheses", [])),
         "hypothesis_details_omitted": len(plan["hypotheses"]) - detailed_hypotheses,
         "remaining_tokens": remaining,

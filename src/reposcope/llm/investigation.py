@@ -41,6 +41,8 @@ SYSTEM = (
     "Use the snapshot associated with a returned symbol. Never infer unread Base code from Head code. "
     "Respect execution_policy: read_only forbids all test requests; existing execution observations may still be used. "
     "Use entity_memory to retain the names, symbol IDs and snapshots of earlier discoveries. "
+    "changed_hunks show actual diff locations; repo_map and impacts are candidates, not proof of changed behavior. "
+    "Read changed production logic before inferring a fix from a commit title or newly added test. "
 )
 ANSWER_SYSTEM = (
     "Answer the code-change question using the supplied immutable evidence and recorded tool results. "
@@ -52,6 +54,8 @@ ANSWER_SYSTEM = (
     "Be concise; include at most three claims. Do not expose hidden reasoning. "
     "Use typed reference handles only in structured reference fields, not as invented facts in prose. "
     "A before/after claim requires evidence from both versions or an actual comparison execution; otherwise retain unknown. "
+    "Use changed_hunks to identify the actual modification. They are bounded excerpts, not whole functions. "
+    "Do not describe an unchanged nearby symbol or a test assertion as the implemented fix. "
 )
 
 

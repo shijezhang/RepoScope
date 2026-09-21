@@ -833,3 +833,74 @@ def test_entity_memory_keeps_symbol_identity_after_tool_observation(store, inves
     assert remembered["snapshot_id"] == snapshot.snapshot_id
     assert remembered["qualname"] == "order"
     assert remembered["evidence_id"]
+
+
+def test_diff_pairs_reach_final_context_and_latest_observation_is_retained(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime.state["history"] = [
+        {
+            "call_id": "latest",
+            "tool": "get_neighbors",
+            "arguments": {},
+            "summary": "Keep this observation",
+            "result": {"status": "ok", "data": {"relations": [], "marker": "latest-observation"}, "evidence_ids": []},
+        }
+    ]
+    wire, packing = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["history"][0]["result"]["data"]["marker"] == "latest-observation"
+    (pair,) = context["changed_hunks"]
+    assert "return x\n" in pair["base"]["source"] + "\n"
+    assert "return x + 1" in pair["head"]["source"]
+    assert pair["base"]["snapshot_id"] != pair["head"]["snapshot_id"]
+    assert packing["request_upper_bound"] <= 12000
+    assert packing["omitted_change_hunks"] == 0
+
+
+@pytest.mark.parametrize("schema_overhead", [0, 10000])
+def test_change_evidence_survives_history_and_large_schema_floor(store, investigation, schema_overhead):
+    from reposcope.agent.working_context import prepare_context
+    from reposcope.llm.investigation import conservative_tokens
+
+    class HeavyProvider(ScriptedProvider):
+        @staticmethod
+        def request_bound(wire):
+            return conservative_tokens(wire) + schema_overhead
+
+    runtime = AgentRuntime(store, investigation, HeavyProvider([]))
+    runtime.state["history"] = [
+        {
+            "call_id": str(i),
+            "tool": "get_neighbors",
+            "arguments": {},
+            "summary": "Graph observation",
+            "result": {
+                "status": "ok",
+                "data": {"marker": str(i), "payload": "observed graph facts " * 90},
+                "evidence_ids": [],
+            },
+        }
+        for i in range(5)
+    ]
+    wire, packing = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        24000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert len(context["changed_hunks"]) == 1
+    assert context["history"][-1]["result"]["data"]["marker"] == "4"
+    assert packing["request_upper_bound"] <= 24000
+    assert packing["omitted_results"] > 0

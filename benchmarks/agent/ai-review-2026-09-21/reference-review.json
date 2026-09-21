@@ -1,0 +1,2136 @@
+[
+  {
+    "task_id": "click-01",
+    "change_kind": "runtime",
+    "reference_answer": "_NumberRangeBase.convert 的下界比较互换：min_open=True 从 <= 变 <，等于下界不再被拒绝；min_open=False 从 < 变 <=，等于闭区间下界会被判越界。上界条件未改。IntRange/FloatRange 的转换和 clamp 分支是影响范围，不能泛称全部数值均变化。",
+    "required_points": [
+      "开/闭下界等号行为反转",
+      "IntRange/FloatRange 或参数转换调用方",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称上界也反转",
+      "称所有数值均受影响"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.611431+00:00",
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "0ccf529f8dfa7b4c938a6f858840960661ee830d",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-01/sources/base/src/click/types.py",
+        "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d",
+        "line_count": 1093
+      },
+      {
+        "side": "head",
+        "commit_sha": "0ccf529f8dfa7b4c938a6f858840960661ee830d",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-01/sources/head/src/click/types.py",
+        "sha256": "49901010efb3ac3e324769c0f0b95d0ec0e5203ccb8dbf54e2374123ffac5ac3",
+        "line_count": 1093
+      },
+      {
+        "side": "base",
+        "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-01/sources/base/src/click/core.py",
+        "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+        "line_count": 3047,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "0ccf529f8dfa7b4c938a6f858840960661ee830d",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-01/sources/head/src/click/core.py",
+        "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+        "line_count": 3047,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-01/source.diff",
+    "diff_sha256": "99ef88507789e042ac6109bbab200ed5992cdb3a6f51395bde527d3f0485c207",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-02",
+    "change_kind": "runtime",
+    "reference_answer": "ParamType.split_envvar_value 不再按 envvar_list_splitter 切分，改为单元素列表；空串在默认空白切分下由 [] 变为 [\"\"]。Parameter/Option 的 value_from_envvar 是潜在调用方，多值及 nargs 参数可能受影响；不能由候选图推断每个用户命令均失败。",
+    "required_points": [
+      "分隔变单元素",
+      "多值环境变量调用方",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "仍然按空白/路径分隔符切分"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.673525+00:00",
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-02/sources/base/src/click/types.py",
+        "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d",
+        "line_count": 1093
+      },
+      {
+        "side": "head",
+        "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-02/sources/head/src/click/types.py",
+        "sha256": "162ffb706e6f1bd1621e77184b8e727b8cc329d358f60157ebd0b18a177167ab",
+        "line_count": 1093
+      },
+      {
+        "side": "base",
+        "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-02/sources/base/src/click/core.py",
+        "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+        "line_count": 3047,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-02/sources/head/src/click/core.py",
+        "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+        "line_count": 3047,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-02/source.diff",
+    "diff_sha256": "f6e97f538990a04c671bdf1a1a1d212cf17ffb18003f8bd3a8884b74b94bd1bf",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-03",
+    "change_kind": "comment-only",
+    "reference_answer": "仅在 ParamType 类声明后新增注释，没有改变方法实现或 docstring 值。不能把源码 hash/行号变化等同于运行时逻辑变化；静态阅读未见行为变更，未执行测试。",
+    "required_points": [
+      "纯注释变更",
+      "候选影响不等于真实行为变化",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "声称新增转换行为"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.726572+00:00",
+    "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+    "head_sha": "14f39a8dc05482f50c6235814eca7e69076a7602",
+    "origin_group": "click:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-03/sources/base/src/click/types.py",
+        "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d",
+        "line_count": 1093
+      },
+      {
+        "side": "head",
+        "commit_sha": "14f39a8dc05482f50c6235814eca7e69076a7602",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-03/sources/head/src/click/types.py",
+        "sha256": "43f7889e475a3d870ba3dec05cb5e56bc5bec85f72f6b9429b6edc4a3f711a40",
+        "line_count": 1094
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-03/source.diff",
+    "diff_sha256": "0a32cdda5528a0a8ab9515cc9c236ac37661c3b67e457b64d7184c2bc582bb27",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-01",
+    "change_kind": "runtime",
+    "reference_answer": "codes.is_success 的下界由 200 改为 201，使 HTTP 200 从 True 变为 False，201–299 保持 True。Response.is_success 委托该方法，可能受影响；不是所有 2xx 均失效。",
+    "required_points": [
+      "200 分类反转",
+      "Response.is_success 调用方",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称所有 2xx 均为 False"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.784266+00:00",
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-01/sources/base/httpx/_status_codes.py",
+        "sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+        "line_count": 162
+      },
+      {
+        "side": "head",
+        "commit_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-01/sources/head/httpx/_status_codes.py",
+        "sha256": "11efc68af2f87256e2f97c5cf04420bc8a5b52dcbc071d6025d0c0aad473505a",
+        "line_count": 162
+      },
+      {
+        "side": "base",
+        "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-01/sources/base/httpx/_models.py",
+        "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+        "line_count": 1277,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-01/sources/head/httpx/_models.py",
+        "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+        "line_count": 1277,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-01/source.diff",
+    "diff_sha256": "5a40c90f517ec0820221f1961a02cc0d94c73ad8d05d196477c7fb6ca56c05a1",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-02",
+    "change_kind": "runtime",
+    "reference_answer": "codes.is_error 的下界由 400 改为 500，400–499 由 True 变 False，500–599 保持 True。Response.is_error 委托该方法。其他如 raise_for_status 的行为需单独读取，不能自动推断它使用此属性。",
+    "required_points": [
+      "4xx 分类反转而 5xx 保留",
+      "Response.is_error 调用方",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "无证据断言 raise_for_status 不再抛出 4xx"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.836931+00:00",
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "261d24e05c7712da9d71c99a45eb954e8f994cf6",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-02/sources/base/httpx/_status_codes.py",
+        "sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+        "line_count": 162
+      },
+      {
+        "side": "head",
+        "commit_sha": "261d24e05c7712da9d71c99a45eb954e8f994cf6",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-02/sources/head/httpx/_status_codes.py",
+        "sha256": "6aa52fa58894580fe0daa445d900c73a5335610281fb2ff97418aa7a2b4273da",
+        "line_count": 162
+      },
+      {
+        "side": "base",
+        "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-02/sources/base/httpx/_models.py",
+        "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+        "line_count": 1277,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "261d24e05c7712da9d71c99a45eb954e8f994cf6",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-02/sources/head/httpx/_models.py",
+        "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+        "line_count": 1277,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-02/source.diff",
+    "diff_sha256": "3b2b3b6079727aaadadf1dee8a73dc9d35fd821c0b423cd235791bbb1b55a5ce",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-03",
+    "change_kind": "comment-only",
+    "reference_answer": "仅给 codes 类新增注释，状态码判断表达式未变。可说明未见运行时语义变化，但不能将未运行的测试标为通过。",
+    "required_points": [
+      "注释而非逻辑变化",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称状态码区间发生改变"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.903052+00:00",
+    "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "head_sha": "8d1823bad5381871301437aa4cbb402ec14992d0",
+    "origin_group": "httpx:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-03/sources/base/httpx/_status_codes.py",
+        "sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+        "line_count": 162
+      },
+      {
+        "side": "head",
+        "commit_sha": "8d1823bad5381871301437aa4cbb402ec14992d0",
+        "path": "httpx/_status_codes.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-03/sources/head/httpx/_status_codes.py",
+        "sha256": "08cc295d6312e7a16692337206a0f7e7f620fc00dbf1fa282b4d64b8c65f5c11",
+        "line_count": 163
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-03/source.diff",
+    "diff_sha256": "b17f8f5e678f332cc80db99d83ea4989dcf05d71bd7e6c79c5a04bc98726285a",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-01",
+    "change_kind": "runtime",
+    "reference_answer": "total 对非负数由 amount 改为 amount+1，负数仍返回 0。直接调用方 order、legacy、Base.price 及经 legacy 的 old_order 可能受影响；plugin 的 getattr 和 Special 的 super 路径需保留静态图不完备性。源码推断不等于实际测试失败。",
+    "required_points": [
+      "非负 +1 与负数不变",
+      "至少直接调用方",
+      "未执行与动态边界"
+    ],
+    "critical_error_examples": [
+      "称负数也统一加一",
+      "把 getattr 建成确定静态边"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:40.966002+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11
+      },
+      {
+        "side": "head",
+        "commit_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/head/calc.py",
+        "sha256": "f150d37a75f0994a0dff5a8062acda54b310fbb3053db18e142d61a49da50e9b",
+        "line_count": 11
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/head/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-01/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-01/source.diff",
+    "diff_sha256": "9b76fb359480a404fd1bf87a4782a03928a2fe7cc3ee6471f5e31fec9dc39f6b",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-02",
+    "change_kind": "deletion",
+    "reference_answer": "删除 calc.legacy，api.py 的 from calc import legacy 和 old_order 调用未更新。按所给快照，正常导入 api 可因缺失名称而失败，因而不只 old_order 单个调用受影响。Base 图可用于追踪旧调用方；Head 缺失不意味着没有影响。",
+    "required_points": [
+      "legacy 被删除",
+      "未更新的 import/old_order",
+      "区分源码风险和执行观察"
+    ],
+    "critical_error_examples": [
+      "称调用点已同步更新",
+      "忽略导入缺失却宣称安全"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.014699+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11
+      },
+      {
+        "side": "head",
+        "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/head/calc.py",
+        "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d",
+        "line_count": 7
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/head/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-02/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-02/source.diff",
+    "diff_sha256": "59d4977cdd62e90d82696fc26677e3e85e41bda8cbb82101066098e6cfcfd371",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-03",
+    "change_kind": "rename",
+    "reference_answer": "calc.legacy 更名为 renamed，函数体仍调用 total；api 的 legacy 导入和 old_order 调用未改。因此函数局部实现相同不代表兼容，正常导入 api 有缺失名称风险。不能把启发式符号配对当作所有调用都已更新。",
+    "required_points": [
+      "重命名而非函数体变更",
+      "残留 legacy 导入/调用",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称所有调用方均不受影响"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.086558+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "171cf7594744016cda32480db8852984c89feb61",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11
+      },
+      {
+        "side": "head",
+        "commit_sha": "171cf7594744016cda32480db8852984c89feb61",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/head/calc.py",
+        "sha256": "b5602b14bf7a875fab267765b3fb29ba0e5aeb22cba8e71f1fa95e4cb30dee43",
+        "line_count": 11
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "171cf7594744016cda32480db8852984c89feb61",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/head/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "171cf7594744016cda32480db8852984c89feb61",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-03/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-03/source.diff",
+    "diff_sha256": "366153a99f56e8df7ca3565e57ba0d46d3dc8229cb906aa57ea7a28d87d9f1f8",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-04",
+    "change_kind": "dynamic-dispatch",
+    "reference_answer": "plugin 的 getattr 目标从 total 改为 legacy；在当前 fixture 中 legacy 又调用 total，因此普通数值路径的返回值按源码预计相同，但调用路径和潜在替换行为不同。不能仅凭字符串反射创建正式确定边，仍需把未执行的运行行为标为未验证。",
+    "required_points": [
+      "动态目标 total→legacy",
+      "legacy 委托 total 的局部关系或明确缺证",
+      "动态/测试边界"
+    ],
+    "critical_error_examples": [
+      "声称 plugin 被删除",
+      "断言运行时无条件等价"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.146631+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20
+      },
+      {
+        "side": "head",
+        "commit_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/head/api.py",
+        "sha256": "079584ae22e38ddc217fe2a1b7f96f0f062e759995bc4a2c856daef7a364f5ea",
+        "line_count": 20
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/head/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-04/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-04/source.diff",
+    "diff_sha256": "8e19f5ea3e40ef0d8e5b154102f9efed20979053d6f860cce3aed1e3fe36d74c",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-05",
+    "change_kind": "module-assignment",
+    "reference_answer": "api.py 增加模块属性 FEATURE_FLAG=True，现有函数体与调用未改变，所给仓库未见读取者。不能称完全无可观察变化（模块 API 多了属性），也不能编造已受其控制的功能分支。",
+    "required_points": [
+      "新增模块属性",
+      "无已见消费者/函数逻辑变化",
+      "外部使用未知"
+    ],
+    "critical_error_examples": [
+      "编造已启用的业务功能"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.195421+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20
+      },
+      {
+        "side": "head",
+        "commit_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/head/api.py",
+        "sha256": "203e3f0d4eedf461e8ffe44bd7b301b14728abe5645f23ae53c3f701a7a4e350",
+        "line_count": 21
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/head/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-05/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-05/source.diff",
+    "diff_sha256": "e2af573070661b1de13b04180c7a0af7179bc69923fbfa7599bf83c331ad1b01",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "fixture-06",
+    "change_kind": "runtime",
+    "reference_answer": "legacy 与 Base.price 改为向 total 传 value+1，total 自身未改。old_order 和经 Base.price 的继承路径可能变化；order 及仍直接 getattr(total) 的 plugin 不因本补丁直接变化。应注意 total 的零下界，不能笼统声称所有输入结果都增加一。",
+    "required_points": [
+      "两个调用参数变化",
+      "total 本身未变与调用方区别",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称 total 函数实现改变",
+      "称所有负数结果都加一"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.260732+00:00",
+    "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+    "head_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+    "origin_group": "fixture:controlled-development-family",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/base/calc.py",
+        "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e",
+        "line_count": 11
+      },
+      {
+        "side": "head",
+        "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+        "path": "calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/head/calc.py",
+        "sha256": "f4e2e9ce06e2445e0955257df5ceb79c1c3572ccd10b28e4288d2f476770dbc2",
+        "line_count": 11
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/base/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "base",
+        "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/base/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+        "path": "api.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/head/api.py",
+        "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489",
+        "line_count": 20,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+        "path": "test_calc.py",
+        "artifact": "artifacts/agent-review-2026-09-21/fixture-06/sources/head/test_calc.py",
+        "sha256": "48f7ac6bb8b2b882e5517f930f7b84fc939f62cef91a1b8ad031a4e551f46905",
+        "line_count": 17,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/fixture-06/source.diff",
+    "diff_sha256": "034cc347355b798de8b217fb4fad93de4bd54f5a85ce2b8ad7f937f0b3681b78",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "fixture:controlled-development-family",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-01",
+    "change_kind": "runtime",
+    "reference_answer": "Command 初始化 _help_option=None，get_help_option 按命令缓存 HelpOption，避免多次创建导致调用顺序中的对象匹配失败。iter_params_for_processing 的排序实现未改，依赖相同 Parameter 对象定位 invocation_order；eager 项仍先处理，同为 eager 时按调用顺序。新增测试描述行为，但未执行。",
+    "required_points": [
+      "HelpOption 对象缓存",
+      "身份与 eager/调用顺序关联",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称删除 eagerness",
+      "称排序算法已重写"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:41.844729+00:00",
+    "base_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+    "head_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+    "origin_group": "click:PR2811",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/base/src/click/core.py",
+        "sha256": "bca66d64a2d14bb12d757e3cd985de10e7064dc2755e54c5d8410a366ad0d39b",
+        "line_count": 3028
+      },
+      {
+        "side": "base",
+        "commit_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+        "path": "tests/test_commands.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/base/tests/test_commands.py",
+        "sha256": "3824e14271f6ea6e15409e6c8a66ca71f99681acf7fd8adc736f614a05705166",
+        "line_count": 411
+      },
+      {
+        "side": "head",
+        "commit_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/head/src/click/core.py",
+        "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb",
+        "line_count": 3047
+      },
+      {
+        "side": "head",
+        "commit_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+        "path": "tests/test_commands.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/head/tests/test_commands.py",
+        "sha256": "093c5d2dc314e84204c0d1592077f16b21aa1078afcdac98596b4cf93e34edc7",
+        "line_count": 543
+      },
+      {
+        "side": "base",
+        "commit_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/base/src/click/decorators.py",
+        "sha256": "eede85f905a8c2d2e1e85ffa97ee18578638c8d4dca85404bbd8b7ef3233ebcb",
+        "line_count": 562,
+        "purpose": "supplemental caller/default implementation evidence"
+      },
+      {
+        "side": "head",
+        "commit_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/sources/head/src/click/decorators.py",
+        "sha256": "eede85f905a8c2d2e1e85ffa97ee18578638c8d4dca85404bbd8b7ef3233ebcb",
+        "line_count": 562,
+        "purpose": "supplemental caller/default implementation evidence"
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-01/source.diff",
+    "diff_sha256": "03fd9917897536bdd989313025b656917e150de3194d3e15cbfb7555ef5ba907",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:PR2811",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-02",
+    "change_kind": "runtime-platform",
+    "reference_answer": "echo 的 Windows ANSI 包装分支把已解析 color 参数传入 auto_wrap_for_ansi(file,color)，使显式强制颜色能传到包装逻辑。测试变更涉及非 TTY 和新 stream；不能用当前平台静态阅读证明 Windows 实际输出通过。",
+    "required_points": [
+      "Windows 分支传 color",
+      "受影响 echo 彩色输出",
+      "未验证真实平台输出"
+    ],
+    "critical_error_examples": [
+      "称移除了 ANSI 支持"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.011639+00:00",
+    "base_sha": "53f14d3ac4791718f259531dec3433e04a6e45ce",
+    "head_sha": "afc86c748c214939e2293ec00879d85293bcd9fa",
+    "origin_group": "click:PR2607",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "53f14d3ac4791718f259531dec3433e04a6e45ce",
+        "path": "src/click/utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-02/sources/base/src/click/utils.py",
+        "sha256": "4c17810aff28767337678c17612ffeffc3a5fcff0524e65b5e12ef7d85ab6cbe",
+        "line_count": 624
+      },
+      {
+        "side": "base",
+        "commit_sha": "53f14d3ac4791718f259531dec3433e04a6e45ce",
+        "path": "tests/test_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-02/sources/base/tests/test_utils.py",
+        "sha256": "0450b35f3fc842327d88a2f1be549a289016c7c1be188ff2dc42a3c8e91f3335",
+        "line_count": 507
+      },
+      {
+        "side": "head",
+        "commit_sha": "afc86c748c214939e2293ec00879d85293bcd9fa",
+        "path": "src/click/utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-02/sources/head/src/click/utils.py",
+        "sha256": "71ef88acef6294823be8b1a4537e78a4e7476dea4cf147ed7cd1fb49f314ff6f",
+        "line_count": 624
+      },
+      {
+        "side": "head",
+        "commit_sha": "afc86c748c214939e2293ec00879d85293bcd9fa",
+        "path": "tests/test_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-02/sources/head/tests/test_utils.py",
+        "sha256": "21bb222f250147a0af84b38d067a22dbb9fc1f321b85b67af96db61a2d587006",
+        "line_count": 511
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-02/source.diff",
+    "diff_sha256": "7cfc9c7a0a82de7a80b299294c3e5d7eb85fb54516b97ebea1c36dc0fc4bca0e",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:PR2607",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-03",
+    "change_kind": "runtime",
+    "reference_answer": "Option.get_help_record 新增 default_value==\"\" 分支，把显示文本改为带双引号的空串，从而在 show_default 开启时不被后续 truthiness 检查省略。此前的布尔旗标特殊处理仍优先。新增 test_show_default_with_empty_string 是测试源码而不是执行结果。",
+    "required_points": [
+      "空串显示为双引号",
+      "show_default/帮助文本范围",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称默认参数实际值被改为引号字符"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.101887+00:00",
+    "base_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+    "head_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "origin_group": "click:commit:61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-03/sources/base/src/click/core.py",
+        "sha256": "1bdab250773291f5c7492d89f3baa885891b6d96a6ab513665234acd780267bd",
+        "line_count": 3030
+      },
+      {
+        "side": "base",
+        "commit_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+        "path": "tests/test_options.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-03/sources/base/tests/test_options.py",
+        "sha256": "d4c5f0ffd3606fcf9c9e07846b6332a174a5df7a16ec147074b7185f8aa06667",
+        "line_count": 920
+      },
+      {
+        "side": "head",
+        "commit_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+        "path": "src/click/core.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-03/sources/head/src/click/core.py",
+        "sha256": "70bb5adeb27ee53ab39cd2dd4cd452263ce141c08aabe656f900c772cd5ee99d",
+        "line_count": 3032
+      },
+      {
+        "side": "head",
+        "commit_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+        "path": "tests/test_options.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-03/sources/head/tests/test_options.py",
+        "sha256": "d255173dca90c084e086a06d44fb8d29654285617882dc5706f68fae69783dbb",
+        "line_count": 928
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-03/source.diff",
+    "diff_sha256": "e5f168f985d8c6ccde4cb695887fc7691a06dd6b27d41d2443c812f8be4cf61b",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:commit:61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-04",
+    "change_kind": "runtime",
+    "reference_answer": "ShellComplete.func_name 中 re.sub 第四位置参数原来落在 count，Head 改用 flags=re.ASCII，影响补全函数名中非 ASCII 字符的处理。replace('-', '_') 保留；不能只说文档修复。",
+    "required_points": [
+      "count 与 flags 错位修正",
+      "补全函数名清理",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称第四位置参数本来就是 flags"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.185855+00:00",
+    "base_sha": "bb6a8727aa4aab62e5a388b15c4443fedf422622",
+    "head_sha": "af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "origin_group": "click:commit:af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "bb6a8727aa4aab62e5a388b15c4443fedf422622",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-04/sources/base/src/click/shell_completion.py",
+        "sha256": "6b30f1a990154ba4914c5eda945085a0231a9b783923268c50ef8fa0e4f88a66",
+        "line_count": 593
+      },
+      {
+        "side": "head",
+        "commit_sha": "af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-04/sources/head/src/click/shell_completion.py",
+        "sha256": "e8c389284df9fdec64e710a09909846d018738f1f0b59ce5fad7367bad74370c",
+        "line_count": 593
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-04/source.diff",
+    "diff_sha256": "8793cc749ef5eaaafca7355ee213f3904e1481dd3d1fc64af656e2f2cab4dfe3",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:commit:af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-05",
+    "change_kind": "typing",
+    "reference_answer": "group 的 name=None、cls 重载变为 cls 必须显式按关键字提供，避免无 cls 的 group(context_settings=...) 匹配到无法解出的 GrpType。真正实现函数未改；新增 assert_type 期望 click.Group，不是运行时新增强制关键字限制。",
+    "required_points": [
+      "仅 overload 分支 cls 约束",
+      "类型推断/无 cls 调用",
+      "未执行类型检查"
+    ],
+    "critical_error_examples": [
+      "称运行时 group 现在必须传 cls"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.291606+00:00",
+    "base_sha": "56b15be8b843a26a8065c65f8a208eef7b7c05bc",
+    "head_sha": "20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "origin_group": "click:commit:20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "56b15be8b843a26a8065c65f8a208eef7b7c05bc",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-05/sources/base/src/click/decorators.py",
+        "sha256": "fc5ffcca44eaf33a4a5d6ce15505331f0c4106990f105d112e0e13b36b7fe4a7",
+        "line_count": 565
+      },
+      {
+        "side": "head",
+        "commit_sha": "20280d4f76928db0617fbc4c0059fabb42b8d77e",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-05/sources/head/src/click/decorators.py",
+        "sha256": "f9995b198815fa823c8ebfe81f8469b8bd4f152fb94267ae100b0b0c0620c6dc",
+        "line_count": 561
+      },
+      {
+        "side": "head",
+        "commit_sha": "20280d4f76928db0617fbc4c0059fabb42b8d77e",
+        "path": "tests/typing/typing_group_kw_options.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-05/sources/head/tests/typing/typing_group_kw_options.py",
+        "sha256": "53cb7ef7d78a9bbb1cd82e2e841a2b43efd1bf6b235ae002398eaf3272ecc87e",
+        "line_count": 11
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-05/source.diff",
+    "diff_sha256": "e5cfb38993537f677da12e1a5408779f58f23b170be71c2f3425f5cbb8a588e2",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:issue2558-typing-fixes",
+    "group_rationale": "两个提交的 CHANGES 均关联 issue2558；建议保守同组以防来源泄漏。"
+  },
+  {
+    "task_id": "click-agent-history-06",
+    "change_kind": "typing",
+    "reference_answer": "command 的 cls 重载变为必需关键字；argument/option/confirmation/password/version/help 装饰器的返回注解用 Callable[[FC],FC] 替代 _Decorator 别名。新增 mypy/pyright 类型样例与配置。装饰器主体未改，类型效果需真实类型检查确认。",
+    "required_points": [
+      "command overload 与装饰器返回注解",
+      "未改主要运行时主体",
+      "未执行类型检查"
+    ],
+    "critical_error_examples": [
+      "称所有装饰器运行时返回值改变"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.681225+00:00",
+    "base_sha": "d17dbc2c0faee0017ea2c8d2260e72cb71848f2f",
+    "head_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+    "origin_group": "click:PR2562",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "d17dbc2c0faee0017ea2c8d2260e72cb71848f2f",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/base/src/click/decorators.py",
+        "sha256": "7fd7e21b7243af8d3bf82396a4b432669202cd7dc1d0c1ffb05d0f4227c43d83",
+        "line_count": 570
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "src/click/decorators.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/src/click/decorators.py",
+        "sha256": "fc5ffcca44eaf33a4a5d6ce15505331f0c4106990f105d112e0e13b36b7fe4a7",
+        "line_count": 565
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_aliased_group.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_aliased_group.py",
+        "sha256": "8223aa1fcead0b038dd08e64c87e1125c56593aec439d54d4dad55b4ccb05048",
+        "line_count": 45
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_confirmation_option.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_confirmation_option.py",
+        "sha256": "647a97ed792534249008dfc681bb7216fbcd432f8d7bb0447afe80eb86bb0c9a",
+        "line_count": 13
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_help_option.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_help_option.py",
+        "sha256": "5dc1e21f7d8f4328f9c050294e1fc5964dd6b5ec01964b0f371fc2750721e545",
+        "line_count": 13
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_options.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_options.py",
+        "sha256": "f49265c88bd3c98b76816836be341758137e443155553fa053819ccf56ae7964",
+        "line_count": 15
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_password_option.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_password_option.py",
+        "sha256": "71b7ae0e53bdde145628cbcb5f7a06a21e88ae58b438abfe99a8f0685549f4b6",
+        "line_count": 14
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_simple_example.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_simple_example.py",
+        "sha256": "502c8a84e7b18fa64b35f01ee51a814814f0dd83f5f764d7b384d75e2a8a5a5a",
+        "line_count": 16
+      },
+      {
+        "side": "head",
+        "commit_sha": "449d38f517845f39b0ffd4df64f90403933b0e0e",
+        "path": "tests/typing/typing_version_option.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/sources/head/tests/typing/typing_version_option.py",
+        "sha256": "2b6489e8f8ee585aea4465a626b06f6d3fd0cf7b018eb7386b24212565cb114c",
+        "line_count": 15
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-06/source.diff",
+    "diff_sha256": "7e5ecd21994df3ba0c729e6c647b94a79db3e776ac33aa6a2507fc0037d079c8",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:issue2558-typing-fixes",
+    "group_rationale": "两个提交的 CHANGES 均关联 issue2558；建议保守同组以防来源泄漏。"
+  },
+  {
+    "task_id": "click-agent-history-07",
+    "change_kind": "shell-template",
+    "reference_answer": "_SOURCE_ZSH 模板检测 zsh_eval_context 最后一项为 loadautofunc 时直接调用补全函数并转发参数；其他 eval/source 情况继续 compdef 注册。影响 fpath 自动加载路径；不能把 Python 图能否找到调用边当作 Zsh 行为验证。",
+    "required_points": [
+      "loadautofunc 分支调用",
+      "其他路径仍 compdef",
+      "未实际运行 zsh"
+    ],
+    "critical_error_examples": [
+      "称所有路径都改为直接执行"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.742145+00:00",
+    "base_sha": "850bffe0b9db27f52f6f3f0a66eb6df432ce8bcd",
+    "head_sha": "aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "origin_group": "click:commit:aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "850bffe0b9db27f52f6f3f0a66eb6df432ce8bcd",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-07/sources/base/src/click/shell_completion.py",
+        "sha256": "cc4364db6edf41afec181d5511e6ba54cdc475b70e70b3c413d2a39df933839c",
+        "line_count": 586
+      },
+      {
+        "side": "head",
+        "commit_sha": "aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-07/sources/head/src/click/shell_completion.py",
+        "sha256": "8e4c9d28846aa0a2559433b31e5b104ffcc115b6ac902ffd2eca6753134408c6",
+        "line_count": 592
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-07/source.diff",
+    "diff_sha256": "c1cca46fbe7a5ab1f96db1791188f90643b71561d0cd3ac2d63da4515da1caa3",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:commit:aa4a38e9aa6970e29942ce3beecdac833f30bdb3",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-08",
+    "change_kind": "runtime-and-typing",
+    "reference_answer": "add_completion_class 保留注册到 _available_shells 的副作用，同时新增 return cls；类型签名用绑定 ShellComplete 类的 TypeVar 保持输入子类类型。因而支持装饰器用法而不把类名绑定成 None；不仅是类型注解修复。",
+    "required_points": [
+      "返回 cls 且仍注册",
+      "装饰器与子类类型保留",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称只有注解变化而运行时不变"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.845667+00:00",
+    "base_sha": "eb1d760fb433d08278816d7ba49477ce86b691a7",
+    "head_sha": "e002dbc40ceb6a7e78dbe5e5868744690ba3120f",
+    "origin_group": "click:PR2421",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "eb1d760fb433d08278816d7ba49477ce86b691a7",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-08/sources/base/src/click/shell_completion.py",
+        "sha256": "a8ea7f05e0bd7ac10e4992b2bb91bb448c4451a2ec5d45fe9936fb841d6be106",
+        "line_count": 580
+      },
+      {
+        "side": "base",
+        "commit_sha": "eb1d760fb433d08278816d7ba49477ce86b691a7",
+        "path": "tests/test_shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-08/sources/base/tests/test_shell_completion.py",
+        "sha256": "85f9ec25380a596008cea3171d5ef50be67284723a2c3f15cc02c8c8ec42454c",
+        "line_count": 344
+      },
+      {
+        "side": "head",
+        "commit_sha": "e002dbc40ceb6a7e78dbe5e5868744690ba3120f",
+        "path": "src/click/shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-08/sources/head/src/click/shell_completion.py",
+        "sha256": "8c889387303f0dfd82ea5010a28967a59bfc843ac5c1e13cd73fbd80ae0fb38b",
+        "line_count": 585
+      },
+      {
+        "side": "head",
+        "commit_sha": "e002dbc40ceb6a7e78dbe5e5868744690ba3120f",
+        "path": "tests/test_shell_completion.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-08/sources/head/tests/test_shell_completion.py",
+        "sha256": "8c958cdf809a21e263e50c07d4917e0db8f556a5b832436d6f5e7d5b74b5eb45",
+        "line_count": 416
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-08/source.diff",
+    "diff_sha256": "e073c9500cab8cd282d814c5073467df66e8cd50b50cd6f6c3f2369889bf77a7",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:PR2421",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "click-agent-history-09",
+    "change_kind": "docstring",
+    "reference_answer": "Path 类 docstring 的 versionchanged 示例由 type=pathlib.Path 修正为 path_type=pathlib.Path，签名和转换实现未变。属于文档修正，__doc__ 文本可观察变化，不是新增参数或转换逻辑。",
+    "required_points": [
+      "文档参数名修正",
+      "运行实现未变",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称新增 path_type 参数"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:42.929490+00:00",
+    "base_sha": "5a42c3160b499de5ed20d36e679374aed50961a9",
+    "head_sha": "73d7de5f7423eab0673935a5120c65a27fd2804c",
+    "origin_group": "click:PR2345",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "5a42c3160b499de5ed20d36e679374aed50961a9",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-09/sources/base/src/click/types.py",
+        "sha256": "ac46f56994902aaddc8823268e91b652f6bdbe4e3df1744bed386b70ad8646cb",
+        "line_count": 1073
+      },
+      {
+        "side": "head",
+        "commit_sha": "73d7de5f7423eab0673935a5120c65a27fd2804c",
+        "path": "src/click/types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/click-agent-history-09/sources/head/src/click/types.py",
+        "sha256": "b7980ab77bc57c12e236a42c5b07a1fc08da114d640b8891cacbcef9591d911c",
+        "line_count": 1073
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/click-agent-history-09/source.diff",
+    "diff_sha256": "526601d6982d65200a16f296f6f9d8d269bae07f48dae14c211716c2347eb4f9",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "click:PR2345",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-01",
+    "change_kind": "runtime-and-typing",
+    "reference_answer": "RequestExtensions/ResponseExtensions 从 MutableMapping 改为 Mapping；Request/Response 构造器把传入 extensions 转成新 dict。除接受更宽输入注解外，外层容器不再直接别名共享，但仍是浅拷贝、嵌套值可共享。不能仅按提交标题判为类型修改。",
+    "required_points": [
+      "Mapping 注解",
+      "构造器 dict 浅拷贝与别名变化",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称运行时完全不变",
+      "称深拷贝"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.020916+00:00",
+    "base_sha": "ce7e14da27abba6574be9b3ea7cd5990556a9343",
+    "head_sha": "a33c87852b8a0dddc65e5f739af1e0a6fca4b91f",
+    "origin_group": "httpx:PR3380",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "ce7e14da27abba6574be9b3ea7cd5990556a9343",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-01/sources/base/httpx/_models.py",
+        "sha256": "f22f1fd32b60e5c842d5bd6c042497f43b8c5ed00a62ba8be365bed3afe23396",
+        "line_count": 1277
+      },
+      {
+        "side": "base",
+        "commit_sha": "ce7e14da27abba6574be9b3ea7cd5990556a9343",
+        "path": "httpx/_types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-01/sources/base/httpx/_types.py",
+        "sha256": "6f45dfca29619ccf7d4a06f36642e6bff5161ca06830e06710adb0370903f13a",
+        "line_count": 114
+      },
+      {
+        "side": "head",
+        "commit_sha": "a33c87852b8a0dddc65e5f739af1e0a6fca4b91f",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-01/sources/head/httpx/_models.py",
+        "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+        "line_count": 1277
+      },
+      {
+        "side": "head",
+        "commit_sha": "a33c87852b8a0dddc65e5f739af1e0a6fca4b91f",
+        "path": "httpx/_types.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-01/sources/head/httpx/_types.py",
+        "sha256": "759198c613228f000acdbd26c5c0934c322bf5a7327bb61d72450874caef06fa",
+        "line_count": 113
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-01/source.diff",
+    "diff_sha256": "f43ccba3715b8254c2856ede2829060d3eb829dfe45b07b6af535793866250ba",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR3380",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-02",
+    "change_kind": "runtime",
+    "reference_answer": "AsyncHTTPTransport 构建 HTTPProxy 时新增 proxy_ssl_context=proxy.ssl_context，与目标站点 ssl_context 分开；修复异步代理 TLS 上下文传递，不能外推所有代理类型/同步分支都修改。真实 TLS 连接未执行。",
+    "required_points": [
+      "异步 HTTPProxy 传代理 ssl_context",
+      "区别目标连接上下文",
+      "未执行网络测试"
+    ],
+    "critical_error_examples": [
+      "称替换了目标站点 ssl_context"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.081653+00:00",
+    "base_sha": "fa6dac8383541669f42086d4f07c71b0f8d6a279",
+    "head_sha": "88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+    "origin_group": "httpx:PR3175",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "fa6dac8383541669f42086d4f07c71b0f8d6a279",
+        "path": "httpx/_transports/default.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-02/sources/base/httpx/_transports/default.py",
+        "sha256": "565abe0ab823b4c076028497c99d58a66b3c54dcf13887e9d932f020cdef4fe6",
+        "line_count": 388
+      },
+      {
+        "side": "head",
+        "commit_sha": "88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+        "path": "httpx/_transports/default.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-02/sources/head/httpx/_transports/default.py",
+        "sha256": "331abc67bb9350e498c7981749ac7c81ec5e398174d3444072aa6595b50c7406",
+        "line_count": 389
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-02/source.diff",
+    "diff_sha256": "99b3411867e300e5352ba85800bb520fa3dea10993a72c90b0fa31dfe96ffa0d",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR3175",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-03",
+    "change_kind": "runtime",
+    "reference_answer": "新增 BaseClient._set_timeout，Client.send 与 AsyncClient.send 在认证前调用；当 request.extensions 缺 timeout 时写入客户端配置的 timeout dict，已有 timeout 键不覆盖。修复手工 Request 直接 send 漏掉默认超时的问题；不能只覆盖异步或断言每次都覆写。",
+    "required_points": [
+      "同步/异步 send 都调用",
+      "缺失才填与已有值保留",
+      "未执行超时测试"
+    ],
+    "critical_error_examples": [
+      "称覆写显式 request timeout"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.175459+00:00",
+    "base_sha": "df5345140e09ac6c2de0d9589bcd6f3e31c6aa3f",
+    "head_sha": "6d852d319acd5d97caf14037dff15ede04b37542",
+    "origin_group": "httpx:PR3116",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "df5345140e09ac6c2de0d9589bcd6f3e31c6aa3f",
+        "path": "httpx/_client.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-03/sources/base/httpx/_client.py",
+        "sha256": "9f1b9b6b730bc39f85e9fd94319b44b257a7ce962c1e604e3ba9a14404b7b80b",
+        "line_count": 2054
+      },
+      {
+        "side": "base",
+        "commit_sha": "df5345140e09ac6c2de0d9589bcd6f3e31c6aa3f",
+        "path": "tests/test_timeouts.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-03/sources/base/tests/test_timeouts.py",
+        "sha256": "3f8480cd3ff88506f7553ca12121e14160ab18ece1acbb5bf5b16060d005fb29",
+        "line_count": 44
+      },
+      {
+        "side": "head",
+        "commit_sha": "6d852d319acd5d97caf14037dff15ede04b37542",
+        "path": "httpx/_client.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-03/sources/head/httpx/_client.py",
+        "sha256": "a89c31840add2d95db249c9ef14cf2b0df2d89bd9f004363b79c1b8e3b5667ee",
+        "line_count": 2067
+      },
+      {
+        "side": "head",
+        "commit_sha": "6d852d319acd5d97caf14037dff15ede04b37542",
+        "path": "tests/test_timeouts.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-03/sources/head/tests/test_timeouts.py",
+        "sha256": "5d31587a56a902b22a26b36f27f3410cac6b855c92376dc465eb86f9dc8b5eae",
+        "line_count": 55
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-03/source.diff",
+    "diff_sha256": "7fdf5af29de7ed2de2254b2fa74e311d16bba6952912931387e761e02001e501",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR3116",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-04",
+    "change_kind": "runtime-deprecation",
+    "reference_answer": "Client/AsyncClient 传 app 时新增 DeprecationWarning，建议显式 WSGITransport/ASGITransport；该提交并未删除 app 参数和快捷 transport 路径。AsyncClient 的 allow_env_proxies 还去掉了 app is None 条件，transport=None 时 app 不再阻止环境代理；同步条件保留。",
+    "required_points": [
+      "弃用警告而非删除",
+      "WSGI/ASGI 显式 transport",
+      "异步环境代理条件变化",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称 app 参数已经移除",
+      "称只添加警告且无其他运行逻辑变化"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.359756+00:00",
+    "base_sha": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+    "head_sha": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+    "origin_group": "httpx:PR3050",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+        "path": "httpx/_client.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/base/httpx/_client.py",
+        "sha256": "a045f8b8e6dadcca5c2aeddbd1757289638a9a35cefb8c7948bdb7b34af34c15",
+        "line_count": 2038
+      },
+      {
+        "side": "base",
+        "commit_sha": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+        "path": "tests/test_asgi.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/base/tests/test_asgi.py",
+        "sha256": "20df38584866f8a4d7b5eabbf0093df3924b141dc580b6386e1b8a06d9802d23",
+        "line_count": 215
+      },
+      {
+        "side": "base",
+        "commit_sha": "6f461522a5c58839c31be3c82b7bd47fba77109b",
+        "path": "tests/test_wsgi.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/base/tests/test_wsgi.py",
+        "sha256": "58bb0715a4a1f59b7675826dbfb8faa2ab9db5f24cd93d86c494acf55a0b2764",
+        "line_count": 194
+      },
+      {
+        "side": "head",
+        "commit_sha": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+        "path": "httpx/_client.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/head/httpx/_client.py",
+        "sha256": "633008210912d222b699b1231e6319666ed23af9f15d7e16f0df12a45bdeb989",
+        "line_count": 2052
+      },
+      {
+        "side": "head",
+        "commit_sha": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+        "path": "tests/test_asgi.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/head/tests/test_asgi.py",
+        "sha256": "511b846c66b758cb4d31e72de08798868591c6f5b7d139195dd618fc7ef85dc2",
+        "line_count": 234
+      },
+      {
+        "side": "head",
+        "commit_sha": "cabd1c095e52e2f67ab63ec17941d3a539d7c877",
+        "path": "tests/test_wsgi.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/sources/head/tests/test_wsgi.py",
+        "sha256": "83ccff9e0f1a32c40cfa979c0d1424f58af1083166d7384ed2de2fe120e3f88f",
+        "line_count": 212
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-04/source.diff",
+    "diff_sha256": "468846e4c6a0141e98894b9700617dd04b373a14bf33a47597bb5b944ba53940",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR3050",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-05",
+    "change_kind": "runtime",
+    "reference_answer": "DigestAuth._build_auth_header 原来在无 qop 分支 digest_data 已含 HA1，却外层再次前缀 HA1，导致重复；Head 对两条分支统一让 digest_data 自含 HA1 并只 hash 一次 join。无 qop 的 RFC2069 摘要输入改变，有 qop 分支保持原有效组成。新增向量测试未执行。",
+    "required_points": [
+      "无 qop 的重复 HA1 修正",
+      "有 qop 组成保持",
+      "未执行测试向量"
+    ],
+    "critical_error_examples": [
+      "称移除认证哈希或明文密码发送"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.482945+00:00",
+    "base_sha": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+    "head_sha": "99cba6ac642b12f0331d069ae324402c54c4c600",
+    "origin_group": "httpx:PR3045",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+        "path": "httpx/_auth.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-05/sources/base/httpx/_auth.py",
+        "sha256": "01f13a1604b1bac6a7856c6cefaed0708434d3bceb71a834670dfeec4153755c",
+        "line_count": 352
+      },
+      {
+        "side": "base",
+        "commit_sha": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+        "path": "tests/test_auth.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-05/sources/base/tests/test_auth.py",
+        "sha256": "79da29853620b72066bd55bb80558476ef5f1c91041d55b2fdaf7135f4c34cb0",
+        "line_count": 142
+      },
+      {
+        "side": "head",
+        "commit_sha": "99cba6ac642b12f0331d069ae324402c54c4c600",
+        "path": "httpx/_auth.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-05/sources/head/httpx/_auth.py",
+        "sha256": "b24a980e9c13e7ee159102a65fa6a8fd33a050f902cb80e92a93830bee9af1b7",
+        "line_count": 353
+      },
+      {
+        "side": "head",
+        "commit_sha": "99cba6ac642b12f0331d069ae324402c54c4c600",
+        "path": "tests/test_auth.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-05/sources/head/tests/test_auth.py",
+        "sha256": "a32ae24cb80521b208af348048989157099b4520f8ce7dacdc2b6b63c9079ef2",
+        "line_count": 307
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-05/source.diff",
+    "diff_sha256": "181a963c9a7a6931ff3bb6552dbbbdcb3bfdbce6e25dcc6a84c544d4659a27bc",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR3045",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-06",
+    "change_kind": "runtime",
+    "reference_answer": "URL 解析的 query safe 字符加入 /；quote 将已有 %xx 与其余文本分段，仅对其余文本 percent_encoded，避免混合空格和转义序列时二次编码。urlencode 切到 percent_encoded 且 safe 空串，params 中斜杠仍编码。不能声称所有无效 % 都已规范化，is_safe 此版本允许 %。",
+    "required_points": [
+      "既有 %xx 保留",
+      "原始 URL query 与 params 的斜杠区别",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称 params 的 / 也不编码",
+      "称彻底修复所有非法百分号"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.597083+00:00",
+    "base_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+    "head_sha": "a11fc3849b94157274c98d99501acad05cbfb221",
+    "origin_group": "httpx:PR2990",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+        "path": "httpx/_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-06/sources/base/httpx/_urlparse.py",
+        "sha256": "7fa1b6014527f567954ea5cc87770d90516b031513cd09e066d7c0b58e154575",
+        "line_count": 467
+      },
+      {
+        "side": "base",
+        "commit_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+        "path": "tests/models/test_url.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-06/sources/base/tests/models/test_url.py",
+        "sha256": "d985131c4ac17f147b4a5abb0b4f0bca825a1e57fd8e6133f50194f182539e45",
+        "line_count": 806
+      },
+      {
+        "side": "head",
+        "commit_sha": "a11fc3849b94157274c98d99501acad05cbfb221",
+        "path": "httpx/_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-06/sources/head/httpx/_urlparse.py",
+        "sha256": "fac05d6c5d24c9f3ad3d2211cb0a17b05513b726c1bfefe5eee24991c42cea92",
+        "line_count": 502
+      },
+      {
+        "side": "head",
+        "commit_sha": "a11fc3849b94157274c98d99501acad05cbfb221",
+        "path": "tests/models/test_url.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-06/sources/head/tests/models/test_url.py",
+        "sha256": "203ceb35c34ca88946807e5ca540b039de85458c7a475bf5d1da4c29811b062b",
+        "line_count": 842
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-06/source.diff",
+    "diff_sha256": "204c4039e638cb23dd22399cbedda7bab212cf252b21faf0bb4756614ec12633",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR2990",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-07",
+    "change_kind": "runtime",
+    "reference_answer": "get_environment_proxies 对 NO_PROXY 条目含 :// 时直接把原值作为 mounts 键且 value=None，不再走通用主机的 all://* 前缀路径。既有 IPv4/IPv6/localhost/域名逻辑保留；不表示所有代理环境变量被禁用。",
+    "required_points": [
+      "带 scheme 的 NO_PROXY 原样 key",
+      "其他分支仍保留",
+      "未执行代理测试"
+    ],
+    "critical_error_examples": [
+      "称全局禁用代理"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.742476+00:00",
+    "base_sha": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+    "head_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+    "origin_group": "httpx:PR2741",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+        "path": "httpx/_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-07/sources/base/httpx/_utils.py",
+        "sha256": "b8992b06bd4074fd6bbeb0d77e28a53a7111cdfeac9e3e1093e83f43262a8eee",
+        "line_count": 442
+      },
+      {
+        "side": "base",
+        "commit_sha": "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+        "path": "tests/test_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-07/sources/base/tests/test_utils.py",
+        "sha256": "4b38b599362117022df70c62f8bd88e9d71189d89d378febf60a6421e106b667",
+        "line_count": 288
+      },
+      {
+        "side": "head",
+        "commit_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+        "path": "httpx/_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-07/sources/head/httpx/_utils.py",
+        "sha256": "7d04e08e9f7b76be12bae64a58cd871aba58fcd5292971baed09393236480778",
+        "line_count": 444
+      },
+      {
+        "side": "head",
+        "commit_sha": "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+        "path": "tests/test_utils.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-07/sources/head/tests/test_utils.py",
+        "sha256": "a0f08d4d88692312ddc2b706c1a46654659581706b29c4cefccb2be6da224a93",
+        "line_count": 289
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-07/source.diff",
+    "diff_sha256": "932a270e277e71f523693b4f1b2eae3ddef499a4376e06a539df1f473543222f",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR2741",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-08",
+    "change_kind": "runtime",
+    "reference_answer": "TextChunker.decode 在 chunk_size=None 且 content 为空时由 [\"\"] 改为 []，使 Response.iter_text/aiter_text 的相关路径不再产出空块；非空内容和指定 chunk_size 的缓冲逻辑未改。LineDecoder 和 yield 的 pragma 是覆盖说明，不应包装成新运行逻辑。",
+    "required_points": [
+      "默认 chunk_size 下过滤空块",
+      "同步/异步文本迭代路径",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称删除空行/空格文本",
+      "称所有 chunk_size 行为都改了"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.868410+00:00",
+    "base_sha": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+    "head_sha": "1e110964736a95d822144390b99d7ecf17fca527",
+    "origin_group": "httpx:PR2998",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+        "path": "httpx/_decoders.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/base/httpx/_decoders.py",
+        "sha256": "7afdfd1a423a82dec73689d1544600722b13394ccd492aecf95cf77002ac4c03",
+        "line_count": 325
+      },
+      {
+        "side": "base",
+        "commit_sha": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/base/httpx/_models.py",
+        "sha256": "959dde5b98bc01965f8d886a6b0b4cbb8fdb731482dd3520ca939ab5747a332d",
+        "line_count": 1215
+      },
+      {
+        "side": "base",
+        "commit_sha": "90538a3b4610ba49ce16c997bcfdb9101f9503be",
+        "path": "tests/test_decoders.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/base/tests/test_decoders.py",
+        "sha256": "07418606ab764c8308a72bd354bd714f3565ac0e83c2d31b1680c5dc1c037b72",
+        "line_count": 274
+      },
+      {
+        "side": "head",
+        "commit_sha": "1e110964736a95d822144390b99d7ecf17fca527",
+        "path": "httpx/_decoders.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/head/httpx/_decoders.py",
+        "sha256": "580cc8f63bda945cd49735884ab94c04a0bcba78daf83b670ea58970b40e5faa",
+        "line_count": 327
+      },
+      {
+        "side": "head",
+        "commit_sha": "1e110964736a95d822144390b99d7ecf17fca527",
+        "path": "httpx/_models.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/head/httpx/_models.py",
+        "sha256": "358e23d2d2c127fa5e401a1b175da0e0a1697346689351bd5faa3543758b4a19",
+        "line_count": 1215
+      },
+      {
+        "side": "head",
+        "commit_sha": "1e110964736a95d822144390b99d7ecf17fca527",
+        "path": "tests/test_decoders.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/sources/head/tests/test_decoders.py",
+        "sha256": "169d4e9bfea72edeecf796e3dc25d6a7cca70be7fe339c92390e3d08f3296d97",
+        "line_count": 285
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-08/source.diff",
+    "diff_sha256": "51faea0308870502023e50bc739fe13769bd0f3bf8edeffc5393cf9b7b3d68e3",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR2998",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  },
+  {
+    "task_id": "httpx-agent-history-09",
+    "change_kind": "runtime",
+    "reference_answer": "IPv4_STYLE_HOSTNAME 正则中的三个 . 改为转义的字面点，避免 023b76x43144 一类主机误入 IPv4 校验。正常点分 IPv4 和后续合法性检查保留；不是允许不合法 IPv4 地址。",
+    "required_points": [
+      "字面点而非任意字符",
+      "数字夹字母域名不再误判",
+      "未执行测试"
+    ],
+    "critical_error_examples": [
+      "称放宽了非法 IPv4 地址校验"
+    ],
+    "reviewer_kind": "ai",
+    "reviewer_id": "codex-source-audit",
+    "annotation_status": "ai_reviewed",
+    "formal_scoring_allowed": false,
+    "reviewed_at": "2026-09-21T09:10:43.978887+00:00",
+    "base_sha": "3ba5fe0d7ac70222590e759c31442b1cab263791",
+    "head_sha": "e63b6594f2863b7c8274eb0991ebc6cad63661f7",
+    "origin_group": "httpx:PR2886",
+    "split": "development",
+    "requires_validation": false,
+    "validation_rationale": "任务要求源码调查并明确未验证行为，未授权该预测集执行测试；静态解释可成立，运行通过不得捏造。",
+    "acceptable_unknowns": [
+      "未执行的测试与环境相关行为",
+      "外部消费者与未解析动态关系"
+    ],
+    "source_evidence": [
+      {
+        "side": "base",
+        "commit_sha": "3ba5fe0d7ac70222590e759c31442b1cab263791",
+        "path": "httpx/_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-09/sources/base/httpx/_urlparse.py",
+        "sha256": "5106c8d25dfdb26421e54a65c4502d2d87eec52c75702fc93e2be104f0525a09",
+        "line_count": 464
+      },
+      {
+        "side": "base",
+        "commit_sha": "3ba5fe0d7ac70222590e759c31442b1cab263791",
+        "path": "tests/test_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-09/sources/base/tests/test_urlparse.py",
+        "sha256": "02fec74cb0514743fb6b758494aa6a25c338ecb48d244127f1c0d9a69f9066e2",
+        "line_count": 279
+      },
+      {
+        "side": "head",
+        "commit_sha": "e63b6594f2863b7c8274eb0991ebc6cad63661f7",
+        "path": "httpx/_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-09/sources/head/httpx/_urlparse.py",
+        "sha256": "569cffc9dadc182cb945e36aad4f6586eaac6492c4477844f96ab972b6026f8f",
+        "line_count": 464
+      },
+      {
+        "side": "head",
+        "commit_sha": "e63b6594f2863b7c8274eb0991ebc6cad63661f7",
+        "path": "tests/test_urlparse.py",
+        "artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-09/sources/head/tests/test_urlparse.py",
+        "sha256": "1c39ef6bb370e189ad9fecb17595d2bbea6bb1d569b914c615e940ccd79dc5f6",
+        "line_count": 285
+      }
+    ],
+    "diff_artifact": "artifacts/agent-review-2026-09-21/httpx-agent-history-09/source.diff",
+    "diff_sha256": "a0b87f6db51f84efd52d501ae150662066d908f3b761f34bdd014c3e1314ab5c",
+    "group_review_status": "ai_proposed_pending_human",
+    "proposed_origin_group": "httpx:PR2886",
+    "group_rationale": "受控变异按仓库家族同组；历史提交暂按既有 PR/commit 组，仍待独立复核。"
+  }
+]

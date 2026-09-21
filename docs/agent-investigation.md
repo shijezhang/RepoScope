@@ -43,6 +43,8 @@ uv run --frozen --extra agent reposcope worker
 
 大结果存入本地内容寻址 artifact，模型通过引用回读。追问创建关联子任务；父报告不变，切换 SHA 不继承旧测试结论。
 
+2026-09-21 增加双侧 diff 窗口：按实际 hunk 位置从冻结快照生成带 hash 的源码片段，在预算允许时优先于宽泛的影响候选。窗口保留完整 hunk 与最多三行上下文，明确标为片段而非完整函数；插入/删除一侧的零行范围只是定位锚点，不表示整个符号不存在。最多装入四组配对窗口，未装入的数量显式保留。关键窗口先于较旧历史装箱；工具 schema 已占满常规装箱目标时，为源码预留额外空间，但仍受总预算约束。最新工具观察必须送达，必要时移除后面的可选窗口。窗口可通过现有源码引用接口查看，不改变 AST 解析规则和图边。
+
 ## 回放与观测
 
 ```bash
@@ -61,3 +63,5 @@ OTLP 默认仅保存本地 JSON。显式 `--endpoint` 才发送元数据到配�
 `benchmarks/runners/agent_experiment_matrix.py` 提供独立状态、固定预算、随机顺序和重复运行的工程对照。它不把工具调用成功、合法引用或 worker 完成直接当作业务成功。
 
 正式评分入口 `benchmarks/runners/agent_evaluation.py --formal` 要求独立人工语义复核、来源分组确认及绑定 report hash 的答案复核。当前待审开发包尚未满足这个门槛；不能从它宣称准确率或 Agent 收益。
+
+用户授权的 [30 条 AI 辅助语义评审](../benchmarks/agent/ai-review-2026-09-21/README.md) 用于诊断、修复和开发复验。独立的 `agent_ai_review.py` 只汇总显式裁决并核对绑定，不把 AI 标签送入正式人工评分入口。

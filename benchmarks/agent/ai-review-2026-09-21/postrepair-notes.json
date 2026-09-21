@@ -1,0 +1,9 @@
+{
+ "fixture-05":{"verdict":"partial","findings":["仍未定位新增 FEATURE_FLAG=True，把真正补丁留作未知；调用方讨论偏离修改点。"]},
+ "fixture-06":{"verdict":"partial","findings":["识别 legacy 的参数变化，但遗漏 Base.price 同样的修改，且未读取 old_order→legacy 的直接源码。"]},
+ "click-agent-history-05":{"verdict":"supported","findings":["准确描述 overload 中 cls 从可选位置参数变为必需关键字，区分类型检查和未执行状态；可进一步解释无 cls 时选取默认 Group 重载。"]},
+ "click-agent-history-08":{"verdict":"supported","findings":["准确描述 return cls 与装饰器用法，区分注册返回和注解变化；TypeVar 定义仍未确认，不能据此称完全覆盖。"]},
+ "httpx-agent-history-03":{"verdict":"supported","findings":["说明同步/异步 send 的缺失 timeout 补充与已有值保留；严格说方法是新增而非修改，摘要用词可改进但不改变核心行为结论。"]},
+ "httpx-agent-history-08":{"verdict":"partial","findings":["只覆盖 iter_text 的 pragma，遗漏 TextChunker.decode 的空串过滤；答案主动承认未看 TextChunker，所以判不完整而非把其限定范围内结论直接判错。"]},
+ "httpx-agent-history-09":{"verdict":"incorrect","findings":["摘要称修复是拒绝看似 IPv4 的非法主机，方向与新测试预期接受该普通主机相反。","未识别模块正则 .→\\.，把既有 encode_host 校验误当新逻辑。"],"critical_errors":["summary_reverses_hostname_acceptance"]}
+}

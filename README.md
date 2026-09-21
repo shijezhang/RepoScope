@@ -163,13 +163,13 @@ uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA
 
 | 检查 | 已验证范围 |
 | --- | --- |
-| 自动化检查 | Agent v2 的 192 项后端回归、8 项前端契约测试及构建/lint 已通过，覆盖授权变化、跨 SHA 追问、并发继续和越权指令边界。契约测试不代表模型语义精度。 |
+| 自动化检查 | 当前 203 项后端回归、8 项前端契约测试及构建/lint 已通过，覆盖授权变化、跨 SHA 追问、并发继续和越权指令边界。契约测试不代表模型语义精度。 |
 | 增量一致性 | parser v5 在 12 条开发变更与 2 条历史修复上，全量/增量语义 hash 一致。 |
 | 真实执行 | Click、HTTPX 固定测试池完成 Docker Base/Head 对照；取消、超时与覆盖率链路有实测记录。 |
 | Agent 闭环 | 真实模型、Docker、授权暂停/恢复、引用回答与追问完成 UI 联调；真实故障注入后恢复 executor 记录，无重复测试提交。 |
 | 工程对照 | 24 次统一条件对照及 20 次消融已保存。多步调查比固定流程/单次回答更贵，尚未证明正式语义收益。 |
 
-原始记录见[Agent 阶段记录](docs/agent-upgrade-progress-2026-09-19.md)、[工程对照与消融](docs/agent-engineering-evaluation-2026-09-19.md)、[parser v5 验收](docs/progress-v5-2026-09-10.md)与[基准重放说明](benchmarks/README.md)。正式人工质量标注、未见 holdout 与 B0–B4 质量比较仍未完成；开发预测不会自动变成金标。
+原始记录见[Agent 阶段记录](docs/agent-upgrade-progress-2026-09-19.md)、[工程对照与消融](docs/agent-engineering-evaluation-2026-09-19.md)、[parser v5 验收](docs/progress-v5-2026-09-10.md)与[基准重放说明](benchmarks/README.md)。已完成 [30 条 AI 辅助语义评审](docs/agent-semantic-review-2026-09-21.md)，并据此改进双侧 diff 证据装箱。正式人工质量标注、未见 holdout 与 B0–B4 质量比较仍未完成；开发预测和 AI 评审不会自动变成金标。
 
 使用时需要理解三个边界：
 
