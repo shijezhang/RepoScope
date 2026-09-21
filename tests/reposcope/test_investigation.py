@@ -904,3 +904,154 @@ def test_change_evidence_survives_history_and_large_schema_floor(store, investig
     assert context["history"][-1]["result"]["data"]["marker"] == "4"
     assert packing["request_upper_bound"] <= 24000
     assert packing["omitted_results"] > 0
+
+
+@pytest.mark.parametrize("answer_bound, expected_tool", [(7500, "finish"), (5000, "update_plan")])
+def test_answer_headroom_can_preempt_replanning_above_fixed_threshold(
+    store, investigation, monkeypatch, answer_bound, expected_tool
+):
+    from reposcope.agent.planner import initial_plan
+
+    store.settings.agent_budget = {"tokens": 20000}
+    action = (
+        answer(investigation)
+        if expected_tool == "finish"
+        else {"tool": "update_plan", "arguments": initial_plan(investigation), "summary": "Revise fixture plan"}
+    )
+    provider = ScriptedProvider([action])
+    runtime = AgentRuntime(store, investigation, provider)
+    runtime.state["replan_pending"] = True
+    usage = {**runtime.usage(), "charged_tokens": 9000, "decisions": 2}
+    monkeypatch.setattr(runtime, "usage", lambda: usage)
+    offered = []
+
+    def prepare(report, state, wrapped, schemas, remaining, journal):
+        offered.append(set(schemas))
+        assert remaining == 11000  # Above the old fixed 9000 threshold.
+        wire = wrapped.prepare({"planning_stage": "revision"}, schemas, [], 1200)
+        return wire, {"request_upper_bound": answer_bound}
+
+    monkeypatch.setattr("reposcope.agent.runtime.prepare_context", prepare)
+    runtime._investigate()
+    assert offered[-1] == {expected_tool}
+    assert runtime.state["pending"]["tool"] == expected_tool
+    assert runtime.state["packing"][-1]["headroom_finalization"] == (expected_tool == "finish")
+
+
+def test_omitted_changes_can_be_read_as_scoped_artifacts(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+
+    # Duplicate the small hunk under different hunk indices to exercise the
+    # four-window limit without introducing a large language-model request.
+    investigation["changes"][0]["hunks"] *= 6
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    schemas = runtime.schemas()
+    assert "read_result" in schemas  # Available before any tool history exists.
+    wire, packing = prepare_context(
+        investigation, runtime.state, runtime.context_provider, schemas, 24000, runtime.journal
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["change_catalog"]
+    catalog = runtime.reference_codec.transform(context["change_catalog"][0], decode=True)
+    result = runtime._invoke("read_result", {"artifact_id": catalog["artifact_id"]}, "read-window", 10)
+    assert result.status == "ok"
+    assert result.data["change_window"]["hunk_index"] == catalog["hunk_index"]
+    assert result.data["change_window"]["base"]["snapshot_id"] == investigation["base"]["snapshot_id"]
+    assert result.data["change_window"]["head"]["snapshot_id"] == investigation["head"]["snapshot_id"]
+    assert packing["request_upper_bound"] <= 24000
+
+
+def test_large_graph_observation_keeps_complete_records_and_explicit_omissions():
+    from reposcope.agent.working_context import observation_view
+
+    edges = [{"source_id": f"s{i}", "target_id": "target", "resolution": "candidate"} for i in range(30)]
+    data = {
+        "relations": edges,
+        "truncated": True,
+        "unresolved": [{"path": "x.py", "line": i} for i in range(20)],
+        "unresolved_total": 100,
+        "source_evidence": [{"symbol_id": f"s{i}", "evidence_id": f"e{i}"} for i in range(30)],
+    }
+    row = {
+        "tool": "get_neighbors",
+        "arguments": {"symbol_id": "target"},
+        "result": {
+            "data": data,
+            "status": "ok",
+            "evidence_ids": [f"e{i}" for i in range(30)],
+            "artifact_id": "a" * 64,
+            "payload_offloaded": True,
+            "truncated": True,
+        },
+    }
+    view = observation_view(row)
+    projected = view["result"]["data"]
+    assert projected["relations"] == edges[:3]
+    assert projected["relations_omitted_from_context"] == 27
+    assert projected["unresolved_total"] == 100
+    assert projected["unresolved_omitted_from_context"] == 18
+    assert projected["evidence_ids"] == ["e0", "e1", "e2"]
+    assert projected["truncated"] is True
+    assert view["result"]["context_projection"] is True
+    assert len(row["result"]["data"]["relations"]) == 30
+
+
+def test_graph_projection_does_not_cut_a_path_into_a_false_connection():
+    from reposcope.agent.working_context import observation_view
+
+    path = [{"source_id": str(i), "target_id": str(i + 1)} for i in range(8)]
+    row = {
+        "tool": "find_paths",
+        "arguments": {"source_id": "0", "target_id": "8"},
+        "result": {
+            "status": "ok",
+            "data": {"paths": [path, path], "truncated": False, "expanded": 25, "source_evidence": []},
+            "evidence_ids": [],
+        },
+    }
+    data = observation_view(row)["result"]["data"]
+    assert data["paths"] == [path]
+    assert data["paths_omitted_from_context"] == 1
+    assert data["truncated"] is False  # Query truncation differs from prompt omission.
+
+
+def test_oversized_latest_source_is_an_explicit_unread_pointer_not_a_budget_dead_end(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    eid = next(row["evidence_id"] for row in investigation["impacts"] if row["distance"] > 0)
+    # Synthetic large receipt isolates prompt admission; hash validation is tested separately.
+    source = {**store.get("evidence", eid), "source": "large source line\n" * 1500}
+    artifact_id = runtime.journal.artifact(investigation["run_id"], source)
+    runtime.state["history"] = [
+        {
+            "call_id": "large",
+            "tool": "read_evidence",
+            "arguments": {"evidence_id": eid},
+            "summary": "Read whole unit",
+            "result": {
+                "status": "ok",
+                "data": source,
+                "evidence_ids": [eid],
+                "artifact_id": artifact_id,
+                "payload_offloaded": False,
+            },
+        }
+    ]
+    wire, packing = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    result = context["history"][-1]["result"]
+    assert result["source_body_omitted"] is True
+    assert "source" not in result["data"]
+    assert "not inspected" in result["meaning"]
+    assert context["changed_hunks"]  # Existing actual diff evidence remains available.
+    assert packing["request_upper_bound"] <= 12000
+    assert runtime.state["history"][0]["result"]["data"]["source"] == source["source"]
+    assert runtime.journal.read_artifact(investigation["run_id"], artifact_id)["source"] == source["source"]

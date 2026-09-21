@@ -281,10 +281,10 @@ class AgentRuntime:
             **AgentAnswer.model_json_schema(),
             "description": "Return the final evidence-bound answer and unresolved questions.",
         }
-        if any(row["result"].get("artifact_id") for row in history):
+        if self.report.get("changes") or any(row["result"].get("artifact_id") for row in history):
             schemas["read_result"] = {
                 **ReadResult.model_json_schema(),
-                "description": "Read a stored tool result by artifact ID.",
+                "description": "Read a stored result or a paired change window from change_catalog by artifact ID.",
             }
         return schemas
 
@@ -351,6 +351,30 @@ class AgentRuntime:
                 or (usage["decisions"] > 0 and remaining < 9000)
                 or usage["decisions"] >= self.state["budget"]["decisions"] - 1
             )
+            answer_reserve = None
+            next_charge_estimate = None
+            if usage["decisions"] and not finalizing:
+                try:
+                    _, answer_packing = prepare_context(
+                        self.report,
+                        self.state,
+                        self.context_provider,
+                        {"finish": AgentAnswer.model_json_schema()},
+                        remaining,
+                        self.journal,
+                    )
+                    answer_reserve = answer_packing["request_upper_bound"]
+                    next_charge_estimate = max(
+                        self.state["budget"]["output_tokens"],
+                        (usage["charged_tokens"] + usage["decisions"] - 1) // usage["decisions"],
+                    )
+                    finalizing = remaining < answer_reserve + next_charge_estimate
+                except RepoScopeError as exc:
+                    if exc.code != "budget_exceeded":
+                        raise
+                    # Fail under the existing budget guard rather than spending
+                    # the remaining tokens on a plan with no room for an answer.
+                    finalizing = True
             schemas = {"finish": AgentAnswer.model_json_schema()} if finalizing else self.schemas()
             omitted_tools = []
             removable = [
@@ -379,6 +403,11 @@ class AgentRuntime:
                         schemas.pop(name)
                         omitted_tools.append(name)
             packing.update(available_tools=sorted(schemas), budget_omitted_tools=omitted_tools)
+            packing.update(
+                answer_reserve_bound=answer_reserve,
+                next_model_charge_estimate=next_charge_estimate,
+                headroom_finalization=bool(finalizing and answer_reserve is not None),
+            )
             self.save(references=dict(self.reference_codec.references))
             timeout = min(25, self.state["budget"]["active_seconds"] - self.usage()["active_seconds"])
             if timeout <= 0:

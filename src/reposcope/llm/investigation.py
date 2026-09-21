@@ -43,6 +43,10 @@ SYSTEM = (
     "Use entity_memory to retain the names, symbol IDs and snapshots of earlier discoveries. "
     "changed_hunks show actual diff locations; repo_map and impacts are candidates, not proof of changed behavior. "
     "Read changed production logic before inferring a fix from a commit title or newly added test. "
+    "Do not reread evidence already visible in changed_hunks. For missing changes, use change_catalog artifact_id "
+    "with read_result; catalog names and ranking are navigation hints, never proof. "
+    "Graph context_projection contains only the displayed complete edges/paths; omitted records remain unknown. "
+    "Do not infer absence or exhaustiveness from a projected graph result. "
 )
 ANSWER_SYSTEM = (
     "Answer the code-change question using the supplied immutable evidence and recorded tool results. "
@@ -56,6 +60,8 @@ ANSWER_SYSTEM = (
     "A before/after claim requires evidence from both versions or an actual comparison execution; otherwise retain unknown. "
     "Use changed_hunks to identify the actual modification. They are bounded excerpts, not whole functions. "
     "Do not describe an unchanged nearby symbol or a test assertion as the implemented fix. "
+    "A changed value does not establish downstream output: check the consuming guards. "
+    "source_body_omitted means only metadata was supplied; do not claim to have inspected that source body. "
 )
 
 

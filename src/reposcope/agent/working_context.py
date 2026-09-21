@@ -1,9 +1,8 @@
 """Budget-admitted context with immutable result references and explicit omissions."""
 
 from copy import deepcopy
-from itertools import islice
 
-from reposcope.agent.change_evidence import change_windows
+from reposcope.agent.change_evidence import cached_changes
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 
@@ -38,10 +37,44 @@ def observation_view(row):
             ],
             "omitted_hits": max(0, len(data.get("hits", [])) - 3),
         }
+    elif (
+        row["tool"] in {"get_neighbors", "find_paths", "read_result"}
+        and isinstance(data, dict)
+        and "source_evidence" in data
+        and ("relations" in data or "paths" in data)
+    ):
+        # Keep whole edges/paths, not sliced code or invented graph facts.
+        projected = deepcopy(data)
+        projected["context_projection"] = "bounded graph records; full result retained in artifact"
+        for field, limit in (("relations", 3), ("paths", 1), ("unresolved", 2)):
+            if field in data:
+                projected[field] = data[field][:limit]
+                projected[field + "_returned"] = len(data[field])
+                projected[field + "_omitted_from_context"] = max(0, len(data[field]) - limit)
+        selected_edges = projected.get("relations", []) + [edge for path in projected.get("paths", []) for edge in path]
+        ids = {row.get("arguments", {}).get(field) for field in ("symbol_id", "source_id", "target_id")}
+        ids.update(edge[field] for edge in selected_edges for field in ("source_id", "target_id"))
+        refs = [ref for ref in data["source_evidence"] if ref["symbol_id"] in ids]
+        projected["source_evidence"] = refs
+        projected["source_evidence_omitted_from_context"] = len(data["source_evidence"]) - len(refs)
+        projected["evidence_ids"] = [ref["evidence_id"] for ref in refs]
+        result["data"] = projected
+        result["evidence_ids"] = projected["evidence_ids"]
+        result["context_projection"] = True
     view["result"] = {
         key: value
         for key, value in result.items()
-        if key in {"status", "data", "evidence_ids", "artifact_id", "error_code", "truncated", "payload_offloaded"}
+        if key
+        in {
+            "status",
+            "data",
+            "evidence_ids",
+            "artifact_id",
+            "error_code",
+            "truncated",
+            "payload_offloaded",
+            "context_projection",
+        }
     }
     return view
 
@@ -91,6 +124,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "changed_hunks": [],
         "changed_hunks_total": sum(len(c["hunks"]) for c in report.get("changes", [])),
         "changed_hunks_omitted": sum(len(c["hunks"]) for c in report.get("changes", [])),
+        "change_catalog": [],
         "validation_authorized": (state.get("approval") or state["authorization"])["status"] == "approved",
         "plan": {
             "next_action": plan["next_action"],
@@ -227,7 +261,8 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
     # Reserve evidence room even when tool schemas already exceed the normal packing target.
     # Latest observation remains mandatory; older history is admitted only afterward.
     admission_limit = min(remaining, max(admission_limit, request_bound(wire()) + 4096))
-    for pair in islice(change_windows(journal.store, report), 32):
+    entries = cached_changes(journal, report)
+    for pair, _ in entries:
         if not any("evidence_id" in pair[side] for side in ("base", "head")):
             continue
         context["changed_hunks"].append(pair)
@@ -239,6 +274,23 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             seen.update(pair[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in pair[side])
         if len(context["changed_hunks"]) == 4:
             break
+    if not finalizing:
+        for pair, artifact_id in entries:
+            if pair in context["changed_hunks"]:
+                continue
+            context["change_catalog"].append(
+                {
+                    "path": pair["path"],
+                    "hunk_index": pair["hunk_index"],
+                    "owners": pair["owners"],
+                    "artifact_id": artifact_id,
+                    "meaning": "Unread paired source window; use read_result before making claims",
+                }
+            )
+            if not fits():
+                context["change_catalog"].pop()
+            if len(context["change_catalog"]) == 4:
+                break
     omitted = []
     first_observation = True
     for row in reversed(state.get("history", [])):
@@ -250,7 +302,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             continue  # Current executor observations above already retain the authoritative result.
         candidate = observation_view(row)
         result = candidate["result"]
-        if result.get("artifact_id") and result.get("payload_offloaded"):
+        if result.get("artifact_id") and result.get("payload_offloaded") and not result.get("context_projection"):
             candidate["result"] = {
                 key: result.get(key) for key in ("status", "artifact_id", "evidence_ids", "error_code", "truncated")
             }
@@ -260,6 +312,9 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             # Returning an observation to the controller but never admitting it to
             # the next request creates blind repeats. Preserve a whole latest unit.
             needed = request_bound(wire())
+            while needed > remaining and context["change_catalog"]:
+                context["change_catalog"].pop()
+                needed = request_bound(wire())
             while needed > remaining and len(context["changed_hunks"]) > 1:
                 removed = context["changed_hunks"].pop()
                 context["changed_hunks_omitted"] += 1
@@ -267,6 +322,18 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                     removed[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in removed[side]
                 )
                 needed = request_bound(wire())
+            if needed > remaining and row["tool"] in {"read_evidence", "read_result"}:
+                payload = candidate["result"].get("data")
+                if (
+                    isinstance(payload, dict)
+                    and {"snapshot_id", "path", "start", "end", "content_hash", "source"} <= payload.keys()
+                ):
+                    candidate["result"]["data"] = {key: value for key, value in payload.items() if key != "source"}
+                    candidate["result"]["source_body_omitted"] = True
+                    candidate["result"]["meaning"] = (
+                        "Source body did not fit this request; metadata/pointer only, not inspected evidence. Full body remains in the artifact."
+                    )
+                    needed = request_bound(wire())
             if needed > remaining:
                 raise RepoScopeError("budget_exceeded", "Latest observation and tool contracts need a smaller tool set")
             admission_limit = max(admission_limit, needed)
@@ -332,6 +399,8 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "included_source_units": len(context["active_evidence"]),
         "included_change_hunks": len(context["changed_hunks"]),
         "omitted_change_hunks": context["changed_hunks_omitted"],
+        "change_catalog_entries": len(context["change_catalog"]),
+        "change_catalog_limit": 64,
         "omitted_hypotheses": len(plan["hypotheses"]) - len(context.get("plan", {}).get("hypotheses", [])),
         "hypothesis_details_omitted": len(plan["hypotheses"]) - detailed_hypotheses,
         "remaining_tokens": remaining,
