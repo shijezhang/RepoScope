@@ -97,6 +97,7 @@ class AgentFeatures(StrictModel):
     context_packing: bool = True
     single_shot: bool = False
     compact_references: bool = True
+    semantic_review: bool = False
 
 
 class ResumeInput(StrictModel):

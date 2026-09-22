@@ -1162,3 +1162,128 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
     )
     if not correct_second:
         assert result["agent_answer"]["claims"] == []
+
+
+def reviewed_answer(wire):
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["semantic_review"] == "source-review-v1"
+    pair = context["source_pairs"][0]
+    assert "source" in pair["base"] and "source" in pair["head"]
+    return {
+        "tool": "finish",
+        "summary": "Review source",
+        "arguments": {
+            "summary": "Base returns x; Head returns x + 1. Runtime behavior remains untested.",
+            "claims": [
+                {
+                    "claim_id": "c1",
+                    "text": "Return expression changes from x to x + 1.",
+                    "evidence_ids": [pair["base"]["evidence_id"], pair["head"]["evidence_id"]],
+                }
+            ],
+            "unknowns": ["Tests not executed"],
+            "completeness": "partial",
+        },
+    }
+
+
+@pytest.mark.parametrize("backend", ["durable", "langgraph"])
+def test_semantic_review_is_budgeted_and_never_formal_validation(store, investigation, backend):
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    provider = ScriptedProvider([answer(investigation), reviewed_answer])
+    result = AgentRuntime(store, investigation, provider, backend=backend).run()
+    audit = result["metadata"]["agent"]["semantic_review"]
+    assert audit["status"] == "completed" and audit["changed"]
+    assert audit["formal_scoring_allowed"] is False and audit["independent"] is False
+    assert result["agent_answer"]["semantic_validation"] == "not_independently_reviewed"
+    assert result["metadata"]["agent"]["usage"]["decisions"] == 2
+    assert result["metadata"]["agent"]["usage"]["charged_tokens"] == 300
+    # The original candidate and its hash survive independently of the revision.
+    draft = result["tool_calls"][-1]["result"]["data"]
+    assert digest(draft) == audit["draft_hash"]
+    assert draft["summary"] == answer(investigation)["arguments"]["summary"]
+
+
+@pytest.mark.parametrize(
+    "fault_point,expected",
+    [("after_review_receipt", "completed"), ("after_review_model_before_receipt", "response_unknown")],
+)
+def test_semantic_review_recovery_never_dispatches_twice(store, investigation, fault_point, expected):
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+
+    def fault(point):
+        if point == fault_point:
+            raise KeyboardInterrupt()
+
+    provider = ScriptedProvider([answer(investigation), reviewed_answer])
+    with pytest.raises(KeyboardInterrupt):
+        AgentRuntime(store, investigation, provider, fault=fault).run()
+    assert len(provider.calls) == 2
+    resumed = ScriptedProvider([])
+    result = AgentRuntime(store, investigation, resumed).run()
+    assert not resumed.calls
+    assert result["metadata"]["agent"]["semantic_review"]["status"] == expected
+    if expected == "response_unknown":
+        assert result["metadata"]["agent"]["phase"] == "needs_attention"
+        assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
+
+
+@pytest.mark.parametrize("error", ["invalid_evidence", "model_request_failed"])
+def test_failed_semantic_review_preserves_original_without_retry(store, investigation, error):
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    revised = answer(investigation)
+    revised["arguments"]["claims"][0]["evidence_ids"] = ["0" * 64]
+    provider = ScriptedProvider(
+        [answer(investigation), RepoScopeError(error, "failed") if error == "model_request_failed" else revised]
+    )
+    result = AgentRuntime(store, investigation, provider).run()
+    audit = result["metadata"]["agent"]["semantic_review"]
+    assert audit["status"] == "failed"
+    assert len(provider.calls) == 2
+    assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
+
+
+def test_review_decision_budget_is_not_extended(store, investigation):
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    store.settings.agent_budget = {"decisions": 1}
+    provider = ScriptedProvider([answer(investigation)])
+    result = AgentRuntime(store, investigation, provider).run()
+    assert len(provider.calls) == 1
+    assert result["metadata"]["agent"]["semantic_review"] == {
+        **result["metadata"]["agent"]["semantic_review"],
+        "status": "skipped",
+        "reason": "decision_budget",
+    }
+
+
+def test_review_cannot_cite_valid_but_unsupplied_source(store, investigation, monkeypatch):
+    from reposcope.agent import semantic_review
+
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    prepare = semantic_review.prepare_review
+
+    def without_evidence(*args):
+        wire, packing = prepare(*args)
+        packing["supplied_evidence_ids"] = []
+        return wire, packing
+
+    monkeypatch.setattr(semantic_review, "prepare_review", without_evidence)
+    result = AgentRuntime(store, investigation, ScriptedProvider([answer(investigation), reviewed_answer])).run()
+    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_unseen_evidence"
+    assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
+
+
+def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, investigation):
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    provider = ScriptedProvider([answer(investigation)])
+    from reposcope.llm.investigation import conservative_tokens
+
+    provider.request_bound = lambda wire: (
+        100000
+        if '"semantic_review":"source-review-v1"' in wire["messages"][-1]["content"]
+        else conservative_tokens(wire)
+    )
+    result = AgentRuntime(store, investigation, provider).run()
+    assert len(provider.calls) == 1
+    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_budget"
+    assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]

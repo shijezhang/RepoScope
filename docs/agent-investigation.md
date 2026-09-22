@@ -6,6 +6,8 @@
 
 配置模型使用现有 `REPOSCOPE_LLM_CONFIG` 或环境变量；配置文件与凭据不提交。新协议默认 JSON 模式；服务明确支持原生函数调用时可设置 `REPOSCOPE_LLM_TOOL_MODE=native`。
 
+可选 `REPOSCOPE_AGENT_SEMANTIC_REVIEW=1` 在新任务的引用校验后追加一次预算内源码审查，API 与 worker 应使用相同服务端配置。默认关闭；失败或预算不足保留原答案，审查完成不等于独立验证。原答案、覆盖缺口和修订动作可由账本复核，详见 [P1 使用与完整开发对照](agent-semantic-review-p1-2026-09-22.md)。
+
 ```bash
 uv sync --frozen --extra agent --extra dev
 uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA \

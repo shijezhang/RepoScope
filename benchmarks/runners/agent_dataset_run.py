@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--decisions", type=int, default=8)
     parser.add_argument("--max-model-tokens", type=int, default=480000)
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--semantic-review", action="store_true")
     parser.add_argument("--resume", type=Path)
     args = parser.parse_args()
     all_tasks = json.loads(args.tasks.read_text())
@@ -78,6 +79,7 @@ def main():
         "decisions": args.decisions,
         "max_model_tokens": args.max_model_tokens,
         "prepare_only": args.prepare_only,
+        "semantic_review": args.semantic_review,
         "test_policy": "read-only; run_tests never offered",
     }
     if args.resume:
@@ -112,7 +114,11 @@ def main():
             save(path, document)
             break
         store = Store(
-            Settings(home=root / task["task_id"], agent_budget={"tokens": args.tokens, "decisions": args.decisions})
+            Settings(
+                home=root / task["task_id"],
+                agent_budget={"tokens": args.tokens, "decisions": args.decisions},
+                agent_features={"semantic_review": args.semantic_review},
+            )
         )
         repo = {"repo_id": task["task_id"], "name": task["task_id"], "path": str((ROOT / task["repository"]).resolve())}
         store.put("repositories", repo["repo_id"], repo)

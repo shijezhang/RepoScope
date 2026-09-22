@@ -1,0 +1,202 @@
+{
+  "scope": "P1 engineering and full30 same-run paired AI review; not formal gold",
+  "implementation_hash": "571d114894774627f15333f6851d5b68951e16fb19c6cbc44a5e552ce503f7b1",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 230,
+    "targeted_initial_passed": 60,
+    "targeted_review_passed": 8,
+    "ruff_check": "passed",
+    "ruff_format_files": 102,
+    "frontend_install": "npm ci passed",
+    "frontend_build": "passed",
+    "frontend_contracts_passed": 8,
+    "target_repository_tests": "not executed"
+  },
+  "review_status_counts": {
+    "completed": 17,
+    "failed": 12,
+    "not_requested": 1
+  },
+  "completion_reasons": {
+    "model_finished": 29,
+    "model_error": 1
+  },
+  "verdict_counts": {
+    "draft": {
+      "incorrect": 7,
+      "partial": 12,
+      "supported": 10,
+      "no_answer": 1
+    },
+    "final": {
+      "incorrect": 5,
+      "partial": 13,
+      "supported": 11,
+      "no_answer": 1
+    }
+  },
+  "transitions": {
+    "incorrect -> incorrect": 5,
+    "partial -> partial": 12,
+    "supported -> supported": 10,
+    "incorrect -> supported": 1,
+    "no_answer -> no_answer": 1,
+    "incorrect -> partial": 1
+  },
+  "charged_tokens": 505355,
+  "review_charged_tokens": 85028,
+  "unknown_usage": 2,
+  "citation_checks": {
+    "draft": 124,
+    "final": 111
+  },
+  "reference_source_files_checked": 130,
+  "reference_diff_files_checked": 30,
+  "limitations": [
+    "Same assistant implemented and reviewed; not independent human annotation.",
+    "Pre-review answers are extracted from identical runs, not independent feature-off runs.",
+    "One sample per development task; no holdout/general quality claim.",
+    "Two HTTP 402 responses have unknown usage reserved conservatively; billing reason not confirmed and no retry.",
+    "Review is disabled by default; substantial semantic errors and evidence gaps remain."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/backend-final.log",
+      "sha256": "3d280a21fce58a684d77490b38278d94bcd32c66d0a4efbaa10d280fba423f2b"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/targeted-first.log",
+      "sha256": "6430aac23672cc218a3524fa799c41ce683eee214714c195fcf17fa090bc9516"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/targeted-review-final.log",
+      "sha256": "47e1eaadaa6ac5ed89f363c97fc2ee4c7e02bb75c1cd008df30bea79cbda8d71"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/frontend-install.log",
+      "sha256": "2e78cdae2d25ca11ec9afe4474445d6c22a64721f6fbd5cbe79e687da52f9486"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/frontend-build.log",
+      "sha256": "c31764fdf29ae5f750e9b64e33c96791b2e3a214841079251cd4455c8fe66b27"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/frontend-contracts.log",
+      "sha256": "34a65b8a390ca2050c2d639d015deb7dabc47b091b87c8c0649a348ac22a5e72"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/ruff-format.log",
+      "sha256": "2ff9e7ae91c8f8bc1a0bd395f0e104f77b5149d39843f72f4f5ea7f69ff3d15a"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/final-result.json",
+      "sha256": "746a26906934e53018ab2417e484cd70917a9f479674d196c383214f1b2d3722"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/draft-result.json",
+      "sha256": "4b1ee37d0609abd37595af2341e7eb9d59d366434d26f89a44513e941a3a4467"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/pairs.json",
+      "sha256": "10eba968c8317a783ccf02df8333780223f61d2aa60f374e1e0212f6c9834ead"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/execution-audit.json",
+      "sha256": "f32c517ae8e9dc43a3ef49b8d332d5eb4cb2a6b909cf0f6cfe1e084884fdcde2"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/citation-integrity.json",
+      "sha256": "92cf428837cf097cbaa67181945b163b24b71b8a49775c600e312446dbf785ae"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/reference-integrity.json",
+      "sha256": "83407f95112736823b83b2729ec896c6a2a5bc8dacda0f31a68d859ebb5d1dcd"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/rejected-reference-triage.json",
+      "sha256": "3d2b2ead13778c5b1603be736d86fb52474545078c398d510b5026de51a11d66"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/api-signature-check.json",
+      "sha256": "624252c0654b740b4d855a4acc1a4586fcce95266f6f742a0ea544db8a14849d"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/run.py",
+      "sha256": "76ec85e791a32fc9e8ed61fd5c79f352a3b720de0f0bd5977804741938b6c403"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/collect.py",
+      "sha256": "86b85f5732940742ac623af0a2f040ee0578ee013f5b016c56e3ce2d2930fa47"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/audit.py",
+      "sha256": "49e7130bcd2c11d4f15e678e5e163ba259fc87fd780b0bff048bee32b4da9baf"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/triage.py",
+      "sha256": "80829cd7f9a531742fada0907100200d23cd0e8edeaff100f1fb96027153b801"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/package_reviews.py",
+      "sha256": "394488c90b30f4816ad8f644f81e1e9a6549ee924d9ceaca9b67e61ee96e21aa"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/shard-1.log",
+      "sha256": "33ad08c0945fb13778bc9ec43d544dab0f09e9d93a9e6ad99e50f8715049605e"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/shard-2.log",
+      "sha256": "793c43759c51af4790edbafcd21f47faff1004cce830e6acdf1c246502c079e7"
+    },
+    {
+      "path": "artifacts/agent-semantic-p1-2026-09-22/shard-3.log",
+      "sha256": "ec81703a1b7cd259533c89d50713ddb6eeedbfe9f717bd537544b20f3ebb1214"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-6d494fd1d87145529e2e7474eca63fab/result.json",
+      "sha256": "bfacd14a71328a1082bb82a51522180c2cf85c82a5c7292eb3f3c63321e4d760"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a017459dbe824f82b6490db951d8973c/result.json",
+      "sha256": "1a6c01bed1c9f18a012401e604695406b2a9eed2ca8c2682ff6337f565473363"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-bdab1a371669414f93fc37728c8dc996/result.json",
+      "sha256": "7a87153061f4a260cd382e67d06d2797f4c92e3d8612c4fd55e8d2a1775108dd"
+    },
+    {
+      "path": "benchmarks/agent/semantic-p1-2026-09-22/protocol.json",
+      "sha256": "787a477fab191f1ed145e4181e0e22eb55717a0fb7bb4891c4ff8b17914477b6"
+    },
+    {
+      "path": "benchmarks/agent/semantic-p1-2026-09-22/answer-notes.json",
+      "sha256": "8fcd864f9783563e7f677e1e6903ea9e51f9da5fd8ea63b43a7c178bf5a737b9"
+    },
+    {
+      "path": "benchmarks/results/agent-semantic-p1-final-review-2026-09-22.json",
+      "sha256": "8f57f291b7ac13312951e1fb7cd44d1abcbecdda0628b90b7e34883b13391a8a"
+    },
+    {
+      "path": "benchmarks/results/agent-semantic-p1-draft-review-2026-09-22.md",
+      "sha256": "c422c18c3d38f23216517285b3376701719b6b7f9798e4ac82c8b2a304e2ee8a"
+    },
+    {
+      "path": "benchmarks/results/agent-semantic-p1-draft-review-2026-09-22.json",
+      "sha256": "429c1a335c559ed8e25a96c83faeb2e327c6311cb09eb1f825ae77262952b221"
+    },
+    {
+      "path": "benchmarks/results/agent-semantic-p1-final-review-2026-09-22.md",
+      "sha256": "4edcb29b3b37156288ec4fb16ecf2b6d2a54c14e42a31df7b920d77371b99fe4"
+    },
+    {
+      "path": "benchmarks/results/agent-semantic-p1-comparison-2026-09-22.json",
+      "sha256": "8d0c93cbb9e5e25a9e3e93a32c25adc69a87f77a9741a9bff90a13e02c5392c7"
+    }
+  ]
+}

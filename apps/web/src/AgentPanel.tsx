@@ -26,7 +26,7 @@ type AgentDetail = {
 
 const phaseLabel = (phase: string) => ({
   plan: "整理调查目标", investigate: "选择补查动作", act: "获取证据", assess: "检查证据与反例",
-  await_input: "等待验证授权", synthesize: "整理结论", done: "调查结束",
+  await_input: "等待验证授权", synthesize: "整理结论", review: "复核答案", done: "调查结束",
   needs_attention: "等待结果核对", cancelled: "已取消", interrupted: "已中断",
 }[phase] || phase);
 

@@ -23,6 +23,7 @@ from reposcope.agent.planner import assess_observation, initial_plan
 from reposcope.agent.references import ReferenceCodec, ReferenceProviderView
 from reposcope.agent.repo_map import repo_map
 from reposcope.agent.retrieval import FrozenRetrieval, freeze_retrieval
+from reposcope.agent.semantic_review import review_answer
 from reposcope.agent.state import AgentJournal
 from reposcope.agent.tools import ToolExecutor, ToolRegistry
 from reposcope.agent.verifier import counterexample_checks, validate_answer, validate_plan
@@ -693,8 +694,13 @@ class AgentRuntime:
             history=history,
             latest=full_result,
             pending=None,
-            phase="done" if name == "finish" and result.status == "ok" else "assess",
+            phase=("review" if self.state["features"].get("semantic_review") else "done")
+            if name == "finish" and result.status == "ok"
+            else "assess",
         )
+
+    def _review(self):
+        review_answer(self)
 
     def _invoke(self, name, arguments, call_id, timeout):
         started = time.monotonic()
@@ -900,7 +906,7 @@ class AgentRuntime:
             return END if phase in STOPPED - {"await_input"} else phase
 
         graph = StateGraph(ControlPointer)
-        phases = ("plan", "investigate", "act", "assess", "synthesize")
+        phases = ("plan", "investigate", "act", "assess", "review", "synthesize")
         for phase in phases:
             graph.add_node(phase, advance(phase))
         graph.add_node("await_input", await_input)
@@ -970,6 +976,7 @@ class AgentRuntime:
             "plan_origin": self.state.get("plan_origin"),
             "plan_revision_count": self.state.get("plan_revision_count", 0),
             "assessment": self.state.get("assessment"),
+            "semantic_review": self.state.get("semantic_review", {"status": "not_requested"}),
             "context_packing": self.state["packing"],
             "approval": self.state.get("approval"),
             "prompt_version": PROMPT_VERSION,

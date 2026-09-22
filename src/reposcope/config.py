@@ -40,7 +40,9 @@ class Settings:
         default_factory=lambda: os.getenv("REPOSCOPE_AGENT_RETRIEVAL_PROFILE", "basic")
     )
     agent_budget: dict = field(default_factory=agent_budget_settings)
-    agent_features: dict = field(default_factory=dict)
+    agent_features: dict = field(
+        default_factory=lambda: {"semantic_review": os.getenv("REPOSCOPE_AGENT_SEMANTIC_REVIEW", "0") == "1"}
+    )
 
 
 class RepoScopeError(Exception):
