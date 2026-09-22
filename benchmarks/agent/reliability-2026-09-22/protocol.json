@@ -1,0 +1,44 @@
+{
+  "scope": "P0 targeted reliability regression plus known semantic-error sentinels; not full 30 or holdout",
+  "created_at": "2026-09-22T09:19:58.004264+00:00",
+  "baseline_commit": "bbdb740",
+  "implementation_hash": "73906f6a7816db8dc25fb383145651f83776d112ffd46a0cde02d049c79ade4c",
+  "task_ids": [
+    "click-01",
+    "httpx-03",
+    "click-agent-history-02",
+    "click-agent-history-04",
+    "click-agent-history-07",
+    "click-agent-history-08",
+    "httpx-agent-history-02",
+    "httpx-agent-history-05"
+  ],
+  "tasks_hash": "ea2003f4859bb828346df827d54ea2ddabfe7a2401f4b0f21d8fac44c906718d",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8
+  },
+  "shards": [
+    [
+      "httpx-03",
+      "click-agent-history-07",
+      "click-agent-history-08",
+      "httpx-agent-history-05"
+    ],
+    [
+      "click-01",
+      "click-agent-history-02",
+      "click-agent-history-04",
+      "httpx-agent-history-02"
+    ]
+  ],
+  "max_model_tokens_per_shard": 96000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "No target tests; only public frozen source tasks",
+    "Keep all previous failures; new outputs do not replace baseline predictions",
+    "No automatic retries for unknown model responses",
+    "P0 is structural reliability work; semantic correctness remains separately reviewed",
+    "Concurrent runs; no wall-time comparison"
+  ]
+}

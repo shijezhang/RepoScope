@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from reposcope.agent.artifact_context import source_metadata_view
 from reposcope.agent.change_evidence import cached_changes
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
@@ -156,6 +157,10 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "budget": {"remaining_tokens": remaining, "output_reserve": state["budget"]["output_tokens"]},
     }
     finalizing = set(schemas) == {"finish"}
+    reference_repair = finalizing and bool((state.get("feedback") or {}).get("reference_repair_draft_json"))
+    if reference_repair:
+        context["reference_repair_draft_json"] = state["feedback"]["reference_repair_draft_json"]
+        context["reference_repair_hints"] = state["feedback"].get("reference_repair_hints", [])
     if state.get("initial_plan_pending"):
         # Let the model plan the actual question, not copy generic seed hypotheses.
         context["plan"] = {"goal": report.get("question", ""), "hypotheses": []}
@@ -182,7 +187,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             for gap in hypothesis["gaps"]
             if not gap["resolved"]
         ]
-        if unresolved:
+        if unresolved and not reference_repair:
             context["unresolved_questions"] = unresolved
     history = []
     symbols = list(state.get("known_symbols", {}).values())
@@ -195,7 +200,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             row["snapshot_id"],
         )
     )
-    if not finalizing or not execution_feedback:
+    if (not finalizing or not execution_feedback) and not reference_repair:
         context["entity_memory"] = [
             {
                 "symbol_id": row["symbol_id"],
@@ -329,17 +334,33 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                     removed[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in removed[side]
                 )
                 needed = request_bound(wire())
-            if needed > remaining and row["tool"] in {"read_evidence", "read_result"}:
+            if (
+                needed > remaining
+                and row["tool"] in {"read_evidence", "read_result"}
+                and candidate["result"].get("status") in {"ok", "cached"}
+            ):
                 payload = candidate["result"].get("data")
-                if (
-                    isinstance(payload, dict)
-                    and {"snapshot_id", "path", "start", "end", "content_hash", "source"} <= payload.keys()
-                ):
-                    candidate["result"]["data"] = {key: value for key, value in payload.items() if key != "source"}
+                projected, omitted_bodies = source_metadata_view(payload)
+                if omitted_bodies:
+                    candidate["result"]["data"] = projected
                     candidate["result"]["source_body_omitted"] = True
+                    candidate["result"]["omitted_source_bodies"] = omitted_bodies
                     candidate["result"]["meaning"] = (
-                        "Source body did not fit this request; metadata/pointer only, not inspected evidence. Full body remains in the artifact."
+                        "Source bodies did not fit this request; metadata/pointers only, not inspected evidence. Whole bodies remain in the artifact. Read individual evidence IDs for a smaller unit."
                     )
+                    needed = request_bound(wire())
+                if needed > remaining and candidate["result"].get("artifact_id"):
+                    original = candidate["result"]
+                    ids = original.get("evidence_ids", [])
+                    candidate["result"] = {
+                        "status": original["status"],
+                        "artifact_id": original["artifact_id"],
+                        "evidence_ids": ids[:6],
+                        "evidence_ids_total": len(ids),
+                        "payload_offloaded": True,
+                        "payload_not_in_prompt": True,
+                        "meaning": "Latest tool returned successfully, but its payload did not fit. Pointer only; contents were not inspected. Do not infer facts or absence from this receipt.",
+                    }
                     needed = request_bound(wire())
             if needed > remaining:
                 raise RepoScopeError("budget_exceeded", "Latest observation and tool contracts need a smaller tool set")
@@ -355,6 +376,8 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                     "evidence_ids": row["result"].get("evidence_ids", []),
                 }
             )
+        if reference_repair:
+            break  # Preserve the latest receipt, not a second copy of the whole investigation.
     # Add compact pointers to omitted history when affordable. They are not factual summaries.
     for item in omitted:
         context["omitted_results"].append(item)
@@ -391,7 +414,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                 context["plan"]["hypotheses"][index] = minimal
             else:
                 detailed_hypotheses += 1
-    for row in state.get("repo_map", []):
+    for row in [] if reference_repair else state.get("repo_map", []):
         context["repo_map"].append(row)
         if not fits():
             context["repo_map"].pop()
@@ -414,4 +437,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "omitted_hypotheses": len(plan["hypotheses"]) - len(context.get("plan", {}).get("hypotheses", [])),
         "hypothesis_details_omitted": len(plan["hypotheses"]) - detailed_hypotheses,
         "remaining_tokens": remaining,
+        "reference_repair_context": reference_repair,
+        "omitted_source_bodies": sum(r["result"].get("omitted_source_bodies", 0) for r in history),
+        "pointer_only_results": sum(bool(r["result"].get("payload_not_in_prompt")) for r in history),
     }

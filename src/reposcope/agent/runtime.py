@@ -432,6 +432,7 @@ class AgentRuntime:
             self.journal.artifact(self.run_id, wire)
             self.fault("before_model")
             started = time.monotonic()
+            wire_decision = None
             try:
                 decision = self.provider.decide_wire(wire, timeout)
                 wire_decision = decision.model_dump()
@@ -449,6 +450,9 @@ class AgentRuntime:
                     "error_message": str(exc)[:500],
                     "retryable": exc.retryable,
                 }
+                if wire_decision is not None and exc.code in {"invalid_reference_type", "unknown_reference"}:
+                    receipt["wire_decision"] = wire_decision
+                    receipt["reference_repair_hints"] = self.reference_codec.repair_hints(wire_decision["arguments"])
             elapsed = time.monotonic() - started
             self._measured_action_seconds += elapsed
             self.fault("after_model_before_receipt")
@@ -468,13 +472,22 @@ class AgentRuntime:
         self.state["model_index"] = index + 1
         if receipt.get("error_code"):
             if receipt.get("retryable") and self.state["repairs"] < 1 and not self.state["features"]["single_shot"]:
+                feedback = {
+                    "error_code": receipt["error_code"],
+                    "error_message": receipt.get("error_message"),
+                    "instruction": "Correct the decision once within the remaining budget",
+                }
+                draft = receipt.get("wire_decision")
+                repair_answer = bool(draft and draft["tool"] == "finish")
+                if repair_answer:
+                    # A string preserves the original wire handles: encoding an
+                    # unvalidated nested draft would create aliases for aliases.
+                    feedback["reference_repair_draft_json"] = json.dumps(draft["arguments"], ensure_ascii=False)
+                    feedback["reference_repair_hints"] = receipt.get("reference_repair_hints", [])
                 self.save(
                     repairs=self.state["repairs"] + 1,
-                    feedback={
-                        "error_code": receipt["error_code"],
-                        "error_message": receipt.get("error_message"),
-                        "instruction": "Correct the decision once within the remaining budget",
-                    },
+                    feedback=feedback,
+                    finish_only=self.state.get("finish_only", False) or repair_answer,
                 )
             else:
                 self.save(phase="synthesize", reason=receipt["error_code"])

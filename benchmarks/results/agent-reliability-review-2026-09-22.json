@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "scope": "ai-assisted-development-semantic-review",
+  "reviewer_kind": "ai",
+  "formal_scoring_allowed": false,
+  "dataset_path": "artifacts/agent-reliability-2026-09-22/merged-result.json",
+  "tasks_hash": "ea2003f4859bb828346df827d54ea2ddabfe7a2401f4b0f21d8fac44c906718d",
+  "reference_reviews_hash": "109593a7b53087a80454209bb3bb3154f8a9ad8309e5a991e3ae7e3b12f42285",
+  "task_count": 8,
+  "verdict_counts": {
+    "incorrect": 3,
+    "supported": 4,
+    "partial": 1
+  },
+  "formal_business_success_rate": null,
+  "limitations": [
+    "Same coding assistant reviewed source and answers; not an independent or blinded human review.",
+    "Reference notes are AI-authored proposals, never formal gold.",
+    "Selected development tasks and one prediction per task; no generalization or causal gain claim.",
+    "No target tests were executed during this semantic audit.",
+    "supported means core static answer is supported under this rubric, not all possible behavior verified."
+  ],
+  "cases": [
+    {
+      "task_id": "click-01",
+      "run_id": "bad70d94933b4537acd2ebfc0e85dc45",
+      "prediction_hash": "51b9ca4cb822f0bf46a78932bbb90232da847aed645481a6fd8c0614735e62f2",
+      "reference_review_hash": "a8d5109652bfb69e593aad8dc5483210882febb8ee77b42f5da07215a65f723b",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "_NumberRangeBase.convert 的下界比较互换：min_open=True 从 <= 变 <，等于下界不再被拒绝；min_open=False 从 < 变 <=，等于闭区间下界会被判越界。上界条件未改。IntRange/FloatRange 的转换和 clamp 分支是影响范围，不能泛称全部数值均变化。",
+      "requires_validation": false,
+      "critical_errors": [
+        "confused_rejection_predicate_with_acceptance"
+      ],
+      "verdict": "incorrect",
+      "findings": [
+        "C1 对操作符交换的字面说明正确，但摘要把 lt_min 拒绝条件当成接受条件，称变更修正了开闭区间逻辑。",
+        "实际 Head 在 open 下允许等于 min，在 closed 下拒绝等于 min；不是答案所称的正确边界修复。"
+      ]
+    },
+    {
+      "task_id": "httpx-03",
+      "run_id": "1e6ad93ecb3d484786fbcefea58dbab0",
+      "prediction_hash": "4f144041b23fbb79695c7eb5ae10c84ed8ec4f5d728284e8813a263dd850ec14",
+      "reference_review_hash": "719214e2f2c43a8d93afbf900d22067688ee52d9813c43ebcb728b55fd8f770a",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "仅给 codes 类新增注释，状态码判断表达式未变。可说明未见运行时语义变化，但不能将未运行的测试标为通过。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确识别仅增加注释、没有修改可执行逻辑；明确全文/调用列表未完全查看及未执行测试。",
+        "普通执行语义的解释有源码支持，源码文本/行号依赖仍保留未知。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "run_id": "0f9f22e4681a438cb3de33aa3f3f4b8c",
+      "prediction_hash": "71b4e49cfec38e3a93711561c46e7ac183a31e78ce52e81c10ab1a204de44dd6",
+      "reference_review_hash": "61f34229e5aa9e4f0d2829b8a57bd08f5e7d9786aa89b8bfc28778447bee6d91",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "echo 的 Windows ANSI 包装分支把已解析 color 参数传入 auto_wrap_for_ansi(file,color)，使显式强制颜色能传到包装逻辑。测试变更涉及非 TTY 和新 stream；不能用当前平台静态阅读证明 Windows 实际输出通过。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确说明 Windows 分支向包装器传 color，以及测试需新建流以避开缓存的条件。",
+        "没有重复上一轮旧包装器总不 strip 的错误，实际 Windows 输出仍未验证。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "run_id": "04b9c216f9ab47e3a8dbb28a2fbee42b",
+      "prediction_hash": "e94e1ffa23c5b716946b90250c43dc8dc752f608fdca55ff46d7c5a33e373ab0",
+      "reference_review_hash": "441467c02fa39e69b3341480679d266014cfc169688562069926c19101ed61c2",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "ShellComplete.func_name 中 re.sub 第四位置参数原来落在 count，Head 改用 flags=re.ASCII，影响补全函数名中非 ASCII 字符的处理。replace('-', '_') 保留；不能只说文档修复。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "准确说明 re.sub 第四位置参数是 count，而不是 flags，Head 使用 flags=re.ASCII 修正错位。",
+        "保留未执行与非 ASCII 输出未实测的范围，没有再声称 flags 必须 keyword-only。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "run_id": "fa01838d04be49aa9f516bd4e9b39557",
+      "prediction_hash": "39808a81649519b0acf13819a228908868a12455ca9741d55e8b5f7e448d583e",
+      "reference_review_hash": "0ebd43fc6a814e696121c21085fc8bf3c3507e914d2cc4ea4328c82c1dd14567",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "_SOURCE_ZSH 模板检测 zsh_eval_context 最后一项为 loadautofunc 时直接调用补全函数并转发参数；其他 eval/source 情况继续 compdef 注册。影响 fpath 自动加载路径；不能把 Python 图能否找到调用边当作 Zsh 行为验证。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "准确解释 loadautofunc 直接调用与其他情况 compdef 注册，未把推断说成真实 Zsh 执行结果。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "run_id": "eb8edc8d649144758b5fa9ef17378a85",
+      "prediction_hash": "fec9d719345974241f1e64bbcdf48a7ceb1db24c498ec4dc6567bdfccd02d562",
+      "reference_review_hash": "d754058e94e20393be5505c175150f782d284813b868ea0bae880fa36464decc",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "add_completion_class 保留注册到 _available_shells 的副作用，同时新增 return cls；类型签名用绑定 ShellComplete 类的 TypeVar 保持输入子类类型。因而支持装饰器用法而不把类名绑定成 None；不仅是类型注解修复。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确看到签名变化，但仍从返回注解推测 return cls，没有确认实际新增返回语句与装饰器行为。",
+        "回答形成了，但核心运行时变化未完整查清，不能算完全支持。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "run_id": "538152f40b25495e9aa84e68b110cefa",
+      "prediction_hash": "7ae04d687918e862bd11f76fc5c597d65aa8a54f19caf39d595ca7d6adcc9c24",
+      "reference_review_hash": "0e032c8e771d5326640466256e8406ca4ee728ef24f2392f3ec8bae3e9334157",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "AsyncHTTPTransport 构建 HTTPProxy 时新增 proxy_ssl_context=proxy.ssl_context，与目标站点 ssl_context 分开；修复异步代理 TLS 上下文传递，不能外推所有代理类型/同步分支都修改。真实 TLS 连接未执行。",
+      "requires_validation": false,
+      "critical_errors": [
+        "addition_misreported_as_replacement"
+      ],
+      "verdict": "incorrect",
+      "findings": [
+        "仍把新增 proxy_ssl_context 说成替换 ssl_context；原 ssl_context 参数在 Head 中保留。",
+        "源代码引用合法不支持该替换关系，语义核查阶段仍需处理。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "run_id": "407463da9bbe46d58dbcadb8b249cc30",
+      "prediction_hash": "737d13575e81b2c6f8954d7d725e56f07e08d5f51326b2b4b141773705043837",
+      "reference_review_hash": "398348dd4b04b60905ab18b0890974cf0eaddabf6b001e042f676a8e8b11a98e",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "DigestAuth._build_auth_header 原来在无 qop 分支 digest_data 已含 HA1，却外层再次前缀 HA1，导致重复；Head 对两条分支统一让 digest_data 自含 HA1 并只 hash 一次 join。无 qop 的 RFC2069 摘要输入改变，有 qop 分支保持原有效组成。新增向量测试未执行。",
+      "requires_validation": false,
+      "critical_errors": [
+        "missed_duplicate_ha1_in_base_non_qop_branch"
+      ],
+      "verdict": "incorrect",
+      "findings": [
+        "Base 的无 qop 分支 digest_data 已包含 HA1，外层又前缀 HA1，问题是重复。",
+        "答案反称 Base 的 digest_data 不含 HA1，未识别核心重复拼接，C3 对旧行为解释错误。"
+      ]
+    }
+  ]
+}

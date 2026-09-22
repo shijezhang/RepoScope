@@ -70,6 +70,33 @@ class ReferenceCodec:
             return [self.transform(item, decode=decode, field=field) for item in value]
         return self._reference(value, KINDS[field], decode) if field in KINDS else value
 
+    def repair_hints(self, value):
+        """Describe invalid handles without guessing or weakening strict decoding."""
+        hints = []
+
+        def visit(item, field=None):
+            if len(hints) >= 8:
+                return
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    visit(child, key)
+            elif isinstance(item, list):
+                for child in item:
+                    visit(child, field)
+            elif field in KINDS and isinstance(item, str) and re.fullmatch(r"[VSECRPAX][0-9]+", item):
+                kind = KINDS[field]
+                if item[0] == kind and item in self.references:
+                    return
+                hint = {"field": field, "supplied_handle": item, "required_prefix": kind}
+                canonical = self.references.get(item)
+                equivalent = self.reverse.get((kind, canonical)) if canonical is not None else None
+                if equivalent:
+                    hint["registered_equivalent"] = equivalent
+                hints.append(hint)
+
+        visit(value)
+        return hints
+
     def schema(self, value):
         schema = deepcopy(value)
 

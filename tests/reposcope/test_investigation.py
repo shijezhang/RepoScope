@@ -1060,3 +1060,105 @@ def test_oversized_latest_source_is_an_explicit_unread_pointer_not_a_budget_dead
     assert packing["request_upper_bound"] <= 12000
     assert runtime.state["history"][0]["result"]["data"]["source"] == source["source"]
     assert runtime.journal.read_artifact(investigation["run_id"], artifact_id)["source"] == source["source"]
+
+
+def test_large_paired_window_delivers_two_unread_source_pointers(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    sources = [
+        {**store.get("evidence", row["evidence_id"]), "source": "large source\n" * 1200}
+        for row in investigation["impacts"][:2]
+    ]
+    data = {"run_id": investigation["run_id"], "change_window": {"base": sources[0], "head": sources[1]}}
+    aid = runtime.journal.artifact(investigation["run_id"], data)
+    runtime.state["history"] = [
+        {
+            "call_id": "pair",
+            "tool": "read_result",
+            "arguments": {"artifact_id": aid},
+            "result": {"status": "ok", "data": data, "artifact_id": aid, "evidence_ids": []},
+        }
+    ]
+    wire, packing = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    result = json.loads(wire["messages"][-1]["content"])["history"][-1]["result"]
+    assert result["omitted_source_bodies"] == 2
+    assert result["data"]["change_window"]["base"]["source_body_omitted"] is True
+    assert "source" not in result["data"]["change_window"]["head"]
+    assert runtime.journal.read_artifact(investigation["run_id"], aid) == data
+    assert packing["request_upper_bound"] <= 12000
+
+
+def test_large_non_source_artifact_is_an_explicit_receipt_not_a_silent_drop(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    data = {"large_payload": ["opaque text " * 10000]}
+    aid = runtime.journal.artifact(investigation["run_id"], data)
+    runtime.state["history"] = [
+        {
+            "call_id": "opaque",
+            "tool": "read_result",
+            "arguments": {"artifact_id": aid},
+            "result": {"status": "ok", "data": data, "artifact_id": aid, "evidence_ids": []},
+        }
+    ]
+    wire, packing = prepare_context(
+        investigation,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    result = json.loads(wire["messages"][-1]["content"])["history"][-1]["result"]
+    assert result["payload_not_in_prompt"] is True
+    assert "data" not in result
+    assert result["status"] == "ok"
+    assert runtime.journal.read_artifact(investigation["run_id"], aid) == data
+    assert packing["pointer_only_results"] == 1
+
+
+def test_reference_hints_do_not_guess_or_relax_type_validation():
+    from reposcope.agent.references import ReferenceCodec
+
+    codec = ReferenceCodec({"A1": "same-canonical", "E3": "same-canonical", "S4": "symbol"})
+    before = dict(codec.references)
+    hints = codec.repair_hints({"evidence_ids": ["A1", "S4", "E99"]})
+    assert hints[0]["registered_equivalent"] == "E3"
+    assert all("registered_equivalent" not in hint for hint in hints[1:])
+    assert codec.references == before
+    with pytest.raises(RepoScopeError, match="Use E"):
+        codec.transform({"evidence_ids": ["A1"]}, decode=True)
+
+
+@pytest.mark.parametrize("correct_second", [True, False])
+def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store, investigation, correct_second):
+    value = answer(investigation)
+    bad = copy.deepcopy(value)
+    bad["arguments"]["claims"][0]["evidence_ids"] = ["A1"]
+    provider = ScriptedProvider([bad, value if correct_second else bad])
+    runtime = AgentRuntime(store, investigation, provider)
+    eid = value["arguments"]["claims"][0]["evidence_ids"][0]
+    encoded = runtime.reference_codec.transform({"artifact_id": eid, "evidence_id": eid})
+    assert encoded["artifact_id"] == "A1"
+    result = runtime.run()
+    assert len(provider.calls) == 2
+    repaired_context = json.loads(provider.calls[1]["messages"][-1]["content"])
+    assert json.loads(repaired_context["reference_repair_draft_json"])["claims"][0]["evidence_ids"] == ["A1"]
+    assert repaired_context["reference_repair_hints"][0]["registered_equivalent"] == encoded["evidence_id"]
+    assert result["metadata"]["agent"]["context_packing"][-1]["reference_repair_context"] is True
+    first = next(row for row in runtime.journal.actions(investigation["run_id"]) if row["kind"] == "model")
+    assert first["status"] == "failed" and first["result"]["wire_decision"]["arguments"] == bad["arguments"]
+    assert result["metadata"]["agent"]["completion_reason"] == (
+        "model_finished" if correct_second else "invalid_reference_type"
+    )
+    if not correct_second:
+        assert result["agent_answer"]["claims"] == []

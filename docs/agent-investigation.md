@@ -54,7 +54,9 @@ uv run --frozen reposcope agent-replay RUN_ID --output artifacts/replay.json
 uv run --frozen reposcope agent-export-trace RUN_ID artifacts/trace.otlp.json
 ```
 
-回放读取已记录的动作、结构化输出与输入 artifact，不发送新模型请求、不执行测试。无效模型响应只保存诊断，不保存推理正文。
+回放读取已记录的动作、结构化输出与输入 artifact，不发送新模型请求、不执行测试。引用解码失败时可保留未通过校验的结构化候选答案用于一次有界修正；它不是正式答案或推理正文。其他无效模型响应保存诊断，不保存推理正文。
+
+大型嵌套/配对源码回读装不下时，保留双侧身份和明确的 `source_body_omitted`；如果元数据仍过大，则给出 `payload_not_in_prompt` 与 artifact 指针，不能据此推断正文。引用修正只使用已登记映射，错误前缀和未知 ID 仍由原校验拒绝，不增加总预算或重试未知响应。真实运行、离线回放及剩余语义缺陷见 [有界回读与引用修正](agent-reliability-phase-2026-09-22.md)。
 
 OTLP 默认仅保存本地 JSON。显式 `--endpoint` 才发送元数据到配置的 collector；不导出源码、prompt、工具参数或凭据。鉴权头可通过 `REPOSCOPE_OTLP_HEADERS` 的 JSON 配置，失败只返回错误类型，原报告不变。collector/Langfuse 的实际部署联调仍需按环境验证。
 
