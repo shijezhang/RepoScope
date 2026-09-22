@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from reposcope.models import Claim
 
 SCHEMA_VERSION = "investigation-v2"
-PROMPT_VERSION = "investigation-v7-budgeted-observations"
+PROMPT_VERSION = "investigation-v8-coalesced-change-windows"
 
 
 class StrictModel(BaseModel):

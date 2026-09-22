@@ -67,3 +67,5 @@ OTLP 默认仅保存本地 JSON。显式 `--endpoint` 才发送元数据到配�
 正式评分入口 `benchmarks/runners/agent_evaluation.py --formal` 要求独立人工语义复核、来源分组确认及绑定 report hash 的答案复核。当前待审开发包尚未满足这个门槛；不能从它宣称准确率或 Agent 收益。
 
 用户授权的 [30 条 AI 辅助语义评审](../benchmarks/agent/ai-review-2026-09-21/README.md) 用于诊断、修复和开发复验。独立的 `agent_ai_review.py` 只汇总显式裁决并核对绑定，不把 AI 标签送入正式人工评分入口。
+
+2026-09-22：双侧上下文重叠且属主相同的 hunk 可合并为一个窗口，保留原始范围清单；正文装箱前为未读片段目录留空间。完整开发回归结果见 [30 条回归报告](agent-full-regression-2026-09-22.md)，不能仅凭引用校验或模型结束状态判断正确性。

@@ -262,18 +262,24 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
     # Latest observation remains mandatory; older history is admitted only afterward.
     admission_limit = min(remaining, max(admission_limit, request_bound(wire()) + 4096))
     entries = cached_changes(journal, report)
+    source_limit = admission_limit
+    # Do not let source windows consume the entire navigation budget.
+    if not finalizing and len(entries) > 1:
+        admission_limit = max(request_bound(wire()), admission_limit - 600)
     for pair, _ in entries:
         if not any("evidence_id" in pair[side] for side in ("base", "head")):
             continue
         context["changed_hunks"].append(pair)
-        context["changed_hunks_omitted"] -= 1
+        covered = len(pair.get("hunk_indices", [pair["hunk_index"]]))
+        context["changed_hunks_omitted"] -= covered
         if not fits():
             context["changed_hunks"].pop()
-            context["changed_hunks_omitted"] += 1
+            context["changed_hunks_omitted"] += covered
         else:
             seen.update(pair[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in pair[side])
         if len(context["changed_hunks"]) == 4:
             break
+    admission_limit = source_limit
     if not finalizing:
         for pair, artifact_id in entries:
             if pair in context["changed_hunks"]:
@@ -282,6 +288,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                 {
                     "path": pair["path"],
                     "hunk_index": pair["hunk_index"],
+                    "hunk_indices": pair.get("hunk_indices", [pair["hunk_index"]]),
                     "owners": pair["owners"],
                     "artifact_id": artifact_id,
                     "meaning": "Unread paired source window; use read_result before making claims",
@@ -317,7 +324,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
                 needed = request_bound(wire())
             while needed > remaining and len(context["changed_hunks"]) > 1:
                 removed = context["changed_hunks"].pop()
-                context["changed_hunks_omitted"] += 1
+                context["changed_hunks_omitted"] += len(removed.get("hunk_indices", [removed["hunk_index"]]))
                 seen.difference_update(
                     removed[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in removed[side]
                 )
@@ -397,7 +404,10 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "included_repo_symbols": len(context["repo_map"]),
         "omitted_repo_symbols": len(state.get("repo_map", [])) - len(context["repo_map"]),
         "included_source_units": len(context["active_evidence"]),
-        "included_change_hunks": len(context["changed_hunks"]),
+        "included_change_hunks": sum(
+            len(pair.get("hunk_indices", [pair["hunk_index"]])) for pair in context["changed_hunks"]
+        ),
+        "included_change_windows": len(context["changed_hunks"]),
         "omitted_change_hunks": context["changed_hunks_omitted"],
         "change_catalog_entries": len(context["change_catalog"]),
         "change_catalog_limit": 64,

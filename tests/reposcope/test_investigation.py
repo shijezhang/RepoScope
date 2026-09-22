@@ -938,12 +938,17 @@ def test_answer_headroom_can_preempt_replanning_above_fixed_threshold(
     assert runtime.state["packing"][-1]["headroom_finalization"] == (expected_tool == "finish")
 
 
-def test_omitted_changes_can_be_read_as_scoped_artifacts(store, investigation):
+def test_omitted_changes_can_be_read_as_scoped_artifacts(store, investigation, git_repo):
     from reposcope.agent.working_context import prepare_context
 
-    # Duplicate the small hunk under different hunk indices to exercise the
-    # four-window limit without introducing a large language-model request.
-    investigation["changes"][0]["hunks"] *= 6
+    repo, commit, _ = git_repo
+    before = ("\n" * 14).join(f"def item_{i}(x):\n    return x\n" for i in range(6))
+    base_sha = commit({"many.py": before})
+    head_sha = commit({"many.py": before.replace("return x", "return x + 1")})
+    base, head = (build_snapshot(store, repo, sha) for sha in (base_sha, head_sha))
+    rid = store.enqueue("analysis", {"repo_id": repo["repo_id"], "base": base_sha, "head": head_sha})
+    investigation = analyze(store, repo, base, head, rid)
+    store.update(rid, "analyzing", result=investigation)
     runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
     schemas = runtime.schemas()
     assert "read_result" in schemas  # Available before any tool history exists.

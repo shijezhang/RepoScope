@@ -81,6 +81,37 @@ def cached_changes(journal, report):
     return entries
 
 
+def grouped_hunks(rows):
+    """Coalesce overlapping context windows without inventing changed ranges."""
+    groups = []
+    buckets = defaultdict(list)
+    for priority, change, index, hunk, owners in rows:
+        buckets[(change["old_path"], change["path"], tuple(owners))].append((priority, change, index, hunk, owners))
+    for members in buckets.values():
+        current = None
+        for row in sorted(members, key=lambda item: item[2]):
+            if current is not None:
+                merge = True
+                for side in ("old", "new"):
+                    spans = [
+                        (max(1, h[side + "_start"]), max(1, h[side + "_start"]) + max(1, h[side + "_count"]) - 1)
+                        for h in current["hunks"]
+                    ]
+                    low, high = min(a for a, _ in spans), max(b for _, b in spans)
+                    start = max(1, row[3][side + "_start"])
+                    end = start + max(1, row[3][side + "_count"]) - 1
+                    merge &= start - 6 <= high + 6 and low - 6 <= end + 6
+                    merge &= max(high, end) - min(low, start) + 13 <= 80
+                if merge:
+                    current["hunks"].append(row[3])
+                    current["indices"].append(row[2])
+                    current["priority"] = min(current["priority"], row[0])
+                    continue
+            current = {"priority": row[0], "change": row[1], "indices": [row[2]], "hunks": [row[3]], "owners": row[4]}
+            groups.append(current)
+    return sorted(groups, key=lambda item: item["priority"])
+
+
 def change_windows(store, report):
     """Yield complete hunk windows in source-first order, with explicit excerpt scope.
 
@@ -89,27 +120,41 @@ def change_windows(store, report):
     files retained in the snapshot can be cited even when they have no AST nodes.
     """
     snapshots = {side: store.snapshot(report[side]["snapshot_id"]) for side in ("base", "head")}
-    for _, change, index, hunk, owners in ranked_hunks(snapshots, report):
+    for group in grouped_hunks(ranked_hunks(snapshots, report)):
+        change, hunks = group["change"], group["hunks"]
         pair = {
             "path": change["path"],
             "old_path": change["old_path"],
-            "hunk_index": index,
-            "owners": owners,
-            "ranges": hunk,
+            "hunk_index": group["indices"][0],
+            "owners": group["owners"],
+            "ranges": hunks[0],
             "source_scope": "diff hunk plus up to 6 context lines; excerpt, not a complete symbol",
         }
+        if len(hunks) > 1:
+            pair.update(
+                hunk_indices=group["indices"],
+                hunk_ranges=hunks,
+                source_scope="Snapshot excerpt; hunk_ranges list changes; intervening lines are context, not changes.",
+            )
         for side, prefix, path in (("base", "old", change["old_path"]), ("head", "new", change["path"])):
             snap = snapshots[side]
             lines = snap.files.get(path, "").splitlines()
             if not lines:
                 pair[side] = {"status": "source_unavailable", "snapshot_id": snap.snapshot_id}
                 continue
-            changed_start, count = hunk[prefix + "_start"], hunk[prefix + "_count"]
-            if count and not 1 <= changed_start <= changed_start + count - 1 <= len(lines):
+            if any(
+                h[prefix + "_count"]
+                and not 1 <= h[prefix + "_start"] <= h[prefix + "_start"] + h[prefix + "_count"] - 1 <= len(lines)
+                for h in hunks
+            ):
                 pair[side] = {"status": "range_unavailable", "snapshot_id": snap.snapshot_id}
                 continue
-            anchor = min(len(lines), max(1, changed_start))
-            start, end = max(1, anchor - 6), min(len(lines), anchor + max(1, count) - 1 + 6)
+            anchors = [min(len(lines), max(1, h[prefix + "_start"])) for h in hunks]
+            start = max(1, min(anchors) - 6)
+            end = min(
+                len(lines),
+                max(anchor + max(1, h[prefix + "_count"]) - 1 for anchor, h in zip(anchors, hunks, strict=True)) + 6,
+            )
             source = "\n".join(lines[start - 1 : end])
             evidence = {
                 "snapshot_id": snap.snapshot_id,

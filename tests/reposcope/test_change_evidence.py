@@ -107,3 +107,40 @@ def test_window_includes_nearby_consumer_guard_not_just_changed_value(store, git
         assert "if text:" in pair[side]["source"]
         assert 'return f"[default: {text}]"' in pair[side]["source"]
         validate_evidence(store, report, pair[side]["evidence_id"])
+
+
+def test_overlapping_windows_share_one_body_but_keep_exact_change_ranges(store, git_repo):
+    before = "def compute(x):\n    first = x\n    middle = 0\n    last = x\n    return first + middle + last\n"
+    after = before.replace("first = x", "first = x + 1").replace("last = x", "last = x + 2")
+    report = changed_report(store, git_repo, {"a.py": before}, {"a.py": after})
+    assert len(report["changes"][0]["hunks"]) == 2
+    (pair,) = list(change_windows(store, report))
+    assert pair["hunk_indices"] == [0, 1]
+    assert pair["hunk_ranges"] == report["changes"][0]["hunks"]
+    assert "middle = 0" in pair["head"]["source"]  # Context, not a newly changed line.
+    validate_evidence(store, report, pair["base"]["evidence_id"])
+    validate_evidence(store, report, pair["head"]["evidence_id"])
+
+
+def test_coalescing_does_not_join_different_owners_or_unbounded_chains(store, git_repo):
+    from reposcope.agent.change_evidence import grouped_hunks
+
+    change = {"old_path": "a.py", "path": "a.py"}
+    rows = [
+        (
+            (0, 0, 0, 0, "a.py", i),
+            change,
+            i,
+            {"old_start": 1 + i * 10, "old_count": 1, "new_start": 1 + i * 10, "new_count": 1},
+            ["f"],
+        )
+        for i in range(20)
+    ]
+    groups = grouped_hunks(rows)
+    assert len(groups) > 1
+    assert sum(len(g["indices"]) for g in groups) == 20
+    assert all(
+        max(h["old_start"] for h in g["hunks"]) - min(h["old_start"] for h in g["hunks"]) + 13 <= 80 for g in groups
+    )
+    rows[1] = (*rows[1][:4], ["other"])
+    assert any(g["owners"] == ["other"] and g["indices"] == [1] for g in grouped_hunks(rows))
