@@ -1166,9 +1166,15 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
 
 def reviewed_answer(wire):
     context = json.loads(wire["messages"][-1]["content"])
-    assert context["semantic_review"] == "source-review-v1"
+    assert context["semantic_review"] == "source-review-v2-claim-coverage"
     pair = context["source_pairs"][0]
-    assert "source" in pair["base"] and "source" in pair["head"]
+    for side in ("base", "head"):
+        assert any(
+            view["evidence_id"] == pair[side]["evidence_id"]
+            for record in context["source_records"]
+            for view in record["evidence_views"]
+        )
+    assert "source" not in pair["base"]  # Catalog metadata is not a second source body.
     return {
         "tool": "finish",
         "summary": "Review source",
@@ -1280,10 +1286,92 @@ def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, inve
 
     provider.request_bound = lambda wire: (
         100000
-        if '"semantic_review":"source-review-v1"' in wire["messages"][-1]["content"]
+        if '"semantic_review":"source-review-v2-claim-coverage"' in wire["messages"][-1]["content"]
         else conservative_tokens(wire)
     )
     result = AgentRuntime(store, investigation, provider).run()
     assert len(provider.calls) == 1
     assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_budget"
     assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
+
+
+def test_review_records_merge_only_same_snapshot_and_preserve_reference_bodies(store, investigation):
+    from reposcope.agent.review_evidence import ReviewSources
+
+    pool = ReviewSources(store, investigation)
+    all_sources = {}
+    for side in ("base", "head"):
+        snap = store.snapshot(investigation[side]["snapshot_id"])
+        for path, start, end in [("calc.py", 1, 2), ("calc.py", 2, 2), ("api.py", 1, 3)]:
+            source = "\n".join(snap.files[path].splitlines()[start - 1 : end])
+            value = {
+                "snapshot_id": snap.snapshot_id,
+                "path": path,
+                "start": start,
+                "end": end,
+                "source": source,
+                "content_hash": digest(source),
+            }
+            eid = digest(value)
+            store.put("evidence", eid, value)
+            all_sources[eid] = copy.deepcopy(value)
+            pool.add(eid)
+    records = pool.records()
+    assert len(records) == 4  # Two versions, two paths; overlapping calc views share one body.
+    assert sum(len(r["evidence_views"]) for r in records) == 6
+    for r in records:
+        for view in r["evidence_views"]:
+            original = all_sources[view["evidence_id"]]
+            assert (
+                "\n".join(r["source"].split("\n")[view["start"] - r["start"] : view["end"] - r["start"] + 1])
+                == original["source"]
+            )
+            assert store.get("evidence", view["evidence_id"]) == original
+    assert len({r["source"] for r in records if r["path"] == "calc.py"}) == 2
+
+
+def test_review_supplements_preserve_unchanged_import_after_deletion(store, git_repo):
+    from reposcope.agent.review_evidence import ReviewSources
+
+    repo, commit, _ = git_repo
+    base_sha = commit(
+        {
+            "calc.py": "def legacy(x):\n    return x\n",
+            "api.py": "from calc import legacy\n\ndef call(x):\n    return legacy(x)\n",
+        }
+    )
+    head_sha = commit({"calc.py": "# deleted legacy\n"})
+    base, head = (build_snapshot(store, repo, sha) for sha in (base_sha, head_sha))
+    report = analyze(store, repo, base, head, "source-review-test")
+    caller = next(s for s in base.symbols if s.path == "api.py" and s.qualname == "call")
+    eid = store.evidence(base, caller)
+    pool = ReviewSources(store, report)
+    for group in pool.supplement_groups([eid]):
+        for item in group:
+            pool.add(item)
+    records = [r for r in pool.records() if r["path"] == "api.py"]
+    assert {r["snapshot_id"] for r in records} == {base.snapshot_id, head.snapshot_id}
+    assert all("from calc import legacy" in r["source"] for r in records)
+    assert not any(s.qualname == "legacy" for s in head.symbols)
+    # Reading a residual import must not create a new resolved Head relationship.
+    assert store.snapshot(head.snapshot_id).relations == head.relations
+
+
+def test_review_wire_keeps_assertions_but_withholds_unread_reference_handles(store, investigation, monkeypatch):
+    from reposcope.agent.review_evidence import ReviewSources
+    from reposcope.agent.semantic_review import prepare_review
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime.state["answer"] = validate_answer(store, investigation, answer(investigation)["arguments"])
+    original = copy.deepcopy(runtime.state["answer"])
+    # A failed read admission must not turn an ID in the candidate into inspected evidence.
+    original_add = ReviewSources.add
+    absent = original["claims"][0]["evidence_ids"][0]
+    monkeypatch.setattr(ReviewSources, "add", lambda self, eid: None if eid == absent else original_add(self, eid))
+    wire, packing = prepare_review(runtime, 12000)
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["draft"]["claims"][0]["text"] == original["claims"][0]["text"]
+    assert context["draft"]["claims"][0]["unread_reference_count"] == 1
+    assert context["draft"]["claims"][0]["evidence_ids"] == []
+    assert absent not in packing["supplied_evidence_ids"]
+    assert runtime.state["answer"] == original

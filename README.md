@@ -163,7 +163,7 @@ uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA
 
 | 检查 | 已验证范围 |
 | --- | --- |
-| 自动化检查 | 当前 230 项后端回归通过；09-22 前端 8 项契约测试及构建通过。覆盖授权变化、跨 SHA 追问、并发继续、越权指令及答案审查恢复边界。契约测试不代表模型语义精度。 |
+| 自动化检查 | 当前 233 项后端回归通过；09-22 前端 8 项契约测试及构建通过。覆盖授权变化、跨 SHA 追问、并发继续、越权指令及答案审查恢复边界。契约测试不代表模型语义精度。 |
 | 增量一致性 | parser v5 在 12 条开发变更与 2 条历史修复上，全量/增量语义 hash 一致。 |
 | 真实执行 | Click、HTTPX 固定测试池完成 Docker Base/Head 对照；取消、超时与覆盖率链路有实测记录。 |
 | Agent 闭环 | 真实模型、Docker、授权暂停/恢复、引用回答与追问完成 UI 联调；真实故障注入后恢复 executor 记录，无重复测试提交。 |
@@ -171,7 +171,9 @@ uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA
 
 原始记录见[Agent 阶段记录](docs/agent-upgrade-progress-2026-09-19.md)、[工程对照与消融](docs/agent-engineering-evaluation-2026-09-19.md)、[parser v5 验收](docs/progress-v5-2026-09-10.md)与[基准重放说明](benchmarks/README.md)。已完成 [30 条 AI 辅助语义评审](docs/agent-semantic-review-2026-09-21.md)，并据此改进双侧 diff 证据装箱；[后续阶段](docs/agent-ranking-budget-2026-09-21.md) 增加改动排序、回读目录及回答空间预测。[原 30 条完整回归](docs/agent-full-regression-2026-09-22.md) 已完成，AI 复核为 10 条核心结论有支持，仍有错误与未完成任务。正式人工质量标注、未见 holdout 与 B0–B4 质量比较仍未完成；开发预测和 AI 评审不会自动变成金标。
 
-最新 [P1 答案复核](docs/agent-semantic-review-p1-2026-09-22.md) 提供原预算内的一次可选修订与中断恢复。完整 30 条前后配对中，两条裁决改善，仍有 5 条错误、13 条不完整、1 条无答案，额外用量也有成本，因此默认关闭，继续补足证据覆盖。
+[P1 答案复核首版](docs/agent-semantic-review-p1-2026-09-22.md) 提供原预算内的一次可选修订与中断恢复。完整 30 条前后配对中，两条裁决改善，仍有 5 条错误、13 条不完整、1 条无答案，额外用量也有成本，因此默认关闭，继续补足证据覆盖。
+
+09-23 的 [审查正文覆盖阶段](docs/agent-review-coverage-2026-09-23.md) 将固定候选的原引用正文覆盖从 71/124 提高到 103/124，并保持版本与 hash 绑定。新 30 条前后对照包含两条改善和一条退化，充分支持的答案仍为 11 条，继续保留默认关闭和正式评测边界。
 
 使用时需要理解三个边界：
 

@@ -7,12 +7,13 @@ from pydantic import ValidationError
 
 from reposcope.agent.change_evidence import cached_changes
 from reposcope.agent.contracts import AgentAnswer
+from reposcope.agent.review_evidence import ReviewSources
 from reposcope.agent.verifier import validate_answer, validate_evidence
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.models import digest
 
-REVIEW_VERSION = "source-review-v1"
+REVIEW_VERSION = "source-review-v2-claim-coverage"
 
 
 def source_pairs(journal, report):
@@ -77,11 +78,11 @@ def prepare_review(runtime, remaining):
         "head": report["head"],
         "draft": draft,
         "source_pairs": [],
-        "cited_sources": [],
+        "source_records": [],
         "coverage": {"available_pairs": 0, "included_pairs": 0, "omitted_pairs": 0, "omitted_citations": 0},
         "execution_refs": deepcopy(state["answer"].get("execution_refs", [])),
         "execution_observations": state["answer"].get("execution_observations", []),
-        "draft_projection": "All summary/claim assertions and unknowns retained; per-claim limitations and next_steps omitted. Full draft retained in ledger.",
+        "draft_projection": "All assertions/unknowns retained; unread IDs counted and withheld. Full draft/caveats retained in ledger.",
         "test_status": report.get("test_plan", {}).get("status"),
         "total_diff_hunks": sum(len(c["hunks"]) for c in report.get("changes", [])),
         "pair_catalog_limit": 64,
@@ -90,23 +91,21 @@ def prepare_review(runtime, remaining):
     schemas = {"finish": AgentAnswer.model_json_schema()}
 
     def wire():
-        return provider.prepare(context, schemas, [], state["budget"]["output_tokens"])
+        view = deepcopy(context)
+        supplied = {v["evidence_id"] for record in view.get("source_records", []) for v in record["evidence_views"]}
+        for claim in view["draft"].get("claims", []):
+            omitted = 0
+            for field in ("evidence_ids", "counterevidence_ids"):
+                values = claim.get(field, [])
+                omitted += len([eid for eid in values if eid not in supplied])
+                claim[field] = [eid for eid in values if eid in supplied]
+            if omitted:
+                claim["unread_reference_count"] = omitted
+        return provider.prepare(view, schemas, [], state["budget"]["output_tokens"])
 
     if bound(wire()) > remaining:
         raise RepoScopeError("review_budget", "Draft and review contract do not fit remaining budget")
-    # Reserve a small explicit coverage receipt before admitting complete source units.
-    context["coverage"] = {"available_pairs": 64, "included_pairs": 64, "omitted_pairs": 64, "omitted_citations": 160}
-    allowed = set()
-    total = included = 0
-    for preferred, fallback in source_pairs(runtime.journal, report):
-        total += 1
-        for pair in [preferred] + ([fallback] if fallback is not None else []):
-            context["source_pairs"].append(pair)
-            if bound(wire()) <= remaining:
-                included += 1
-                allowed.update(pair[side]["evidence_id"] for side in ("base", "head") if "source" in pair[side])
-                break
-            context["source_pairs"].pop()
+    sources = ReviewSources(runtime.store, report)
     ids = list(
         dict.fromkeys(
             eid
@@ -115,22 +114,74 @@ def prepare_review(runtime, remaining):
             for eid in claim.get(field, [])
         )
     )
-    omitted = 0
-    for eid in ids:
-        if eid in allowed:
-            continue
-        source = {"evidence_id": eid, **validate_evidence(runtime.store, report, eid)}
-        context["cited_sources"].append(source)
-        if bound(wire()) <= remaining:
-            allowed.add(eid)
-        else:
-            context["cited_sources"].pop()
-            omitted += 1
     context["coverage"] = {
-        "available_pairs": total,
+        "available_pairs": 64,
+        "included_pairs": 64,
+        "omitted_pairs": 64,
+        "omitted_citations": 320,
+        "support_groups_added": 64,
+    }
+
+    def admit(eids, pair=None):
+        previous = sources.snapshot()
+        for eid in eids:
+            sources.add(eid)
+        context["source_records"] = sources.records()
+        if pair is not None:
+            context["source_pairs"].append(
+                {
+                    "path": pair["path"],
+                    **({"old_path": pair["old_path"]} if pair["old_path"] != pair["path"] else {}),
+                    "ranges": pair.get("hunk_ranges", [pair["ranges"]]),
+                    **{
+                        side: (
+                            {"evidence_id": pair[side]["evidence_id"]} if "evidence_id" in pair[side] else pair[side]
+                        )
+                        for side in ("base", "head")
+                    },
+                }
+            )
+        if bound(wire()) <= remaining:
+            return True
+        sources.values = previous
+        context["source_records"] = sources.records()
+        if pair is not None:
+            context["source_pairs"].pop()
+        return False
+
+    # Each claim's references get a chance before optional expansions. No source slicing.
+    for claim in draft.get("claims", []):
+        group = list(dict.fromkeys(claim.get("evidence_ids", []) + claim.get("counterevidence_ids", [])))
+        if not admit(group):
+            for eid in group:
+                admit([eid])
+    pairs = list(source_pairs(runtime.journal, report))
+    included = 0
+    for preferred, fallback in pairs:
+        minimal = fallback or preferred
+        eids = [minimal[side]["evidence_id"] for side in ("base", "head") if "source" in minimal[side]]
+        if admit(eids, minimal):
+            included += 1
+    support = 0
+    for group in sources.supplement_groups(ids):
+        if set(group) - sources.values.keys() and admit(group):
+            support += 1
+    # Whole changed symbols can expose consumers beyond the bounded diff excerpt.
+    for preferred, fallback in pairs:
+        if fallback is not None:
+            group = [preferred[side]["evidence_id"] for side in ("base", "head") if "source" in preferred[side]]
+            if set(group) - sources.values.keys() and admit(group):
+                support += 1
+    for eid in ids:
+        if eid not in sources.values:
+            admit([eid])  # A later covering body may make the original view cheap to include.
+    allowed = set(sources.values)
+    context["coverage"] = {
+        "available_pairs": len(pairs),
         "included_pairs": included,
-        "omitted_pairs": total - included,
-        "omitted_citations": omitted,
+        "omitted_pairs": len(pairs) - included,
+        "omitted_citations": len(set(ids) - allowed),
+        "support_groups_added": support,
     }
     if not allowed and not context["execution_observations"]:
         raise RepoScopeError("review_no_evidence", "No complete source unit or execution observation fits")

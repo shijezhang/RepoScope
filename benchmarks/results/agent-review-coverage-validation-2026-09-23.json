@@ -1,0 +1,223 @@
+{
+  "scope": "P1 source coverage engineering and full30 same-run paired AI judgments",
+  "implementation_hash": "af1edb3f2fe37c714f6630f0c791fa93b0ddf976339cb95822ba7182780d9958",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 233,
+    "ruff_check": "passed",
+    "ruff_format_files": 103,
+    "frontend": "unchanged; not rerun; previous 09-22 contracts/build retained",
+    "target_tests": "not executed",
+    "initial_targeted_review_passed": 12
+  },
+  "offline": {
+    "candidates": 29,
+    "no_candidate": 1,
+    "external_requests": 0,
+    "prior_citations": 71,
+    "first_candidate_citations": 79,
+    "final_candidate_citations": 103,
+    "total_citations": 124,
+    "no_per_case_coverage_regression": true
+  },
+  "real_model": {
+    "review_status_counts": {
+      "completed": 25,
+      "not_requested": 1,
+      "failed": 4
+    },
+    "completion_reasons": {
+      "model_finished": 29,
+      "budget_exceeded": 1
+    },
+    "charged_tokens": 498924,
+    "review_charged_tokens": 77213,
+    "unknown_usage": 0,
+    "citations_by_stage": {
+      "draft": 128,
+      "final": 116
+    }
+  },
+  "wire_source_view_checks": 156,
+  "verdict_counts": {
+    "draft": {
+      "incorrect": 6,
+      "partial": 12,
+      "supported": 11,
+      "no_answer": 1
+    },
+    "final": {
+      "incorrect": 5,
+      "partial": 13,
+      "supported": 11,
+      "no_answer": 1
+    }
+  },
+  "transitions": {
+    "partial -> partial": 11,
+    "incorrect -> incorrect": 5,
+    "supported -> supported": 10,
+    "incorrect -> partial": 1,
+    "partial -> supported": 1,
+    "no_answer -> no_answer": 1,
+    "supported -> partial": 1
+  },
+  "limitations": [
+    "Same assistant implemented and judged; not independent human gold.",
+    "Source integrity and larger coverage do not establish semantic correctness.",
+    "Within-run draft/revision comparison; historical runs differ in initial generations and cannot isolate causal gains.",
+    "One supported-to-partial regression and loss of correct detail retained.",
+    "Review stays disabled by default; P1 quality, P2 holdout and formal B0-B4 gates remain open."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/backend-final.log",
+      "sha256": "faa0ff88bceb6b63563a3ae407b32b50c26a85803b03cadaf59f32324e266ea5"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/targeted-first.log",
+      "sha256": "9054d57b6dd74c4bcf518e4f84718fb0009f78c4ec0c2906f29ed65ce9cdf306"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/ruff-format.log",
+      "sha256": "0630d17f291436f92891b883c95ef30e42b7761e2fb6a2926cfb8e4eb8edb3e8"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/packing-replay-first.json",
+      "sha256": "45471bf6678301972e7f5092dd1749a129987b7efe536cafefaf69d459915d80"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/packing-replay-first.log",
+      "sha256": "295309fbf7f9e8f1fe0a65a1b69f5d453bdfc2f3634fe232bc6bb5029f3447cf"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/packing-replay.json",
+      "sha256": "8abfad430a9e96ba7e9287909039f04a6ecb34d6f1b6beb758bc5073c54ee009"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/packing-replay.log",
+      "sha256": "e587ed210488a3e46ead2bf3952c7093af3f72ae18309e57558e5d9a9cfab407"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/packing_replay.py",
+      "sha256": "425420ad956d8a2a996dd36f93d3e81441ec07d7f45bc175d9c4ed28d0c3710f"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/final-result.json",
+      "sha256": "0b23b69c84d6995368a0dc58f7f158d9873f54a4e648c93c0be50236183c2063"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/draft-result.json",
+      "sha256": "5f99ea4179df5934fe25b5b890fa55e0aba1654ec548330c92035e1569071338"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/pairs.json",
+      "sha256": "71f66e12709a2d2634ca5b30e14055539ee3a9f4b8bb7dcf4c69dafe48cb29b8"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/execution-audit.json",
+      "sha256": "bc2410d0067a7a7b9a614024c566a5e1d86c9bd27375b4e69f4809d0cbe3f20c"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/citation-integrity.json",
+      "sha256": "c169b16ad75036acf2f755541f8496d7c83102667cd4027f4f75698e0a6155f0"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/wire-source-integrity.json",
+      "sha256": "df6e73591436ae4c6d824dd7adcbdce8d50deaa7d6950fcb85f6af12e40e13ff"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/api-signature-check.json",
+      "sha256": "de351571741f52586a3bb3cf8b223f80b220815dfc55dd59bd9228be21a3626e"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/run.py",
+      "sha256": "6342845f6f3756eaa9230d7e15139b8bc2511d3453a439bbba36ca772965f1da"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/collect.py",
+      "sha256": "6f91d165d720d2f38020d37de5427d8c9428181fb9c7901f8ed891fd47155618"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/audit.py",
+      "sha256": "c084e1fafd56aecb0b2ef0e7c4d68ac23c6db1f12383353cf0e6f69a00d2959e"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/wire_source_audit.py",
+      "sha256": "a907647dec807914c6cb799867a2f1b8c8b81e60fdfd3f01fba46ddf737f90ca"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/package_reviews.py",
+      "sha256": "bd51e95479e288de8016cd4a5f78e812da0bcc154aa69452cb359f46e4fba8ee"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/dispatch-status.json",
+      "sha256": "0cb87b61f0afab118ac222a0af92bc06c579959aeea208461294d16becf11b39"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/shard-0.log",
+      "sha256": "65adbbbfa7308736d943725e52175c0f222e90c658663f8f070596b2f5e5120f"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/shard-1.log",
+      "sha256": "dd6c8d029fac7f2cb35ad3395ee87002c5ee6900bc48fe683a27ce256865c5d2"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/shard-2.log",
+      "sha256": "a60bc51e6da689229b14dfff4eba93f2a41149a42fc3e4166539a358c629ac9a"
+    },
+    {
+      "path": "artifacts/agent-review-coverage-2026-09-23/shard-3.log",
+      "sha256": "a932cb54ebc5d9161306f763afad33eb6afcad3044989a85f21e11a310396d9c"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-10cd6f66a7764e3eb4e2439ffa7f58c2/result.json",
+      "sha256": "081853c698c0ad0332990ec30bdae98874517481ab506c1dedbd2d26e40c6093"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-7ba5c3838a764fac8b877b71540bcf4a/result.json",
+      "sha256": "bf987d2bf9d7f7cfd16ed697dfbd6b6be3dec0215e47a2936e1f18c943e8ad66"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-bb904367a2f74b21a146d137b86dbc4c/result.json",
+      "sha256": "19a7376a7ee54d5a27d057f04046368d4691260783757579167bda2e0bd19e9a"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-253a02046812456781674f0cc73136cc/result.json",
+      "sha256": "dd68b23156e75de1536d0978eec1976b0c56097a23055dc5e9d9602c20783089"
+    },
+    {
+      "path": "benchmarks/agent/review-coverage-2026-09-23/answer-notes.json",
+      "sha256": "9a2bd5dcfc0f12aff562c6f63b7dab1bbe90a4b0b34cf7d5f192f47251056eaf"
+    },
+    {
+      "path": "benchmarks/agent/review-coverage-2026-09-23/protocol.json",
+      "sha256": "64a454356536690b2762a2562c1cd7e21f056885ebfef94a60481d4f576ec556"
+    },
+    {
+      "path": "benchmarks/results/agent-review-coverage-final-review-2026-09-23.json",
+      "sha256": "eabdfb320cda2f39ebe6d71c329a443c05295077e5ef81557ba34b792e8fba76"
+    },
+    {
+      "path": "benchmarks/results/agent-review-coverage-final-review-2026-09-23.md",
+      "sha256": "ebdcce592a844b67f0cc85b71cccba0bd1910fcda0d9e3b99d9c366a8625d47c"
+    },
+    {
+      "path": "benchmarks/results/agent-review-coverage-draft-review-2026-09-23.json",
+      "sha256": "ceb62317c977b3de652ed66da24adb65f799a368821a4ba87d9a02293ed18233"
+    },
+    {
+      "path": "benchmarks/results/agent-review-coverage-draft-review-2026-09-23.md",
+      "sha256": "ddf3007b8ea89969fbdecd1695f86f06586dc7db36d3fc52b68c034aeeec4577"
+    },
+    {
+      "path": "benchmarks/results/agent-review-coverage-comparison-2026-09-23.json",
+      "sha256": "975a515f846daae886bd3523f7c7bec04ca285310c44f48cb4cf476ce7ebd85b"
+    }
+  ]
+}
