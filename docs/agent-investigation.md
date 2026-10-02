@@ -8,7 +8,7 @@
 
 可选 `REPOSCOPE_AGENT_SEMANTIC_REVIEW=1` 在新任务的引用校验后追加一次预算内源码审查，API 与 worker 应使用相同服务端配置。默认关闭；失败或预算不足保留原答案，审查完成不等于独立验证。原答案、覆盖缺口和修订动作可由账本复核，详见 [P1 使用与完整开发对照](agent-semantic-review-p1-2026-09-22.md)。
 
-当前审查版本 `source-review-v2-claim-coverage` 优先装入 claim 引用，合并同 snapshot/路径的重叠正文，再补现有完整符号及小模块。`source_records.evidence_views` 的每个引用必须能从实际发送正文精确还原；未读引用只留计数，全部原断言和完整候选仍保留。`source_pairs` 是位置目录，不是正文或事实裁决。行为、完整对照与退化案例见 [正文覆盖阶段](agent-review-coverage-2026-09-23.md)。
+当前审查版本 `source-review-v3.1-exact-targets` 沿用 claim 优先装箱和重叠正文合并。`source_records.evidence_views` 的引用必须能从实际发送正文精确还原，`source_pairs` 只是位置目录。模型按摘要及每条 claim 提交完整源码行摘录，再选择保留、替换或未完成；schema 固定当前目标 ID 和数量，服务端仍独立检查唯一性、版本与覆盖。补丁保留原引用、未知项和执行记录，验证后原子应用，原候选始终保留；摘录真实不等于语义正确。当前验证见 [10-03 接续报告](agent-exact-targets-2026-10-03.md)，历史完整对照见 [事实补丁阶段](agent-fact-patches-2026-09-23.md)。
 
 ```bash
 uv sync --frozen --extra agent --extra dev

@@ -8,12 +8,13 @@ from pydantic import ValidationError
 from reposcope.agent.change_evidence import cached_changes
 from reposcope.agent.contracts import AgentAnswer
 from reposcope.agent.review_evidence import ReviewSources
-from reposcope.agent.verifier import validate_answer, validate_evidence
+from reposcope.agent.review_patch import ReviewPatch, apply_review_patch
+from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.models import digest
 
-REVIEW_VERSION = "source-review-v2-claim-coverage"
+REVIEW_VERSION = "source-review-v3.1-exact-targets"
 
 
 def source_pairs(journal, report):
@@ -88,7 +89,14 @@ def prepare_review(runtime, remaining):
         "pair_catalog_limit": 64,
     }
     context["execution_refs"] += [ref for c in draft.get("claims", []) for ref in c.get("execution_refs", [])]
-    schemas = {"finish": AgentAnswer.model_json_schema()}
+    targets = [None, *[claim["claim_id"] for claim in draft.get("claims", [])]]
+    context["review_target_ids"] = targets
+    schema = ReviewPatch.model_json_schema()
+    schema["properties"]["checks"].update(minItems=len(targets), maxItems=len(targets))
+    target_schema = schema["$defs"]["ReviewCheck"]
+    target_schema["properties"]["claim_id"]["enum"] = targets
+    target_schema["required"] = list(dict.fromkeys([*target_schema["required"], "claim_id"]))
+    schemas = {"finish": schema}
 
     def wire():
         view = deepcopy(context)
@@ -276,24 +284,17 @@ def review_answer(runtime):
         decision = receipt["decision"]
         if decision["tool"] != "finish":
             raise RepoScopeError("invalid_tool", "Review can only revise the answer")
-        answer = validate_answer(runtime.store, runtime.report, decision["arguments"])
-        cited = {
-            eid
-            for c in answer["claims"]
-            for field in ("evidence_ids", "counterevidence_ids")
-            for eid in c.get(field, [])
-        }
-        if cited - set(packing["supplied_evidence_ids"]):
-            raise RepoScopeError("review_unseen_evidence", "Review cites evidence whose body was not supplied")
-        refs = answer["execution_refs"] + [ref for c in answer["claims"] for ref in c.get("execution_refs", [])]
-        if any(ref not in packing["supplied_execution_refs"] for ref in refs):
-            raise RepoScopeError(
-                "review_unseen_execution", "Review cites an execution not supplied in the draft observations"
-            )
+        answer, checks = apply_review_patch(runtime.store, runtime.report, draft, decision["arguments"], packing)
     except (RepoScopeError, ValidationError) as exc:
         audit.update(status="failed", reason=getattr(exc, "code", "invalid_answer"))
         runtime.save(semantic_review=audit, phase="done")
     else:
-        audit.update(status="completed", revised_hash=digest(answer), changed=digest(answer) != digest(draft))
+        audit.update(
+            status="completed",
+            revised_hash=digest(answer),
+            changed=digest(answer) != digest(draft),
+            checks=checks,
+            unreviewed_targets=sum(c["decision"] == "unreviewed" for c in checks),
+        )
         runtime.save(answer=answer, semantic_review=audit, phase="done")
     journal.event(runtime.run_id, "review", "semantic_review_finished", **audit)

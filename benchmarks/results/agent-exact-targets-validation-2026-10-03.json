@@ -1,0 +1,103 @@
+{
+  "date": "2026-10-03",
+  "scope": "Current-code regression and three selected exact-target contract probes",
+  "implementation_hash": "89ba0dea659af3e0169d590715cde3a2a220e0cb10b138295f9932ece0843031",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 244,
+    "warnings": 1,
+    "ruff_check": "passed",
+    "ruff_format_files": 104,
+    "frontend": "unchanged; previous 09-22 contracts/build retained",
+    "target_tests": "not executed"
+  },
+  "real_model": {
+    "task_count": 3,
+    "exact_target_count": 3,
+    "status_counts": {
+      "failed": 2,
+      "completed": 1
+    },
+    "changed_answers": 0,
+    "charged_tokens": 50399,
+    "review_charged_tokens": 6676,
+    "unknown_usage": 0,
+    "citation_checks": 28,
+    "source_view_checks": 16,
+    "validated_quotes": 9
+  },
+  "limitations": [
+    "Selected cases do not establish full30 quality or independent accuracy.",
+    "No answer changed; valid source quotes still accompanied an incorrect caller claim.",
+    "Two patches rejected for missing original bodies; exact target schema does not resolve coverage gaps.",
+    "Prior v3 experiment has a different implementation hash; outcomes remain separate.",
+    "Review stays default off; P1 reliability and formal human/holdout/B0-B4 gates remain open."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/backend.log",
+      "sha256": "c6a3efec5f360fbe4054a7415aca91151e47190c8a5b51934595e4f50ef87e25"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/ruff-format.log",
+      "sha256": "54073445325370522f5e8514f811bc815389f5402f1e4358dc9ec12dc81a0a61"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/run.py",
+      "sha256": "d2add57e850e7ef00ba72df3d70bd9968e650a89ac98f13d3344318281724a8d"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/audit.py",
+      "sha256": "6560689508bb12532c71905d12714f7d5e55f69c41cf5cfba8493cdb68acfffd"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/started.json",
+      "sha256": "cf7e88c873348caeac3750d3ac7acda83fa400484be9e7402cb8545a623d94aa"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/contract-audit.json",
+      "sha256": "d119a72265ebf0e9d99acdaecc583778a5d8c9713e35c7dd628aa8d19a12bf87"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/source-integrity.json",
+      "sha256": "deb60bb2b370c96dd5602f05b70bcc1bad1e0ea91c1aed7455c6a126a5ceff96"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/case-0.log",
+      "sha256": "5183fa2829a3ec3e8c3b665c6742d012a486f6371431a02548f7624f002ba3e5"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/case-1.log",
+      "sha256": "3908a86ae0ff5ad5fe9e15aa5b14b56e76a73f17f025220be894189803f964ae"
+    },
+    {
+      "path": "artifacts/agent-exact-targets-2026-10-03/case-2.log",
+      "sha256": "3dc618cdd1db27ecbc4648f92405609a9db65935b4e000b2ebc7984e819534e9"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-41964fdc9bb24fb3a4b8657894566845/result.json",
+      "sha256": "9a7b0cc9e88a067bb99bdaebaafa999a1852f2b9390a49d41f53d30a5d867aef"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-dd47f20a39494edab316c8cdc2f8c507/result.json",
+      "sha256": "26f380bb6f7ae839ea353c822f09af83499f698fc1c744acddf41a3321554c89"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-7536ad6a0d434bfda70ddc5beab8ed76/result.json",
+      "sha256": "d5207cd4d5356e44dccc44014ccd76950f5accd319b31a7b51b7d29bb1ef97f2"
+    },
+    {
+      "path": "benchmarks/agent/exact-targets-2026-10-03/protocol.json",
+      "sha256": "e0615e675665e5091e6ab1679520f29b8722cb9e2afdfc7db146220de79cd3e1"
+    },
+    {
+      "path": "benchmarks/results/agent-exact-targets-2026-10-03.json",
+      "sha256": "8990b7adb1623ab161175fa573fe2d3f094de52f1a212cf1da140433b5980901"
+    }
+  ]
+}

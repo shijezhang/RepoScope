@@ -1,0 +1,137 @@
+{
+  "scope": "Three selected development contract probes for exact target schema, not full30 or semantic benchmark",
+  "implementation_hash": "89ba0dea659af3e0169d590715cde3a2a220e0cb10b138295f9932ece0843031",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "task_count": 3,
+  "exact_target_count": 3,
+  "status_counts": {
+    "failed": 2,
+    "completed": 1
+  },
+  "changed_answers": 0,
+  "charged_tokens": 50399,
+  "review_charged_tokens": 6676,
+  "unknown_usage": 0,
+  "citation_checks": 28,
+  "source_view_checks": 16,
+  "validated_quotes": 9,
+  "rows": [
+    {
+      "task_id": "click-02",
+      "run_id": "eab45355c93c43ac8498b2951fe87376",
+      "expected_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "observed_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "exact_targets": true,
+      "review_status": "failed",
+      "review_reason": "review_incomplete_target",
+      "changed": false,
+      "charged_tokens": 16295,
+      "review_charged_tokens": 2120,
+      "unknown_usage": 0,
+      "validated_quotes": 0,
+      "report_hash": "9537e1a98134803c3bbed3c8808f119aabda45b2137ff6c9c96782c26dbe2985",
+      "wire_hash": "7a98e84954e10158408dc899e7a3133420d73aa2d7023f0a6e339470af977b3c"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "9ac62972cbaf4f8e89ff074ae3eb97fb",
+      "expected_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "observed_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "exact_targets": true,
+      "review_status": "completed",
+      "review_reason": null,
+      "changed": false,
+      "charged_tokens": 17273,
+      "review_charged_tokens": 2400,
+      "unknown_usage": 0,
+      "validated_quotes": 9,
+      "report_hash": "ab755fa31cc0fb94573994ff91003a632943f4aac58685cf01e2c9a0e78e7897",
+      "wire_hash": "5f179fe172dc34ef26ff655e1d5526365d2dc2a85653e546ca8fce51b3ad6169"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "run_id": "d5c73e755c5946bf9737839c2f146f82",
+      "expected_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "observed_targets": [
+        null,
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "exact_targets": true,
+      "review_status": "failed",
+      "review_reason": "review_incomplete_target",
+      "changed": false,
+      "charged_tokens": 16831,
+      "review_charged_tokens": 2156,
+      "unknown_usage": 0,
+      "validated_quotes": 0,
+      "report_hash": "cabd5d4bc0c2a1704477691e7bae7ac6bd9c929386642d29f9cf1bd24189a452",
+      "wire_hash": "4ad1a95ba9cf82d557bdb5daf9039af25313ad473702f139c4e5afa826cc59ec"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-41964fdc9bb24fb3a4b8657894566845/result.json",
+      "sha256": "9a7b0cc9e88a067bb99bdaebaafa999a1852f2b9390a49d41f53d30a5d867aef"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-dd47f20a39494edab316c8cdc2f8c507/result.json",
+      "sha256": "26f380bb6f7ae839ea353c822f09af83499f698fc1c744acddf41a3321554c89"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-7536ad6a0d434bfda70ddc5beab8ed76/result.json",
+      "sha256": "d5207cd4d5356e44dccc44014ccd76950f5accd319b31a7b51b7d29bb1ef97f2"
+    }
+  ],
+  "semantic_observations": [
+    {
+      "task_id": "click-02",
+      "verdict": "incorrect",
+      "finding": "仍把 CONTAINS 的类属主当作直接调用者，缺正文的审查被拒绝。"
+    },
+    {
+      "task_id": "fixture-06",
+      "verdict": "incorrect",
+      "finding": "原答案把 order 错列为 legacy/Base.price 调用方，摘录直接显示 order 调用 total，但被 keep 保留。"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "verdict": "partial",
+      "finding": "浅拷贝说明正确，类型别名前后对照仍不完整；缺正文的审查被拒绝。"
+    }
+  ],
+  "reviewer_kind": "ai",
+  "limitations": [
+    "Selected three prior target-mismatch cases, not a holdout or a full30 run.",
+    "Fresh initial generations and supplier model alias may differ from the prior run.",
+    "Exact targets and literal quotations do not entail semantic correctness.",
+    "All three original answers remain unchanged; no semantic gain claim."
+  ]
+}

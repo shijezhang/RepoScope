@@ -1166,7 +1166,7 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
 
 def reviewed_answer(wire):
     context = json.loads(wire["messages"][-1]["content"])
-    assert context["semantic_review"] == "source-review-v2-claim-coverage"
+    assert context["semantic_review"] == "source-review-v3.1-exact-targets"
     pair = context["source_pairs"][0]
     for side in ("base", "head"):
         assert any(
@@ -1175,20 +1175,32 @@ def reviewed_answer(wire):
             for view in record["evidence_views"]
         )
     assert "source" not in pair["base"]  # Catalog metadata is not a second source body.
+    facts = [
+        {
+            "side": side,
+            "evidence_id": pair[side]["evidence_id"],
+            "quote": "return x" if side == "base" else "return x + 1",
+        }
+        for side in ("base", "head")
+    ]
     return {
         "tool": "finish",
         "summary": "Review source",
         "arguments": {
-            "summary": "Base returns x; Head returns x + 1. Runtime behavior remains untested.",
-            "claims": [
+            "checks": [
+                {
+                    "claim_id": None,
+                    "facts": facts,
+                    "decision": "replace",
+                    "replacement": "Base returns x; Head returns x + 1. Runtime behavior remains untested.",
+                },
                 {
                     "claim_id": "c1",
-                    "text": "Return expression changes from x to x + 1.",
-                    "evidence_ids": [pair["base"]["evidence_id"], pair["head"]["evidence_id"]],
-                }
-            ],
-            "unknowns": ["Tests not executed"],
-            "completeness": "partial",
+                    "facts": facts,
+                    "decision": "replace",
+                    "replacement": "Return expression changes from x to x + 1.",
+                },
+            ]
         },
     }
 
@@ -1286,7 +1298,7 @@ def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, inve
 
     provider.request_bound = lambda wire: (
         100000
-        if '"semantic_review":"source-review-v2-claim-coverage"' in wire["messages"][-1]["content"]
+        if '"semantic_review":"source-review-v3.1-exact-targets"' in wire["messages"][-1]["content"]
         else conservative_tokens(wire)
     )
     result = AgentRuntime(store, investigation, provider).run()
@@ -1375,3 +1387,154 @@ def test_review_wire_keeps_assertions_but_withholds_unread_reference_handles(sto
     assert context["draft"]["claims"][0]["evidence_ids"] == []
     assert absent not in packing["supplied_evidence_ids"]
     assert runtime.state["answer"] == original
+
+
+@pytest.mark.parametrize(
+    "violation,code",
+    [
+        ("wrong_side", "review_wrong_side"),
+        ("false_quote", "review_invalid_quote"),
+        ("partial_quote", "review_invalid_quote"),
+        ("lost_head", "review_version_loss"),
+        ("missing_claim", "review_target_mismatch"),
+        ("duplicate_claim", "review_target_mismatch"),
+        ("partial_patch", "review_incomplete_patch"),
+    ],
+)
+def test_fact_patch_rejects_unbound_or_incomplete_rewrites(store, investigation, violation, code):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    head = store.snapshot(investigation["head"]["snapshot_id"])
+    ids = [store.evidence(snap, next(s for s in snap.symbols if s.qualname == "total")) for snap in (base, head)]
+    draft = answer(investigation)["arguments"]
+    draft["claims"][0]["evidence_ids"] = ids
+    draft = validate_answer(store, investigation, draft)
+    original = copy.deepcopy(draft)
+    facts = [
+        {"side": side, "evidence_id": eid, "quote": quote}
+        for side, eid, quote in zip(("base", "head"), ids, ("return x", "return x + 1"), strict=True)
+    ]
+    payload = {
+        "checks": [
+            {"claim_id": None, "facts": copy.deepcopy(facts), "decision": "keep"},
+            {
+                "claim_id": "c1",
+                "facts": copy.deepcopy(facts),
+                "decision": "replace",
+                "replacement": "Changed return expression.",
+            },
+        ]
+    }
+    if violation == "wrong_side":
+        payload["checks"][1]["facts"][0]["side"] = "head"
+    if violation == "false_quote":
+        payload["checks"][1]["facts"][1]["quote"] = "return x + 999"
+    if violation == "partial_quote":
+        payload["checks"][1]["facts"][1]["quote"] = "return x"
+    if violation == "lost_head":
+        payload["checks"][1]["facts"] = payload["checks"][1]["facts"][:1]
+    if violation == "missing_claim":
+        payload["checks"].pop()
+    if violation == "duplicate_claim":
+        payload["checks"].append(copy.deepcopy(payload["checks"][-1]))
+    if violation == "partial_patch":
+        payload["checks"][0] = {"claim_id": None, "facts": [], "decision": "unreviewed"}
+    with pytest.raises(RepoScopeError) as exc:
+        apply_review_patch(store, investigation, draft, payload, {"supplied_evidence_ids": ids})
+    assert exc.value.code == code
+    assert draft == original
+
+
+def test_fact_patch_preserves_original_support_unknowns_and_claim_set(store, investigation):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    draft = validate_answer(store, investigation, answer(investigation)["arguments"])
+    eid = draft["claims"][0]["evidence_ids"][0]
+    side = next(
+        s for s in ("base", "head") if investigation[s]["snapshot_id"] == store.get("evidence", eid)["snapshot_id"]
+    )
+    facts = [{"side": side, "evidence_id": eid, "quote": "return x"}]
+    payload = {
+        "checks": [
+            {"claim_id": None, "facts": facts, "decision": "keep"},
+            {"claim_id": "c1", "facts": facts, "decision": "replace", "replacement": "total has a return expression."},
+        ]
+    }
+    result, checks = apply_review_patch(store, investigation, draft, payload, {"supplied_evidence_ids": [eid]})
+    assert result["claims"][0]["evidence_ids"] == draft["claims"][0]["evidence_ids"]
+    assert result["claims"][0]["status"] == draft["claims"][0]["status"]
+    assert result["unknowns"] == draft["unknowns"] and result["summary"] == draft["summary"]
+    assert result["semantic_validation"] == "not_independently_reviewed"
+    assert [c["claim_id"] for c in result["claims"]] == ["c1"]
+    assert checks[1]["facts"][0]["quote_hash"] == digest("return x")
+
+
+def test_unreviewed_patch_is_explicit_noop_and_cannot_modify_fields(store, investigation):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    draft = validate_answer(store, investigation, answer(investigation)["arguments"])
+    payload = {"checks": [{"claim_id": None, "decision": "unreviewed"}, {"claim_id": "c1", "decision": "unreviewed"}]}
+    result, checks = apply_review_patch(store, investigation, draft, payload, {"supplied_evidence_ids": []})
+    assert result == draft and all(c["decision"] == "unreviewed" for c in checks)
+    payload["checks"][0]["replacement"] = "silently rewritten"
+    with pytest.raises(RepoScopeError, match="unreviewed"):
+        apply_review_patch(store, investigation, draft, payload, {"supplied_evidence_ids": []})
+
+
+def test_source_free_unknown_can_be_retained_without_fake_source_fact(store, investigation):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    value = answer(investigation)["arguments"]
+    value["claims"].append({"claim_id": "c2", "text": "No test result is available.", "status": "unknown"})
+    draft = validate_answer(store, investigation, value)
+    eid = draft["claims"][0]["evidence_ids"][0]
+    side = next(
+        s for s in ("base", "head") if store.get("evidence", eid)["snapshot_id"] == investigation[s]["snapshot_id"]
+    )
+    facts = [{"side": side, "evidence_id": eid, "quote": "return x"}]
+    payload = {
+        "checks": [
+            {"claim_id": None, "facts": facts, "decision": "keep"},
+            {
+                "claim_id": "c1",
+                "facts": facts,
+                "decision": "replace",
+                "replacement": "total contains a return expression.",
+            },
+            {"claim_id": "c2", "facts": [], "decision": "keep"},
+        ]
+    }
+    result, checks = apply_review_patch(store, investigation, draft, payload, {"supplied_evidence_ids": [eid]})
+    assert result["claims"][1] == draft["claims"][1]
+    assert checks[-1]["source_review"].startswith("not_applicable")
+
+
+def test_review_schema_binds_exact_targets_without_cross_request_leakage(store, investigation):
+    from reposcope.agent.semantic_review import prepare_review
+
+    provider = ScriptedProvider([])
+    prepared = []
+
+    def capture(context, schemas, history, output):
+        prepared.append(copy.deepcopy(schemas["finish"]))
+        return wire_request(context, schemas, history, "json", output)
+
+    provider.prepare = capture
+    runtime = AgentRuntime(store, investigation, provider)
+    runtime.state["answer"] = validate_answer(store, investigation, answer(investigation)["arguments"])
+    wire, _ = prepare_review(runtime, 12000)
+    first = prepared[-1]
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["review_target_ids"] == [None, "c1"]
+    assert first["properties"]["checks"]["minItems"] == first["properties"]["checks"]["maxItems"] == 2
+    assert first["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
+    assert "claim_id" in first["$defs"]["ReviewCheck"]["required"]
+    runtime.state["answer"]["claims"].append(
+        {"claim_id": "summary", "text": "Unknown detail", "status": "unknown", "evidence_ids": []}
+    )
+    prepare_review(runtime, 12000)
+    second = prepared[-1]
+    assert second["properties"]["checks"]["minItems"] == 3
+    assert second["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1", "summary"]
+    assert first["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]

@@ -1,0 +1,96 @@
+{
+  "scope": "P1 structured fact patches full30 same-run before/after; not human gold",
+  "created_at": "2026-09-23T07:38:49.309069+00:00",
+  "baseline_commit": "1a343eb",
+  "implementation_hash": "0422cd817dc580a2ee12f625652780dab29b2ddd3e87facd863874b74eeffd6f",
+  "tasks_hash": "118c868457f9c6aa9f62f2eb17e8fef2e1f53d67b6f6ab51fccfeeb91564d657",
+  "task_ids": [
+    "click-01",
+    "click-02",
+    "click-03",
+    "httpx-01",
+    "httpx-02",
+    "httpx-03",
+    "fixture-01",
+    "fixture-02",
+    "fixture-03",
+    "fixture-04",
+    "fixture-05",
+    "fixture-06",
+    "click-agent-history-01",
+    "click-agent-history-02",
+    "click-agent-history-03",
+    "click-agent-history-04",
+    "click-agent-history-05",
+    "click-agent-history-06",
+    "click-agent-history-07",
+    "click-agent-history-08",
+    "click-agent-history-09",
+    "httpx-agent-history-01",
+    "httpx-agent-history-02",
+    "httpx-agent-history-03",
+    "httpx-agent-history-04",
+    "httpx-agent-history-05",
+    "httpx-agent-history-06",
+    "httpx-agent-history-07",
+    "httpx-agent-history-08",
+    "httpx-agent-history-09"
+  ],
+  "shards": [
+    [
+      "httpx-agent-history-09"
+    ],
+    [
+      "click-01",
+      "click-02",
+      "click-03",
+      "httpx-01",
+      "httpx-02",
+      "httpx-03",
+      "fixture-01",
+      "fixture-02",
+      "fixture-03",
+      "fixture-04"
+    ],
+    [
+      "fixture-05",
+      "fixture-06",
+      "click-agent-history-01",
+      "click-agent-history-02",
+      "click-agent-history-03",
+      "click-agent-history-04",
+      "click-agent-history-05",
+      "click-agent-history-06",
+      "click-agent-history-07",
+      "click-agent-history-08"
+    ],
+    [
+      "click-agent-history-09",
+      "httpx-agent-history-01",
+      "httpx-agent-history-02",
+      "httpx-agent-history-03",
+      "httpx-agent-history-04",
+      "httpx-agent-history-05",
+      "httpx-agent-history-06",
+      "httpx-agent-history-07",
+      "httpx-agent-history-08"
+    ]
+  ],
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "semantic_review": true,
+  "review_version": "source-review-v3-fact-patches",
+  "max_total_reserved_tokens": 720000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "First case belongs to the full set and is retained regardless of result.",
+    "Freeze code during all runs; reference reviews are never model input.",
+    "One review request within remaining original budget; no target tests.",
+    "Retain invalid quotes, missing versions, rejected rewrites, no-ops, failures and unreviewed targets.",
+    "Same-run draft is paired control; comparisons to historical generations do not isolate causal gains.",
+    "Assistant source judgments are development labels, not independent human or formal accuracy."
+  ]
+}
