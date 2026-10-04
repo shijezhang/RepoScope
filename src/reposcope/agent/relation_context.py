@@ -2,6 +2,36 @@
 
 from collections import Counter
 
+from reposcope.config import RepoScopeError
+
+
+def call_neighbors(edges, query, source_refs):
+    """Join only query-matching CALLS to existing source references, not rankings."""
+    direction = query["direction"]
+    if direction not in {"incoming", "outgoing"}:
+        raise RepoScopeError("invalid_tool_result", "Unknown neighbor direction")
+    anchor, other = ("target_id", "source_id") if direction == "incoming" else ("source_id", "target_id")
+    by_id = {ref["symbol_id"]: ref for ref in source_refs}
+    result = []
+    for index, edge in enumerate(edges):
+        if edge[anchor] != query["symbol_id"]:
+            raise RepoScopeError("invalid_tool_result", "Neighbor edge does not match its query")
+        if edge["relation_type"] != "CALLS":
+            continue
+        sid = edge[other]
+        row = {"symbol_id": sid, "resolution": edge.get("resolution", "unknown"), "edge_index": index}
+        ref = by_id.get(sid)
+        if ref is None:
+            row["source_reference_omitted"] = True
+        else:
+            if query.get("snapshot_id") is not None and ref.get("snapshot_id") != query["snapshot_id"]:
+                raise RepoScopeError("invalid_tool_result", "Neighbor reference belongs to another snapshot")
+            if "path" in ref and "qualname" in ref:
+                row["label"] = ref["path"] + ":" + (ref["qualname"] or "<module>")
+            row["evidence_id"] = ref["evidence_id"]
+        result.append(row)
+    return result
+
 
 def neighbor_summary(edges, direction, *, scope, edges_omitted):
     calls = Counter(e.get("resolution", "unknown") for e in edges if e["relation_type"] == "CALLS")

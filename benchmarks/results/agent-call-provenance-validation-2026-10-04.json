@@ -1,0 +1,124 @@
+{
+  "date": "2026-10-04",
+  "scope": "Snapshot-bound named CALLS presentation; selected development probes only",
+  "implementation_hash": "a80f8517c15b613db3504294f8c9c79b2b8b561c4391613f09dc61b4c7a30a25",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "initial_targeted": {
+      "passed": 85,
+      "failed": 1,
+      "failure": "Default-budget mutable test-plan cache scenario lost the second read after prompt expansion"
+    },
+    "budget_recheck_passed": 2,
+    "backend_passed": 255,
+    "ruff_check": "passed",
+    "ruff_format_files": 131,
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed"
+  },
+  "real_model": {
+    "tasks": 3,
+    "charged_tokens": 50738,
+    "unknown_usage": 0,
+    "review_status_counts": {
+      "failed": 1,
+      "completed": 2
+    },
+    "review_model_calls": 3,
+    "review_charged_tokens": 7554,
+    "answer_changes": 0,
+    "citation_checks": 36,
+    "neighbor_binding_checks": 7,
+    "displayed_named_neighbors": 3
+  },
+  "limitations": [
+    "Named neighbors are static parsed CALLS, not runtime proof or exhaustive call sites.",
+    "Two cross-snapshot symbol errors retained; prior successful observations omitted from their final contexts.",
+    "All review answers unchanged; one patch failed quote length validation.",
+    "No causal quality/cost benefit, no full30 replacement, no independent human gold.",
+    "P1 reliability and P2 holdout/human/B0-B4 gates remain open; review default off."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/audit.json",
+      "sha256": "c6023f912fe7bd66e2452dcdc4a03c26b04d5be5600e6e63c0e473d729850f70"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/audit.log",
+      "sha256": "c6023f912fe7bd66e2452dcdc4a03c26b04d5be5600e6e63c0e473d729850f70"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/audit.py",
+      "sha256": "0631824a310d584431fe75ac853e6434457387d9377872588b44c6251b81e735"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/backend.log",
+      "sha256": "ac6fd3258503ff9c8f4778db0cc88a3a32152bf90c3ee83c59bd5d3395dbb44c"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/budget-recheck.log",
+      "sha256": "f1acb8c5edbd99fbd07b10216e764c5436e7a9443495542acfc341699c6fa77f"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/case-0.log",
+      "sha256": "16112ebed57fcb7f5936c80c403c63ff9085c2ece54f90bf1eda26edbf17c426"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/case-1.log",
+      "sha256": "d33db1f15f3c123e65caa9cc9d0d7568a88ff46d2f80ed61a335a3912f96f834"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/case-2.log",
+      "sha256": "8c18ecccfc3781eb6a064e63b1c541d0314e5c2f0464dfc17b38a9bdec0dab79"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/integrity.json",
+      "sha256": "d6e6a2b4444a6d67db0a039c243f13667e2faed70d2676871ee0cf24a6b503f7"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/request-traces.json",
+      "sha256": "b9fefd88d168abc787996cb39e7dca5aa7b44c8a65c8c7b326fade9646cdf8a5"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/ruff-format.log",
+      "sha256": "8f54ec861a76fc44aebfec6bc4ffd4a23bf75dceacc9ae5028bb9d634db66a53"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/run.py",
+      "sha256": "044ac376408eedbc0d7af72aec6976d728de4befba5cf49477604ef43ffd1e87"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/started.json",
+      "sha256": "c9477b79efd87aa08fbbf3e757d93544143d7948aa7509ab4f67ef6fd7d04d7a"
+    },
+    {
+      "path": "artifacts/agent-call-provenance-2026-10-04/targeted.log",
+      "sha256": "0f9c987785aea76532e2c75372278cbb804f3f7592ff52ee42c3a91d25c87c7f"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-4c939654f1d24e7eb1057dcc4fa1f536/result.json",
+      "sha256": "a4788b3dd815d6c0990da16e76d561ec65c0649a0f995c03ac57a58b843f1e22"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f52c1bc367a146d4a201142a275e585b/result.json",
+      "sha256": "22d7d91c7c44ad02e88056563cda08f2a19be1fc849f882c0bc91eb0cc211ce5"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-faa57d8e19e64505867eb8b60dbe09ff/result.json",
+      "sha256": "6c3ac3805f435678c067cd9475b28d0075ab29fe6733a175c4e575efa7a07640"
+    },
+    {
+      "path": "benchmarks/agent/call-provenance-2026-10-04/protocol.json",
+      "sha256": "6a688bfeb470655f296976615e0889c1494917e04f8fa131763da3309202a6a4"
+    },
+    {
+      "path": "benchmarks/results/agent-call-provenance-2026-10-04.json",
+      "sha256": "cdb3fa26b6c4098ceef451b2f68dd46224ffd5338ddce639d713ce9025441a24"
+    }
+  ]
+}

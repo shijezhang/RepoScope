@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from reposcope.models import Claim
 
 SCHEMA_VERSION = "investigation-v2"
-PROMPT_VERSION = "investigation-v10-relationship-roles"
+PROMPT_VERSION = "investigation-v11-named-call-neighbors"
 
 
 class StrictModel(BaseModel):

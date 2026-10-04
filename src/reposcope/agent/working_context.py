@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from reposcope.agent.artifact_context import source_metadata_view
 from reposcope.agent.change_evidence import cached_changes
-from reposcope.agent.relation_context import neighbor_summary
+from reposcope.agent.relation_context import call_neighbors, neighbor_summary
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 
@@ -38,6 +38,7 @@ def observation_view(row):
                 for hit in data.get("hits", [])[:3]
             ],
             "omitted_hits": max(0, len(data.get("hits", [])) - 3),
+            "match_scope": "Symbol matches, not call sites or caller counts; inspect source or CALLS edges.",
         }
     elif (
         row["tool"] in {"get_neighbors", "find_paths", "read_result"}
@@ -69,6 +70,8 @@ def observation_view(row):
             )
         ids.update(edge[field] for edge in selected_edges for field in ("source_id", "target_id"))
         refs = [ref for ref in data["source_evidence"] if ref["symbol_id"] in ids]
+        if query:
+            projected["call_neighbors"] = call_neighbors(projected["relations"], query, refs)
         projected["source_evidence"] = refs
         projected["source_evidence_omitted_from_context"] = len(data["source_evidence"]) - len(refs)
         projected["evidence_ids"] = [ref["evidence_id"] for ref in refs]
@@ -162,7 +165,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "prior_question": state.get("prior_question"),
         "inherited_source_ids": state.get("inherited_evidence", []),
         "repo_map": [],
-        "repo_map_scope": "question-ranked sample, not an exhaustive repository listing",
+        "repo_map_scope": "Ranked navigation, not caller evidence or exhaustive listing.",
         "active_evidence": [],
         "entity_memory": [],
         "omitted_results": [],

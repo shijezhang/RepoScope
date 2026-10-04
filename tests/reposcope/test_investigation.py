@@ -1721,3 +1721,95 @@ def test_empty_neighbor_artifact_read_keeps_queried_symbol_and_direction():
     assert projected["relationship_summary"]["edges_omitted"] is True
     assert sum(projected["relationship_summary"]["call_counts"].values()) == 0
     assert "not proof" in projected["relationship_summary"]["meaning"]
+
+
+def test_named_call_neighbors_are_bound_to_edges_not_ranked_symbols(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    snapshot = store.snapshot(investigation["base"]["snapshot_id"])
+    total = next(s for s in snapshot.symbols if s.path == "calc.py" and s.qualname == "total")
+    order = next(s for s in snapshot.symbols if s.path == "api.py" and s.qualname == "order")
+    result = runtime.registry.invoke(
+        "get_neighbors", {"snapshot_id": snapshot.snapshot_id, "symbol_id": total.symbol_id}, "named-in"
+    )
+    callers = result.data["call_neighbors"]
+    assert [c["label"] for c in callers] == ["api.py:order"]
+    assert callers[0]["symbol_id"] == order.symbol_id and callers[0]["resolution"] == "resolved"
+    edge = result.data["relations"][callers[0]["edge_index"]]
+    assert (
+        edge["relation_type"] == "CALLS"
+        and edge["source_id"] == order.symbol_id
+        and edge["target_id"] == total.symbol_id
+    )
+    assert store.get("evidence", callers[0]["evidence_id"])["snapshot_id"] == snapshot.snapshot_id
+    outgoing = runtime.registry.invoke(
+        "get_neighbors",
+        {"snapshot_id": snapshot.snapshot_id, "symbol_id": order.symbol_id, "direction": "outgoing"},
+        "named-out",
+    )
+    assert [c["label"] for c in outgoing.data["call_neighbors"]] == ["calc.py:total"]
+
+
+def test_named_call_neighbors_preserve_candidates_and_explicit_missing_references():
+    from reposcope.agent.relation_context import call_neighbors
+
+    edge = {"source_id": "caller", "target_id": "target", "relation_type": "CALLS", "resolution": "candidate"}
+    query = {"symbol_id": "target", "direction": "incoming", "snapshot_id": "base"}
+    rows = call_neighbors([edge], query, [])
+    assert rows == [
+        {"symbol_id": "caller", "resolution": "candidate", "edge_index": 0, "source_reference_omitted": True}
+    ]
+    refs = [{"symbol_id": "caller", "snapshot_id": "base", "path": "a.py", "qualname": "maybe", "evidence_id": "e1"}]
+    assert call_neighbors([edge], query, refs)[0]["label"] == "a.py:maybe"
+    assert call_neighbors([edge], query, refs)[0]["resolution"] == "candidate"
+    with pytest.raises(RepoScopeError, match="query"):
+        call_neighbors([{**edge, "target_id": "different"}], query, refs)
+    with pytest.raises(RepoScopeError, match="snapshot"):
+        call_neighbors([edge], query, [{**refs[0], "snapshot_id": "head"}])
+
+
+def test_named_call_projection_rebuilds_indices_and_does_not_leak_omitted_callers():
+    from reposcope.agent.working_context import observation_view
+
+    kinds = ["CONTAINS", "CALLS", "CALLS", "CALLS", "CALLS"]
+    edges = [
+        {"source_id": f"s{i}", "target_id": "target", "relation_type": kind, "resolution": "resolved"}
+        for i, kind in enumerate(kinds)
+    ]
+    refs = [{"symbol_id": f"s{i}", "path": "a.py", "qualname": f"f{i}", "evidence_id": f"e{i}"} for i in range(5)]
+    data = {
+        "relations": edges,
+        "neighbor_query": {"symbol_id": "target", "direction": "incoming"},
+        "source_evidence": refs,
+        "call_neighbors": [{"label": "stale or omitted"}],
+        "truncated": False,
+    }
+    original = copy.deepcopy(data)
+    projected = observation_view({"tool": "get_neighbors", "arguments": {}, "result": {"status": "ok", "data": data}})[
+        "result"
+    ]["data"]
+    assert [c["label"] for c in projected["call_neighbors"]] == ["a.py:f1", "a.py:f2", "a.py:f3"]
+    assert [c["edge_index"] for c in projected["call_neighbors"]] == [0, 1, 2]
+    assert projected["relationship_summary"]["edges_omitted"]
+    assert data == original
+
+
+def test_navigation_and_search_views_do_not_claim_caller_provenance(store, investigation):
+    from reposcope.agent.contracts import AgentAnswer
+    from reposcope.agent.working_context import observation_view, prepare_context
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime._plan()
+    wire, _ = prepare_context(
+        runtime.report,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert "not caller evidence" in context["repo_map_scope"]
+    assert "not repo_map/entity_memory" in wire["messages"][0]["content"]
+    data = {"hits": [], "retrieval": {"profile": "basic"}}
+    view = observation_view({"tool": "search_code", "arguments": {}, "result": {"status": "ok", "data": data}})
+    assert "not call sites or caller counts" in view["result"]["data"]["match_scope"]

@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from reposcope.agent.contracts import ToolResult
-from reposcope.agent.relation_context import neighbor_summary
+from reposcope.agent.relation_context import call_neighbors, neighbor_summary
 from reposcope.agent.tool_results import validate_tool_result
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
@@ -260,7 +260,11 @@ class ToolRegistry:
         if name == "get_neighbors":
             data = {
                 **data,
-                "neighbor_query": {"symbol_id": args.symbol_id, "direction": args.direction},
+                "neighbor_query": {
+                    "snapshot_id": args.snapshot_id,
+                    "symbol_id": args.symbol_id,
+                    "direction": args.direction,
+                },
                 "relationship_summary": neighbor_summary(
                     edges, args.direction, scope="returned_static_edges", edges_omitted=data.get("truncated", False)
                 ),
@@ -279,6 +283,8 @@ class ToolRegistry:
             }
             for symbol in selected
         ]
+        if name == "get_neighbors":
+            data["call_neighbors"] = call_neighbors(edges, data["neighbor_query"], source_refs)
         unknowns = [
             row
             for row in snapshot.unresolved
