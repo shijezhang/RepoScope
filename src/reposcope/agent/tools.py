@@ -246,9 +246,41 @@ class ToolRegistry:
                 tool=name,
                 status="error",
                 error_code=code,
+                data=self.symbol_recovery(name, args)
+                if code == "invalid_symbol" and name in {"get_neighbors", "find_paths"}
+                else None,
                 retryable=name != "run_tests" and recoverable,
                 seconds=time.monotonic() - started,
             )
+
+    def symbol_recovery(self, name, args):
+        """Explain an invalid binding using only this report's snapshots; never retarget."""
+        fields = ("symbol_id",) if name == "get_neighbors" else ("source_id", "target_id")
+        bindings = []
+        for field in fields:
+            symbol_id = getattr(args, field)
+            for snapshot_id in sorted(self.executor.allowed):
+                snapshot = self.executor.store.snapshot(snapshot_id)
+                symbol = next((s for s in snapshot.symbols if s.symbol_id == symbol_id), None)
+                if symbol is not None:
+                    bindings.append(
+                        {
+                            "field": field,
+                            "symbol_id": symbol_id,
+                            "snapshot_id": snapshot_id,
+                            "path": symbol.path,
+                            "qualname": symbol.qualname,
+                            "lookup": {
+                                "tool": "find_symbol",
+                                "arguments": {"snapshot_id": args.snapshot_id, "query": symbol.qualname or symbol.path},
+                            },
+                        }
+                    )
+        return {
+            "snapshot_id": args.snapshot_id,
+            "symbol_bindings": bindings,
+            "meaning": "Query rejected. Use each symbol's own snapshot; find_symbol can locate candidates in the requested version. No counterpart is assumed, including for deleted symbols.",
+        }
 
     def graph_evidence(self, name, args, data):
         snapshot = self.executor.store.snapshot(args.snapshot_id)

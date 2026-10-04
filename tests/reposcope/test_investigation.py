@@ -1813,3 +1813,124 @@ def test_navigation_and_search_views_do_not_claim_caller_provenance(store, inves
     data = {"hits": [], "retrieval": {"profile": "basic"}}
     view = observation_view({"tool": "search_code", "arguments": {}, "result": {"status": "ok", "data": data}})
     assert "not call sites or caller counts" in view["result"]["data"]["match_scope"]
+
+
+def test_cross_snapshot_symbol_error_explains_binding_without_retargeting(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    head_id = investigation["head"]["snapshot_id"]
+    symbol = next(s for s in base.symbols if s.qualname == "total")
+    result = runtime.registry.invoke(
+        "get_neighbors", {"snapshot_id": head_id, "symbol_id": symbol.symbol_id}, "wrong-side"
+    )
+    assert result.status == "error" and result.error_code == "invalid_symbol"
+    binding = result.data["symbol_bindings"][0]
+    assert binding["snapshot_id"] == base.snapshot_id and binding["symbol_id"] == symbol.symbol_id
+    assert binding["lookup"] == {"tool": "find_symbol", "arguments": {"snapshot_id": head_id, "query": "total"}}
+    assert result.evidence_ids == [] and "relations" not in result.data
+    assert len(result.data["symbol_bindings"]) == 1
+    # The caller must explicitly issue the suggested lookup; the failed tool did not do it.
+    located = runtime.registry.invoke("find_symbol", binding["lookup"]["arguments"], "lookup")
+    assert located.status == "ok"
+    assert all(h["symbol"]["symbol_id"] != symbol.symbol_id for h in located.data["hits"])
+
+
+def test_symbol_recovery_never_invents_missing_or_deleted_counterpart(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    head_id = investigation["head"]["snapshot_id"]
+    result = runtime.registry.invoke("get_neighbors", {"snapshot_id": head_id, "symbol_id": "f" * 64}, "absent")
+    assert result.status == "error" and result.data["symbol_bindings"] == []
+    outside = runtime.registry.invoke("get_neighbors", {"snapshot_id": "0" * 64, "symbol_id": "f" * 64}, "outside")
+    assert outside.error_code == "invalid_snapshot" and outside.data is None
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    target = next(s for s in base.symbols if s.qualname == "total")
+    # Simulate a deleted name in the other immutable fixture snapshot, without remapping IDs.
+    head = store.snapshot(head_id)
+    head.symbols = [s for s in head.symbols if s.qualname != "total"]
+    original = store.snapshot
+    store.snapshot = lambda sid: head if sid == head_id else original(sid)
+    try:
+        rejected = runtime.registry.invoke(
+            "get_neighbors", {"snapshot_id": head_id, "symbol_id": target.symbol_id}, "deleted"
+        )
+        assert rejected.status == "error"
+        lookup = rejected.data["symbol_bindings"][0]["lookup"]
+        located = runtime.registry.invoke("find_symbol", lookup["arguments"], "deleted-lookup")
+        assert located.status == "ok" and located.data["hits"] == []
+    finally:
+        store.snapshot = original
+
+
+def test_retained_call_observation_preserves_candidate_indices_and_empty_scope():
+    from reposcope.agent.working_context import retained_call_observation
+
+    edges = [
+        {
+            "source_id": f"s{i}",
+            "target_id": "t",
+            "relation_type": "CALLS" if i else "CONTAINS",
+            "resolution": "candidate",
+        }
+        for i in range(5)
+    ]
+    data = {
+        "relations": edges,
+        "neighbor_query": {"symbol_id": "t", "direction": "incoming"},
+        "source_evidence": [],
+        "truncated": True,
+    }
+    row = {
+        "call_id": "c",
+        "tool": "get_neighbors",
+        "arguments": {},
+        "result": {"status": "ok", "data": data, "artifact_id": digest(data)},
+    }
+    original = copy.deepcopy(row)
+    compact = retained_call_observation(row)["result"]["data"]
+    assert [c["edge_index"] for c in compact["call_neighbors"]] == [1, 2, 3]
+    assert all(c["resolution"] == "candidate" and c["source_reference_omitted"] for c in compact["call_neighbors"])
+    assert compact["call_neighbors_omitted"] == 1 and compact["query_truncated"]
+    assert compact["edge_index_scope"] == "artifact.relations" and row == original
+    row["result"]["data"]["relations"] = []
+    empty = retained_call_observation(row)["result"]["data"]
+    assert empty["call_neighbors"] == [] and "not proof" in empty["meaning"]
+    row["result"]["status"] = "error"
+    assert retained_call_observation(row) is None
+
+
+def test_packing_retains_successful_call_observation_beside_latest_error(store, investigation):
+    from reposcope.agent.working_context import prepare_context
+    from reposcope.llm.investigation import conservative_tokens
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime._plan()
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    total = next(s for s in base.symbols if s.qualname == "total")
+    args = {"snapshot_id": base.snapshot_id, "symbol_id": total.symbol_id}
+    result = runtime.registry.invoke("get_neighbors", args, "found").model_dump()
+    result["data"]["unresolved"] = [{"reason": "large unrelated unresolved expression " * 1000}]
+    result["artifact_id"] = runtime.journal.artifact(runtime.run_id, result["data"])
+    wrong = {**args, "snapshot_id": investigation["head"]["snapshot_id"]}
+    error = runtime.registry.invoke("get_neighbors", wrong, "wrong").model_dump()
+    runtime.state["history"] = [
+        {"call_id": "found", "tool": "get_neighbors", "arguments": args, "result": result},
+        {"call_id": "wrong", "tool": "get_neighbors", "arguments": wrong, "result": error},
+    ]
+    original = copy.deepcopy(runtime.state["history"])
+    wire, packing = prepare_context(
+        runtime.report,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        12000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    history = context["history"]
+    assert history[-1]["result"]["error_code"] == "invalid_symbol"
+    retained = history[0]["result"]["data"]
+    assert retained["call_neighbors"][0]["label"] == "api.py:order"
+    assert retained["edge_index_scope"] == "artifact.relations"
+    assert len(history) == 2 and packing["request_upper_bound"] <= 12000
+    assert conservative_tokens(wire) <= 12000
+    assert runtime.state["history"] == original

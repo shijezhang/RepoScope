@@ -383,6 +383,17 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             admission_limit = max(admission_limit, needed)
             first_observation = False
         if not fits():
+            compact = retained_call_observation(row)
+            navigation = list(context["entity_memory"])
+            if compact is not None:
+                history[0] = compact
+                # Proven observations precede symbol navigation, while the latest
+                # receipt and source windows retain their existing guarantees.
+                while not fits() and context["entity_memory"]:
+                    context["entity_memory"].pop()
+            if compact is not None and fits():
+                continue
+            context["entity_memory"] = navigation
             history.pop(0)
             omitted.append(
                 {
@@ -457,3 +468,31 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
         "omitted_source_bodies": sum(r["result"].get("omitted_source_bodies", 0) for r in history),
         "pointer_only_results": sum(bool(r["result"].get("payload_not_in_prompt")) for r in history),
     }
+
+
+def retained_call_observation(row):
+    """Small factual projection of an observed graph, never an LLM memory summary."""
+    result = row["result"]
+    data = result.get("data")
+    if result.get("status") not in {"ok", "cached"} or not isinstance(data, dict):
+        return None
+    query = data.get("neighbor_query")
+    if not query or "source_evidence" not in data or not result.get("artifact_id"):
+        return None
+    neighbors = call_neighbors(data["relations"], query, data["source_evidence"])
+    view = deepcopy(row)
+    view.pop("summary", None)
+    view["result"] = {
+        "status": result["status"],
+        "artifact_id": result["artifact_id"],
+        "context_projection": True,
+        "data": {
+            "neighbor_query": deepcopy(query),
+            "call_neighbors": neighbors[:3],
+            "call_neighbors_omitted": max(0, len(neighbors) - 3),
+            "query_truncated": data.get("truncated", False),
+            "edge_index_scope": "artifact.relations",
+            "meaning": "Retained static CALLS observation; source bodies/non-call edges omitted. Empty is not proof of no callers.",
+        },
+    }
+    return view
