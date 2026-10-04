@@ -1,0 +1,505 @@
+{
+  "date": "2026-10-05",
+  "scope": "Complete original 30-task development regression; AI-assisted semantic review, not formal gold or holdout",
+  "frozen_commit": "58bafa7",
+  "implementation_hash": "c5e22eddaa3771fcac6fd9d305c1cf8df06d2e6898c734df8186a74420e107db",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "production_code_changed": false,
+    "backend": {
+      "passed": 268,
+      "rerun_this_stage": false,
+      "same_implementation_verified": true,
+      "evidence": "benchmarks/results/agent-relation-refs-validation-2026-10-04.json"
+    },
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed",
+    "tasks": 30,
+    "task_inputs": "same original 30; disjoint three shards; no rerun replacement",
+    "source_files_rechecked": 130,
+    "supplemental_source_files": 8
+  },
+  "real_model": {
+    "tasks": 30,
+    "completion_reasons": {
+      "model_finished": 28,
+      "budget_exceeded": 2
+    },
+    "charged_tokens": 468373,
+    "unknown_usage": 0,
+    "review_status_counts": {
+      "completed": 12,
+      "not_requested": 2,
+      "failed": 5,
+      "skipped": 11
+    },
+    "review_model_calls": 17,
+    "review_charged_tokens": 44913,
+    "answer_changes": 0,
+    "relation_attempt_tasks": 7,
+    "relation_adoption_tasks": 5,
+    "observed_call_tasks": 7,
+    "relation_rejection_count": 0,
+    "finish_reference_failure_count": 2,
+    "declared_relation_checks": 7,
+    "citation_checks": 226,
+    "neighbor_binding_checks": 36,
+    "unresolved_line_checks": 112,
+    "review_source_view_checks": 133
+  },
+  "semantic_review": {
+    "reviewer_kind": "ai",
+    "independent": false,
+    "task_count": 30,
+    "verdict_counts": {
+      "incorrect": 8,
+      "partial": 11,
+      "supported": 9,
+      "no_answer": 2
+    },
+    "review_path": "benchmarks/results/agent-full30-final-review-2026-10-04.json",
+    "formal_scoring_allowed": false,
+    "formal_business_success_rate": null
+  },
+  "limitations": [
+    "AI-assisted, not independent/blinded human review or formal gold.",
+    "All 30 original attempts retained, including two malformed finish candidates and budget stops.",
+    "Relation refs validate declared static edges, not attached prose or runtime behavior.",
+    "Twelve unchanged reviews, five quote-length failures, eleven gate skips; no semantic improvement from review.",
+    "P1 reliability incomplete; P2 human/holdout/B0-B4 incomplete; review remains default off."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-full30-2026-10-04/audit.json",
+      "sha256": "3fa2d9d0a3d1aa7f0a8f8ab42a242eefd68eb36a4570e2f5a0eda3d96d7412fb"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/audit.log",
+      "sha256": "3fa2d9d0a3d1aa7f0a8f8ab42a242eefd68eb36a4570e2f5a0eda3d96d7412fb"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/audit.py",
+      "sha256": "2b95c2ba5d6cb5424fbf10ffde4906a014e8dbf9eeea31b0eb502903b90a3ac6"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/collect.py",
+      "sha256": "20f99887575734058e5f4cf1886f404d52321a3a2aefff14798c88648d999bf1"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/draft-result.json",
+      "sha256": "e40251a727507f282f7396383525784eee3b4bf0bf4d9b9575a9dd2fd9957ca3"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/failure-audit.json",
+      "sha256": "e04066c0d8eba376f674d493b3918bf63b063a64804d02c4fdb176d4668e40ae"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/failure_audit.py",
+      "sha256": "a5fef56c16e4630c5f71f502dbc813a771e65a71c54e8f9b98a1ac8b94fa22e9"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/final-result.json",
+      "sha256": "11b4011efdb5d6e50408f790e6163b6b8b9460e2fafbbf634a7cad02d569e101"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/inspect_answers.py",
+      "sha256": "d7ce6312a4d395f49537cf3d88261add9cb19735577dcf10e53d195c4169325a"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/integrity.json",
+      "sha256": "b8bbe7dece77f190d07013837eb4a8d4e1d5e041b5843ac73e308debfbe177fd"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/package_reviews.py",
+      "sha256": "928f4bff5c371cdaf71dae4608515e6d3bff8bfe457d04006dfdd7d97fa99453"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/pairs.json",
+      "sha256": "ff306f708e6b1c02a7b7ab26e9f19ce4247ba462984a742e97bcc5946d1feae8"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/re-sub-local-source.txt",
+      "sha256": "8313a0ff4fea891969646fa4e51979ac1c63a31d6734aa1d727e6f979725a1b6"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/reference-integrity.json",
+      "sha256": "4941e063ec23870d0ee2f27268e3416f8bf2b8759e7bbf77425174df5788ed74"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/request-traces.json",
+      "sha256": "cbe6134cd02f02da0d6e6414365a413a12d2658819cbc13c24aaa7349abcff06"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/review-refinement.json",
+      "sha256": "0a18930343835c7da36d21370eeca3c4f6a1e01e83928b1b5d601d45130f40c0"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/run.py",
+      "sha256": "9ad21262730cf5db27475508ea861964c63ab9dd08a0ef0ccb9f338a1b5a1ac0"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/shard-0.log",
+      "sha256": "3186fea39ccbaaf4abf030af6bf48840f2492fee15a0b9aeccf8d21ac0c4ac80"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/shard-1.log",
+      "sha256": "69d32c165d4342043e3f0d75a07387d4cb1fcfc4b7fa8ac1a4fe3e01b6c3107b"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/shard-2.log",
+      "sha256": "4b7e51b45c64d7ddb68631f4e2af7e3fbbaaef47e848d16ee63b4528235b955e"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-01.diff",
+      "sha256": "7a50c9a3b623a84e0fbd9d58821798ab7f757cc65bc05f2887858f4fd749ef6d"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-02.diff",
+      "sha256": "1ee396229aadbb8d64a09284d7c6e6c2bc52094e258aeb33ddf79bd13c1f18ce"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-03.diff",
+      "sha256": "c0472307ea4131d43cab859fe1af42bdf4ce4de64eaad689fb34b54271514b7d"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-01.diff",
+      "sha256": "306bc41a81416e7b746d1edc12925ba7426370ee02e93ee29d848a85fb58381d"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-02.diff",
+      "sha256": "ff72b9226bd2bfc75d7ddc143c57a988266f1378eb815410149dbb2f070bfc41"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-03.diff",
+      "sha256": "ed3e7260f23c9775927545cf64cdb56ddc2b436beaffba5cbba1070f7a0dfcaa"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-04.diff",
+      "sha256": "71ff6441e7157d26876179d69bf762b0315b499f219c4adaf8f480027a7b96be"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-05.diff",
+      "sha256": "97933d60bdcae4286e60aba38a3a24b0a190316f8b0f220cc4248d03be885020"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-06.diff",
+      "sha256": "18eda47ff18775a13b6e7d010f56069d40a05f232796ecc41f4cebf3344e2f39"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-07.diff",
+      "sha256": "652444e8416a750bbe7777ff262e35f08062b1198b44c6369bf48aff8f9ae041"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-08.diff",
+      "sha256": "c1ff0b7fb1037cb3ec0420f70431dbb09f8bd3933beb5fec144b355cb2c8b721"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/click-agent-history-09.diff",
+      "sha256": "b0a49d0b8be4db875a4f8a41c070251ae79b8ad4cdce926c6885159990ff899d"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-01.diff",
+      "sha256": "8de595901cf4dacc87da24a4d97dfc08651436a376a05aa56b08159f519793f8"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-02.diff",
+      "sha256": "59d4977cdd62e90d82696fc26677e3e85e41bda8cbb82101066098e6cfcfd371"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-03.diff",
+      "sha256": "366153a99f56e8df7ca3565e57ba0d46d3dc8229cb906aa57ea7a28d87d9f1f8"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-04.diff",
+      "sha256": "be34d850915c6c4a695c057239f08c645af6af294c3006aebef137f94d53fccf"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-05.diff",
+      "sha256": "b8bf2aa36cbd4af3c62120a2294c103c3ec09095e198693e17607239584e7f6d"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/fixture-06.diff",
+      "sha256": "034cc347355b798de8b217fb4fad93de4bd54f5a85ce2b8ad7f937f0b3681b78"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-01.diff",
+      "sha256": "28ee0342584e386688d6a9405dde54e35a5bff18fa9ef7aef935672ef62e0c62"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-02.diff",
+      "sha256": "98a38be826bb0bfb7b421a8f9a5d2c9adb8814c241d3860151a9891d4a36e29c"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-03.diff",
+      "sha256": "35200bdf68184ce7e723d416b76ade350f310ad96cf5d80de6d88c5f14d5a80e"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-01.diff",
+      "sha256": "942469144015c8b4a24adf6d8226c0aa8b3a50ee3f669340464f1ad0e1d6859e"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-02.diff",
+      "sha256": "3d8ed1857f0cc3535788385c0bef46093e1a6f81c043ea1f7a6eedae84b3fb3e"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-03.diff",
+      "sha256": "b56c0d02b5cac054d8d9297a4ba800baae515676de8c60670c95932608f5561a"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-04.diff",
+      "sha256": "4f3a7690684579c4fe70171ca69a4d86347703946057271225ac4c49c1c849b0"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-05.diff",
+      "sha256": "227b5826dcf612ed97d343eb7c4d54b48e124ad7c029751c68694373aa8883e0"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-06.diff",
+      "sha256": "f32612cc2a75d8c5fba459b4b9165788a32ab05b1869a59dc2bba7b6bd988dd4"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-07.diff",
+      "sha256": "1d38fe682ff199084efcaac8eb63d139325a4d6030146af84350a91f7529aafe"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-08.diff",
+      "sha256": "ac767eea21b22e9158e170ab7135142dbb9c9e5a5d4da9e036cc01b83ad114b4"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source-diffs/httpx-agent-history-09.diff",
+      "sha256": "4e65a24a6adee890589177fb80f5b7b8f62b838e19b3d1dbfd5f63905ac8ebb9"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/source_pack.py",
+      "sha256": "3a58f968e30764d693aeb45e6890d269ca31e3d5d205180171219bfba4b9147a"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/started.json",
+      "sha256": "f35bc9dceaba036b28236e0497671648634461e60823c1e00c6c64886a801064"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/click-agent-history-02/base/src/click/_compat.py",
+      "sha256": "2062a1fc9e5075f2842e2b6745f4c61e779e8d6c680b0fcd5fdb5f31b75c837c"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/click-agent-history-02/head/src/click/_compat.py",
+      "sha256": "2062a1fc9e5075f2842e2b6745f4c61e779e8d6c680b0fcd5fdb5f31b75c837c"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-02/base/httpx/_transports/default.py",
+      "sha256": "565abe0ab823b4c076028497c99d58a66b3c54dcf13887e9d932f020cdef4fe6"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-02/head/httpx/_transports/default.py",
+      "sha256": "331abc67bb9350e498c7981749ac7c81ec5e398174d3444072aa6595b50c7406"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-03/base/httpx/_client.py",
+      "sha256": "9f1b9b6b730bc39f85e9fd94319b44b257a7ce962c1e604e3ba9a14404b7b80b"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-03/head/httpx/_client.py",
+      "sha256": "a89c31840add2d95db249c9ef14cf2b0df2d89bd9f004363b79c1b8e3b5667ee"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-07/base/httpx/_utils.py",
+      "sha256": "b8992b06bd4074fd6bbeb0d77e28a53a7111cdfeac9e3e1093e83f43262a8eee"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental/httpx-agent-history-07/head/httpx/_utils.py",
+      "sha256": "7d04e08e9f7b76be12bae64a58cd871aba58fcd5292971baed09393236480778"
+    },
+    {
+      "path": "artifacts/agent-full30-2026-10-04/supplemental-integrity.json",
+      "sha256": "c0743776370186530842cb1887912357db2b548fd8b9ab6d8e86d150059fd91b"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/result.json",
+      "sha256": "f3d43e1d1e4a54ab990e7bc17aef1013cc9ece7ea962a2939738105722816eea"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/result.json",
+      "sha256": "491613c79d0a0aec6f077e21f2418c4862b58f6aa88eb5b60ff0f39fceae0217"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/result.json",
+      "sha256": "e118b7461337fb5f7a6432c220b7531c1744b02e6d80ea863e01b253c4e23c0f"
+    },
+    {
+      "path": "benchmarks/agent/full30-2026-10-04/protocol.json",
+      "sha256": "4157d7f0c142aa07e7351ed4cd6b42322df32674b4e23d336e619dc66ecfecdb"
+    },
+    {
+      "path": "benchmarks/agent/full30-2026-10-04/answer-notes.json",
+      "sha256": "ea26f1be067bd4f8cd8046a16f37856ad72fd77e6eb26ed43ec56937550ce811"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-2026-10-04.json",
+      "sha256": "3c342a472ea9a3b060115e4bf0fc0bb18ae1cbe4a51332721b7396dc17d16b19"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-draft-review-2026-10-04.json",
+      "sha256": "77d1969283a55750e36c9ea4eec996254bebf62c24a00f189bc8dbb58f4ab0c4"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-draft-review-2026-10-04.md",
+      "sha256": "719c3224227f0833a0dc53b6c0c9ec704a38757f306ec2d4a21c3837acf1112d"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-final-review-2026-10-04.json",
+      "sha256": "c557b67ccaeb3e348b99a81a40126d6e61cafce3dea058a0b2fd7d5244e47832"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-final-review-2026-10-04.md",
+      "sha256": "719c3224227f0833a0dc53b6c0c9ec704a38757f306ec2d4a21c3837acf1112d"
+    },
+    {
+      "path": "benchmarks/results/agent-full30-comparison-2026-10-04.json",
+      "sha256": "e24771e47299d0631ff33d5e68da2df303db4c28982cfff1b90e6ea3aebcd3ed"
+    },
+    {
+      "path": "benchmarks/results/agent-relation-refs-validation-2026-10-04.json",
+      "sha256": "7ed7a293afefacede063609ce3b102372b2d8f47a611d1a335a5ea9015411632"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-01/reposcope.sqlite3",
+      "sha256": "c538a2254937185cc7bbeb5f7671d9df9a741bf3fe9842fbd1ebfbd9e025edc8"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-01/reposcope.sqlite3",
+      "sha256": "b1ef8253e2e164cb0c059a474e45081f42ab0b85331dc63fb71d91e2001811ff"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/fixture-01/reposcope.sqlite3",
+      "sha256": "31c5858f0165cbe1c6a4712aee8cf11a265185bf282c1f62b9782b247bb68d4f"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/fixture-04/reposcope.sqlite3",
+      "sha256": "327628afc18845aab3ef1dafcdb8468ef3efee0f4b3d85b4df97858ec81ee2e6"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-01/reposcope.sqlite3",
+      "sha256": "ecda84c23bfb2f2be843fa39ab4be2f9e9792f15ed25e5a0ca0da274667e9d97"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-04/reposcope.sqlite3",
+      "sha256": "0556b3914be1cf81e6292f8d4c5fa5520f91179da08221f9b3e84b7f14c2f587"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-07/reposcope.sqlite3",
+      "sha256": "96c16f7cad19ec96bf9186db7df0a034691a02a6afd43d795c360c0597853233"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-01/reposcope.sqlite3",
+      "sha256": "7a164f36ede8e326226ba1b80a6912af1c312892ea3c2956efefe1422a63c465"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-04/reposcope.sqlite3",
+      "sha256": "726ea874717512e46a2936fbd64ec06d33cbd7d55a45781612ef4e19dc98a3cc"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-07/reposcope.sqlite3",
+      "sha256": "4aed17b580f0e082050e2911c075911aa01182de9cd6d34b027b83af187d8a9e"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-02/reposcope.sqlite3",
+      "sha256": "5bc1c7dfbc2d5ea8aafbb9b8a489d84b13f1a9e9996a02e516cc24219b7f5493"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-02/reposcope.sqlite3",
+      "sha256": "02cd03f62c0c642fa6604e7cd923ebc25d21e8471ed99ee1319e5b3d420c55fd"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/fixture-02/reposcope.sqlite3",
+      "sha256": "207b2cc605b8d5f1d2417c775aa332980fab846e0fbc80ac8097fd22b4573fb5"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/fixture-05/reposcope.sqlite3",
+      "sha256": "9000317b96f13beb9499e5557d940f197f75f94182a4ef91223bf79231cbc090"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-02/reposcope.sqlite3",
+      "sha256": "0c6ba6ff43450d5f9d746181c4a62fe5aadb928f34aaa7bf85809a8ab5cc8abe"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-05/reposcope.sqlite3",
+      "sha256": "0c416ef61a41eaa433f4d1e1996ca611a26b4119648ff0f9233d3242229589ce"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-08/reposcope.sqlite3",
+      "sha256": "964d4d433258acf5afce635872b12c065b5d695774f6ce848d42b84292c6c77b"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-02/reposcope.sqlite3",
+      "sha256": "47da7bb12b4b8fc19ca3bbb019f79bda33611498127395bac6c428c43fb28137"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-05/reposcope.sqlite3",
+      "sha256": "5c1a63e646ca71e0b1f1aa1b59cce1b85f54fe6f91ae91ecd9a5f925a4178a37"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-08/reposcope.sqlite3",
+      "sha256": "b83d81dab63416f12ff0eb26d3dbce3047622816b16db524767717bdf1085ec3"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-03/reposcope.sqlite3",
+      "sha256": "99b312fc7e701df4cb192c2a08fd1bc4e63edad349712729c65659b31a38df95"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-03/reposcope.sqlite3",
+      "sha256": "f9f9ec7fca2581534c491a3fb3c26cd10f7369e4aa140b4e001b6f677bdd21d4"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/fixture-03/reposcope.sqlite3",
+      "sha256": "df33d244822de50165084ea943994f2e32338934675e18f5e9dc5266be80510d"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/fixture-06/reposcope.sqlite3",
+      "sha256": "b31e003739c506a385344d921253433b196e4496feceb400de8765362d097640"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-03/reposcope.sqlite3",
+      "sha256": "0f25cd8ce62699399e768a1ee189670164593473f25b8e1a3a1e1618e45c2abc"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-06/reposcope.sqlite3",
+      "sha256": "d58330fb8404fd663b4515a439dcb9deb2d64f0fb5cb787a4d02812d2b7d9898"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-09/reposcope.sqlite3",
+      "sha256": "eac0ee52eadb84b1476d2d733c87fd4fdc85e5b9637605c178218721601ab3f6"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-03/reposcope.sqlite3",
+      "sha256": "adb3d284f6c71856e1b95ec1890d8072691a35972bd2ad55557233e87ca48c83"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-06/reposcope.sqlite3",
+      "sha256": "7ccfad5e53b360c75c5434243aef4f41ec81296782e44a135d9a61ee2477e887"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-09/reposcope.sqlite3",
+      "sha256": "f4afeb4579e55535d584a08b917ac019df5b5bdd5ce07989e3376409514ff7f3"
+    },
+    {
+      "path": "benchmarks/agent/review-2026-09-19-v3/tasks.json",
+      "sha256": "ce70a50e6d50fcfa3933575c6c324a1008646fcd0c522105477ed679a3c070f4"
+    },
+    {
+      "path": "benchmarks/agent/ai-review-2026-09-21/reference-review.json",
+      "sha256": "b15896722b39ee0765a5347b487a3b969265f5efb2382220952e0561976e6a86"
+    },
+    {
+      "path": "benchmarks/results/agent-fact-patches-final-review-2026-09-23.json",
+      "sha256": "c29978c5968cb84800cbb7ee2f4750dc84d3136422823331c210c3d32884a406"
+    }
+  ],
+  "frozen_date": "2026-10-04",
+  "observed_provider": {
+    "model": "deepseek-v4-pro",
+    "mode": "json",
+    "backend": "langgraph",
+    "consistent_across_tasks": 30
+  }
+}

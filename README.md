@@ -187,7 +187,7 @@ uv run --frozen --extra agent reposcope analyze REPO_ID BASE_SHA --head HEAD_SHA
 
 最新 [查询范围与原文绑定](docs/agent-relation-scope-2026-10-04.md) 显式展示被查符号/版本，并为未解析表达式提供固定源码行。删除案例出现局部改善，其他范围误读和未完成纠错仍保留；这尚不是关系断言的语义校验。
 
-[结构化调用引用](docs/agent-relation-refs-2026-10-04.md) 进一步支持 artifact/原始边索引声明，由服务端核对本次调查的 CALLS。两条真实 fixture 采用并通过核对，仍不能据此验证行为影响或所有自然语言。下一阶段转向原 30 条完整开发回归。
+[结构化调用引用](docs/agent-relation-refs-2026-10-04.md) 进一步支持 artifact/原始边索引声明，由服务端核对本次调查的 CALLS。两条真实 fixture 采用并通过核对，仍不能据此验证行为影响或所有自然语言。后续 [原 30 条完整回归](docs/agent-full30-2026-10-04.md) 已完成：AI 源码评审为 9 supported、11 partial、8 incorrect、2 no_answer。5 条任务的 7 条关系引用有效，不等于整题语义正确；审查没有改进答案，正式质量门槛仍未完成。
 
 使用时需要理解三个边界：
 
