@@ -8,7 +8,9 @@
 
 可选 `REPOSCOPE_AGENT_SEMANTIC_REVIEW=1` 在新任务的引用校验后追加一次预算内源码审查，API 与 worker 应使用相同服务端配置。默认关闭；失败或预算不足保留原答案，审查完成不等于独立验证。原答案、覆盖缺口和修订动作可由账本复核，详见 [P1 使用与完整开发对照](agent-semantic-review-p1-2026-09-22.md)。
 
-当前审查版本 `source-review-v3.2-target-readiness` 沿用 claim 优先装箱和重叠正文合并。`source_records.evidence_views` 必须能从实际发送正文精确还原，`source_pairs` 只是位置目录。schema 固定目标 ID 和数量，`review_targets` 另列缺失正文、所需版本及可用动作；摘要要求覆盖全部原引用并集。服务端从原候选重新计算，缺正文只能未审，存在不可审目标时仍不允许整份补丁包含替换。补丁保留原引用、未知项和执行记录并原子应用。可审不等于支持结论，默认关闭；当前验证见 [10-04 可审状态报告](agent-target-readiness-2026-10-04.md)。
+当前审查版本 `source-review-v3.3-coverage-gate` 沿用 claim 优先装箱、精确目标与可审状态。若实际正文覆盖使整份补丁无法替换，发送前记录 `skipped/source_coverage_blocks_revision`，保留准备输入和原答案，不新增模型 action。已有 reserved/settled 动作先核对，不改称跳过或重发。`source_records.evidence_views`、版本和原引用保护继续有效，可审与跳过都不是语义正确，默认关闭。
+
+`get_neighbors` 的 `relationship_summary` 将 CALLS 与非调用边分开，incoming/outgoing 分别说明调用方/被调用方方向；投影计数仅描述实际显示的边，静态图未找到不代表运行时不存在。新调查提示版本为 `investigation-v10-relationship-roles`，parser 不变。当前验证见 [门控与调用关系报告](agent-review-gate-2026-10-04.md)。
 
 ```bash
 uv sync --frozen --extra agent --extra dev

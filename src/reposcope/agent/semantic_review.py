@@ -14,7 +14,7 @@ from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.models import digest
 
-REVIEW_VERSION = "source-review-v3.2-target-readiness"
+REVIEW_VERSION = "source-review-v3.3-coverage-gate"
 
 
 def source_pairs(journal, report):
@@ -242,6 +242,22 @@ def review_answer(runtime):
         try:
             wire, packing = prepare_review(runtime, state["budget"]["tokens"] - usage["charged_tokens"])
             runtime.save(references=dict(runtime.reference_codec.references))
+            # Existing reserved/settled actions are handled above; this gate may
+            # only skip a NEW request, never relabel or refund a dispatched one.
+            targets = review_readiness(
+                review_requirements(runtime.store, runtime.report, draft), packing["supplied_evidence_ids"]
+            )
+            if not all("replace" in target["allowed_decisions"] for target in targets):
+                audit.update(
+                    status="skipped",
+                    reason="source_coverage_blocks_revision",
+                    coverage=packing["coverage"],
+                    review_targets=targets,
+                    prepared_wire_artifact_id=journal.artifact(runtime.run_id, wire),
+                )
+                runtime.save(semantic_review=audit, phase="done")
+                journal.event(runtime.run_id, "review", "semantic_review_skipped", **audit)
+                return
             timeout = min(25, state["budget"]["active_seconds"] - runtime.usage()["active_seconds"])
             if timeout <= 0:
                 raise RepoScopeError("review_budget", "No active-time budget for review")

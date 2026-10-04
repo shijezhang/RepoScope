@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from reposcope.agent.contracts import ToolResult
+from reposcope.agent.relation_context import neighbor_summary
 from reposcope.agent.tool_results import validate_tool_result
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
@@ -170,7 +171,7 @@ class ToolExecutor:
 DESCRIPTIONS = {
     "find_symbol": "Locate an exact symbol name or file path in a fixed snapshot. Prefer this for identifiers.",
     "search_code": "Search code by a natural-language or lexical query. Results are evidence candidates, not facts.",
-    "get_neighbors": "Inspect incoming or outgoing static relationships; preserve their resolution status.",
+    "get_neighbors": "Inspect static CALLS separately from ownership/import/inheritance; not runtime proof.",
     "find_paths": "Find bounded static paths between known symbols. Reachability does not prove behavior.",
     "read_evidence": "Read complete immutable source evidence and verify its content hash.",
     "get_test_candidates": "Read the existing plan. Empty collection_required means not collected, not no tests.",
@@ -256,6 +257,14 @@ class ToolRegistry:
         known = {digest(edge.model_dump()) for edge in snapshot.relations}
         if any(digest(edge) not in known for edge in edges):
             raise RepoScopeError("invalid_tool_result", "Graph tool returned an edge outside its snapshot")
+        if name == "get_neighbors":
+            data = {
+                **data,
+                "neighbor_query": {"symbol_id": args.symbol_id, "direction": args.direction},
+                "relationship_summary": neighbor_summary(
+                    edges, args.direction, scope="returned_static_edges", edges_omitted=data.get("truncated", False)
+                ),
+            }
         ids = {args.symbol_id} if name == "get_neighbors" else {args.source_id, args.target_id}
         ids.update(edge["source_id"] for edge in edges)
         ids.update(edge["target_id"] for edge in edges)

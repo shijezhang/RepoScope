@@ -1166,7 +1166,7 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
 
 def reviewed_answer(wire):
     context = json.loads(wire["messages"][-1]["content"])
-    assert context["semantic_review"] == "source-review-v3.2-target-readiness"
+    assert context["semantic_review"] == "source-review-v3.3-coverage-gate"
     pair = context["source_pairs"][0]
     for side in ("base", "head"):
         assert any(
@@ -1287,7 +1287,7 @@ def test_review_cannot_cite_valid_but_unsupplied_source(store, investigation, mo
 
     monkeypatch.setattr(semantic_review, "prepare_review", without_evidence)
     result = AgentRuntime(store, investigation, ScriptedProvider([answer(investigation), reviewed_answer])).run()
-    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_incomplete_target"
+    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "source_coverage_blocks_revision"
     assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
 
 
@@ -1298,7 +1298,7 @@ def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, inve
 
     provider.request_bound = lambda wire: (
         100000
-        if '"semantic_review":"source-review-v3.2-target-readiness"' in wire["messages"][-1]["content"]
+        if '"semantic_review":"source-review-v3.3-coverage-gate"' in wire["messages"][-1]["content"]
         else conservative_tokens(wire)
     )
     result = AgentRuntime(store, investigation, provider).run()
@@ -1610,3 +1610,114 @@ def test_review_readiness_does_not_treat_unknown_unbound_summary_as_source_check
     rows = review_readiness(requirements, set())
     assert rows[0]["allowed_decisions"] == ["unreviewed"]
     assert rows[1]["allowed_decisions"] == ["keep", "unreviewed"]
+
+
+def test_review_gate_skips_without_reserving_model_and_is_stable_on_resume(store, investigation, monkeypatch):
+    from reposcope.agent import semantic_review
+
+    store.settings.agent_features = {"planning": False, "semantic_review": True}
+    prepare = semantic_review.prepare_review
+
+    def missing_source(*args):
+        wire, packing = prepare(*args)
+        packing["supplied_evidence_ids"] = []
+        return wire, packing
+
+    monkeypatch.setattr(semantic_review, "prepare_review", missing_source)
+    provider = ScriptedProvider([answer(investigation)])
+    runtime = AgentRuntime(store, investigation, provider)
+    result = runtime.run()
+    audit = result["metadata"]["agent"]["semantic_review"]
+    assert audit["status"] == "skipped" and audit["reason"] == "source_coverage_blocks_revision"
+    assert len(provider.calls) == 1 and runtime.journal.action(audit["action_id"]) is None
+    assert result["metadata"]["agent"]["usage"]["decisions"] == 1
+    assert result["metadata"]["agent"]["usage"]["charged_tokens"] == 150
+    assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
+    assert runtime.journal.read_artifact(runtime.run_id, audit["prepared_wire_artifact_id"])
+    assert any(t["allowed_decisions"] == ["unreviewed"] for t in audit["review_targets"])
+    restored = AgentRuntime(store, investigation, ScriptedProvider([])).run()
+    assert restored["agent_answer"] == result["agent_answer"]
+    assert restored["metadata"]["agent"]["semantic_review"] == audit
+
+
+def test_neighbor_roles_do_not_turn_container_into_caller(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    snapshot = store.snapshot(investigation["base"]["snapshot_id"])
+    order = next(s for s in snapshot.symbols if s.path == "api.py" and s.qualname == "order")
+    before = [e.model_dump() for e in snapshot.relations]
+    incoming = runtime.registry.invoke(
+        "get_neighbors",
+        {"snapshot_id": snapshot.snapshot_id, "symbol_id": order.symbol_id, "direction": "incoming"},
+        "roles-in",
+    )
+    summary = incoming.data["relationship_summary"]
+    assert summary["call_role"] == "callers" and sum(summary["call_counts"].values()) == 0
+    assert summary["non_call_counts"] == {"CONTAINS": 1}
+    assert summary["scope"] == "returned_static_edges"
+    outgoing = runtime.registry.invoke(
+        "get_neighbors",
+        {"snapshot_id": snapshot.snapshot_id, "symbol_id": order.symbol_id, "direction": "outgoing"},
+        "roles-out",
+    )
+    assert outgoing.data["relationship_summary"]["call_role"] == "callees"
+    assert outgoing.data["relationship_summary"]["call_counts"]["resolved"] == 1
+    assert [e.model_dump() for e in store.snapshot(snapshot.snapshot_id).relations] == before
+
+
+def test_graph_projection_prioritizes_calls_and_recounts_only_displayed_edges():
+    from reposcope.agent.working_context import observation_view
+
+    edges = [
+        {"source_id": f"s{i}", "target_id": "target", "relation_type": kind, "resolution": resolution}
+        for i, (kind, resolution) in enumerate(
+            [
+                ("CONTAINS", "resolved"),
+                ("IMPORTS", "resolved"),
+                ("INHERITS", "resolved"),
+                ("CALLS", "candidate"),
+                ("CALLS", "resolved"),
+            ]
+        )
+    ]
+    data = {
+        "relations": edges,
+        "truncated": False,
+        "neighbor_query": {"symbol_id": "target", "direction": "incoming"},
+        "source_evidence": [
+            {"symbol_id": sid, "evidence_id": "e-" + sid} for sid in ["target", *[e["source_id"] for e in edges]]
+        ],
+        "relationship_summary": {"call_counts": {"resolved": 99}},
+    }
+    original = copy.deepcopy(data)
+    row = {
+        "tool": "get_neighbors",
+        "arguments": {"symbol_id": "target"},
+        "result": {"status": "ok", "data": data, "artifact_id": "artifact"},
+    }
+    projected = observation_view(row)["result"]["data"]
+    assert [e["relation_type"] for e in projected["relations"]] == ["CALLS", "CALLS", "CONTAINS"]
+    summary = projected["relationship_summary"]
+    assert summary["call_counts"] == {"resolved": 1, "candidate": 1, "unknown": 0}
+    assert summary["non_call_counts"] == {"CONTAINS": 1}
+    assert summary["scope"] == "displayed_static_edges" and summary["edges_omitted"]
+    assert data == original and len(data["relations"]) == 5
+
+
+def test_empty_neighbor_artifact_read_keeps_queried_symbol_and_direction():
+    from reposcope.agent.working_context import observation_view
+
+    data = {
+        "relations": [],
+        "truncated": True,
+        "neighbor_query": {"symbol_id": "anchor", "direction": "outgoing"},
+        "source_evidence": [{"symbol_id": "anchor", "evidence_id": "e-anchor"}],
+    }
+    view = observation_view(
+        {"tool": "read_result", "arguments": {"artifact_id": "a"}, "result": {"status": "ok", "data": data}}
+    )
+    projected = view["result"]["data"]
+    assert projected["source_evidence"] == data["source_evidence"]
+    assert projected["relationship_summary"]["call_role"] == "callees"
+    assert projected["relationship_summary"]["edges_omitted"] is True
+    assert sum(projected["relationship_summary"]["call_counts"].values()) == 0
+    assert "not proof" in projected["relationship_summary"]["meaning"]

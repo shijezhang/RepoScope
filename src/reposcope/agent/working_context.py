@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from reposcope.agent.artifact_context import source_metadata_view
 from reposcope.agent.change_evidence import cached_changes
+from reposcope.agent.relation_context import neighbor_summary
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 
@@ -49,11 +50,23 @@ def observation_view(row):
         projected["context_projection"] = "bounded graph records; full result retained in artifact"
         for field, limit in (("relations", 3), ("paths", 1), ("unresolved", 2)):
             if field in data:
-                projected[field] = data[field][:limit]
+                values = data[field]
+                if field == "relations" and data.get("neighbor_query"):
+                    values = sorted(values, key=lambda edge: edge["relation_type"] != "CALLS")
+                projected[field] = values[:limit]
                 projected[field + "_returned"] = len(data[field])
                 projected[field + "_omitted_from_context"] = max(0, len(data[field]) - limit)
         selected_edges = projected.get("relations", []) + [edge for path in projected.get("paths", []) for edge in path]
         ids = {row.get("arguments", {}).get(field) for field in ("symbol_id", "source_id", "target_id")}
+        query = data.get("neighbor_query")
+        if query:
+            ids.add(query["symbol_id"])
+            projected["relationship_summary"] = neighbor_summary(
+                projected["relations"],
+                query["direction"],
+                scope="displayed_static_edges",
+                edges_omitted=data.get("truncated", False) or projected.get("relations_omitted_from_context", 0) > 0,
+            )
         ids.update(edge[field] for edge in selected_edges for field in ("source_id", "target_id"))
         refs = [ref for ref in data["source_evidence"] if ref["symbol_id"] in ids]
         projected["source_evidence"] = refs

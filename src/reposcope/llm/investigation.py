@@ -109,6 +109,7 @@ def wire_request(context, schemas, history, mode, output_tokens):
         "source-review-v3-fact-patches",
         "source-review-v3.1-exact-targets",
         "source-review-v3.2-target-readiness",
+        "source-review-v3.3-coverage-gate",
     }:
         system = (
             "Return a review patch using finish, not a rewritten answer. Check the summary (claim_id null) and "
