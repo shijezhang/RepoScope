@@ -1166,7 +1166,7 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
 
 def reviewed_answer(wire):
     context = json.loads(wire["messages"][-1]["content"])
-    assert context["semantic_review"] == "source-review-v3.1-exact-targets"
+    assert context["semantic_review"] == "source-review-v3.2-target-readiness"
     pair = context["source_pairs"][0]
     for side in ("base", "head"):
         assert any(
@@ -1287,7 +1287,7 @@ def test_review_cannot_cite_valid_but_unsupplied_source(store, investigation, mo
 
     monkeypatch.setattr(semantic_review, "prepare_review", without_evidence)
     result = AgentRuntime(store, investigation, ScriptedProvider([answer(investigation), reviewed_answer])).run()
-    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_unseen_evidence"
+    assert result["metadata"]["agent"]["semantic_review"]["reason"] == "review_incomplete_target"
     assert result["agent_answer"]["summary"] == answer(investigation)["arguments"]["summary"]
 
 
@@ -1298,7 +1298,7 @@ def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, inve
 
     provider.request_bound = lambda wire: (
         100000
-        if '"semantic_review":"source-review-v3.1-exact-targets"' in wire["messages"][-1]["content"]
+        if '"semantic_review":"source-review-v3.2-target-readiness"' in wire["messages"][-1]["content"]
         else conservative_tokens(wire)
     )
     result = AgentRuntime(store, investigation, provider).run()
@@ -1538,3 +1538,75 @@ def test_review_schema_binds_exact_targets_without_cross_request_leakage(store, 
     assert second["properties"]["checks"]["minItems"] == 3
     assert second["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1", "summary"]
     assert first["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
+
+
+def test_review_readiness_summary_uses_all_original_support_and_counterevidence(store, investigation):
+    from reposcope.agent.review_patch import review_readiness, review_requirements
+
+    draft = validate_answer(store, investigation, answer(investigation)["arguments"])
+    head = store.snapshot(investigation["head"]["snapshot_id"])
+    hid = store.evidence(head, next(s for s in head.symbols if s.qualname == "total"))
+    bid = draft["claims"][0]["evidence_ids"][0]
+    draft["claims"][0]["counterevidence_ids"] = [hid]
+    draft["claims"].append(
+        {"claim_id": "source-free", "text": "Tests not run", "status": "unknown", "evidence_ids": []}
+    )
+    requirements = review_requirements(store, investigation, draft)
+    rows = review_readiness(requirements, {bid})
+    assert rows[0]["claim_id"] is None and rows[0]["missing_sources"] == 1
+    assert rows[0]["required_sides"] == ["base", "head"]
+    assert rows[0]["allowed_decisions"] == rows[1]["allowed_decisions"] == ["unreviewed"]
+    assert rows[2]["keep_requires_facts"] is False
+    assert rows[2]["allowed_decisions"] == ["keep", "unreviewed"]
+    complete = review_readiness(requirements, {bid, hid})
+    assert all(r["allowed_decisions"] == ["keep", "replace", "unreviewed"] for r in complete)
+    assert all(r["missing_sources"] == 0 for r in complete)
+    assert rows[0]["missing_sources"] == 1  # Earlier projection remains unchanged.
+
+
+def test_review_wire_reports_omitted_original_ids_and_server_ignores_forged_readiness(
+    store, investigation, monkeypatch
+):
+    from reposcope.agent.review_evidence import ReviewSources
+    from reposcope.agent.review_patch import apply_review_patch, review_readiness, review_requirements
+    from reposcope.agent.semantic_review import prepare_review
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime.state["answer"] = validate_answer(store, investigation, answer(investigation)["arguments"])
+    draft = copy.deepcopy(runtime.state["answer"])
+    absent = draft["claims"][0]["evidence_ids"][0]
+    original_add = ReviewSources.add
+    monkeypatch.setattr(ReviewSources, "add", lambda self, eid: None if eid == absent else original_add(self, eid))
+    wire, packing = prepare_review(runtime, 12000)
+    context = json.loads(wire["messages"][-1]["content"])
+    expected = review_readiness(review_requirements(store, investigation, draft), packing["supplied_evidence_ids"])
+    assert context["review_targets"] == packing["review_targets"] == expected
+    assert context["draft"]["claims"][0]["evidence_ids"] == []
+    assert expected[0]["missing_sources"] == expected[1]["missing_sources"] == 1
+    assert expected[0]["allowed_decisions"] == ["unreviewed"]
+    payload = {
+        "checks": [
+            {"claim_id": None, "decision": "keep", "facts": []},
+            {"claim_id": "c1", "decision": "keep", "facts": []},
+        ]
+    }
+    packing["review_targets"] = [
+        {"claim_id": None, "allowed_decisions": ["keep"]},
+        {"claim_id": "c1", "allowed_decisions": ["keep"]},
+    ]
+    with pytest.raises(RepoScopeError) as exc:
+        apply_review_patch(store, investigation, draft, payload, packing)
+    assert exc.value.code == "review_incomplete_target"
+    assert draft == runtime.state["answer"]
+
+
+def test_review_readiness_does_not_treat_unknown_unbound_summary_as_source_checked():
+    from reposcope.agent.review_patch import review_readiness
+
+    requirements = [
+        {"claim_id": None, "evidence_ids": [], "required_sides": [], "keep_requires_facts": True},
+        {"claim_id": "c1", "evidence_ids": [], "required_sides": [], "keep_requires_facts": False},
+    ]
+    rows = review_readiness(requirements, set())
+    assert rows[0]["allowed_decisions"] == ["unreviewed"]
+    assert rows[1]["allowed_decisions"] == ["keep", "unreviewed"]

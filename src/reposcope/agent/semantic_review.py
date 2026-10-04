@@ -8,13 +8,13 @@ from pydantic import ValidationError
 from reposcope.agent.change_evidence import cached_changes
 from reposcope.agent.contracts import AgentAnswer
 from reposcope.agent.review_evidence import ReviewSources
-from reposcope.agent.review_patch import ReviewPatch, apply_review_patch
+from reposcope.agent.review_patch import ReviewPatch, apply_review_patch, review_readiness, review_requirements
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.models import digest
 
-REVIEW_VERSION = "source-review-v3.1-exact-targets"
+REVIEW_VERSION = "source-review-v3.2-target-readiness"
 
 
 def source_pairs(journal, report):
@@ -97,10 +97,12 @@ def prepare_review(runtime, remaining):
     target_schema["properties"]["claim_id"]["enum"] = targets
     target_schema["required"] = list(dict.fromkeys([*target_schema["required"], "claim_id"]))
     schemas = {"finish": schema}
+    requirements = review_requirements(runtime.store, report, state["answer"])
 
     def wire():
         view = deepcopy(context)
         supplied = {v["evidence_id"] for record in view.get("source_records", []) for v in record["evidence_views"]}
+        view["review_targets"] = review_readiness(requirements, supplied)
         for claim in view["draft"].get("claims", []):
             omitted = 0
             for field in ("evidence_ids", "counterevidence_ids"):
@@ -204,6 +206,7 @@ def prepare_review(runtime, remaining):
         "coverage": context["coverage"],
         "supplied_evidence_ids": sorted(allowed),
         "supplied_execution_refs": context["execution_refs"],
+        "review_targets": review_readiness(requirements, allowed),
     }
 
 
@@ -278,6 +281,7 @@ def review_answer(runtime):
         journal.settle(action_id, receipt, elapsed, "failed" if receipt.get("error_code") else "completed")
     runtime.fault("after_review_receipt")
     audit.update(coverage=packing["coverage"], supplied_evidence_ids=packing["supplied_evidence_ids"])
+    audit["review_targets"] = packing.get("review_targets", [])
     try:
         if receipt.get("error_code"):
             raise RepoScopeError(receipt["error_code"], "Review model request failed")

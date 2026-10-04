@@ -1,0 +1,181 @@
+{
+  "date": "2026-10-04",
+  "scope": "Target readiness contract and selected development probes; not formal quality",
+  "implementation_hash": "c4876867ef6aa3cee51f3cd3f306558bf54c4b41f26f3bd74acdc9de221d2c84",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 247,
+    "initial_targeted_passed": 25,
+    "ruff_check": "passed",
+    "ruff_format_files": 104,
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed"
+  },
+  "trials": {
+    "first": {
+      "implementation_hash": "a9f5b679aaa5aa5106cf8b7a1706a3b5c62ca9c439c8a60755bdbf419a0427f3",
+      "task_count": 3,
+      "readiness_followed": 3,
+      "status_counts": {
+        "completed": 3
+      },
+      "changed_answers": 0,
+      "charged_tokens": 49860,
+      "review_charged_tokens": 6065,
+      "unknown_usage": 0,
+      "citation_checks": 38,
+      "source_view_checks": 7,
+      "validated_quotes": 2
+    },
+    "compact": {
+      "implementation_hash": "c4876867ef6aa3cee51f3cd3f306558bf54c4b41f26f3bd74acdc9de221d2c84",
+      "task_count": 3,
+      "readiness_followed": 3,
+      "status_counts": {
+        "completed": 3
+      },
+      "changed_answers": 0,
+      "charged_tokens": 50226,
+      "review_charged_tokens": 6558,
+      "unknown_usage": 0,
+      "citation_checks": 36,
+      "source_view_checks": 19,
+      "validated_quotes": 10
+    }
+  },
+  "total_charged_tokens": 100086,
+  "limits": [
+    "Both prompt trials retained; fresh model candidates differ between runs.",
+    "Fixed candidate packing comparison is offline only, with no external requests.",
+    "All final answers unchanged; unreviewed and keep are not semantic quality gains.",
+    "Even the fully available fixture retains an incorrect caller relation.",
+    "Review default off; independent human, holdout and B0-B4 gates remain open."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/targeted.log",
+      "sha256": "3393fa13fc4205201d6d958b1aa44125983dada85eb6c56f2eba28951ce7cf5c"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/backend.log",
+      "sha256": "3b68f03bfb8bed112d6ca20da67f7026cf318bd524262df58ae1d797acb57be9"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/backend-compact.log",
+      "sha256": "cf0bde43e85591f0394ba2a19e897a06027ec9f823bdb53a29bb47ae597b0fb0"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/ruff-format.log",
+      "sha256": "54073445325370522f5e8514f811bc815389f5402f1e4358dc9ec12dc81a0a61"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/run.py",
+      "sha256": "f61ebc72e2ea7c8057f454d2e79a8b08ea74a903dd64b11a481d4339f2772219"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/audit.py",
+      "sha256": "e851514e5cf94511441742032509a607a16ca922b96fb13589b1fd681a0677f3"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/first-prompt.py",
+      "sha256": "58f106b4275e5e0b4d81e997bc675b3b56811323693a71ea0fdf02c68bdb834d"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/packing_compare.py",
+      "sha256": "4ae514d8036dc0c25129af3234f0085ec06feb21ac92d07474305ef1790881af"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/packing-comparison.json",
+      "sha256": "1a397761d2a4e710394b2a4c7e0a379e6320d77a0366d0e5ffd3187c6987b063"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/packing-comparison.log",
+      "sha256": "29d593de03b07a5d2747da13d6a0a46a4993a0b8b8fd90af84be29c41b46b15b"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/contract-audit.json",
+      "sha256": "c4909f0b33c9edfc2c96b306615cbf8dd190bc332f4750d410abc6285f221988"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/source-integrity.json",
+      "sha256": "d02943550fbf61ca052b5d8ad8dbbbd50ef6e12f35ebbb16457e662ba2305a19"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/case-0.log",
+      "sha256": "092e549b9f5f4a4db5af02dd31cefd339e968b080eddc5458c9c3f8df96b70c0"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/case-1.log",
+      "sha256": "8ca8fc02e628f1fc7d686593f637b2537b2cfefcbdf638527e562c28950a3f25"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-2026-10-04/case-2.log",
+      "sha256": "149b4e1f14d429b3fd526d4ce2669271d6b6b30e2298bb4b8778864c0b3a1e7d"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/run.py",
+      "sha256": "04b74e665adac8d3b95aa09e7cbd6dc4a83ced89c017fcdd2bc954e934a9fb77"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/contract-audit.json",
+      "sha256": "749040d726599978de9bb751b4d1a292442393b170d9a13ea04617275e7d23f9"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/source-integrity.json",
+      "sha256": "d5d599a51a15ee777b38c5c3c7ab4d32c3f25351660d50ce3bcd445e109a84e3"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/case-0.log",
+      "sha256": "346575e282b072a05bf99334120794355b0ac1fb569bec9fd9c1ddd4ab888f6a"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/case-1.log",
+      "sha256": "cbaa14fca733f478815614f9879d297b5915a648891fe0cc4bfb772213f638b1"
+    },
+    {
+      "path": "artifacts/agent-target-readiness-compact-2026-10-04/case-2.log",
+      "sha256": "58492258250c7ba4e7d312c51fc7ddf52a2c6956b12ce056c94b2a7f05b6ff6e"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-9590d77d6fe4490e9641cae285a646b3/result.json",
+      "sha256": "9ffe02731b27609e2163a18309b82c0763cf96bd037e1fdc56b85d2eb78159e8"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-e56daf331fb34a50b64a83183226178f/result.json",
+      "sha256": "098a1924a5f9413b39a162c804c625f9760f31fa4a8b04fe76795ca78496359e"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-70f6a6080c204cc8b906e45a19e7073a/result.json",
+      "sha256": "014559518857a7fb71fbf3316169ecadf1a8e34fa0ec15770a304f3e5fd2fcdd"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-6d8a21eecdd147a9816bcbe50f7db018/result.json",
+      "sha256": "f1895ca2e520a4953ef172ead5647e7f1a2a8e666d66780301b825f803a2439b"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-73988e542b474abfb290cfd960d92b0b/result.json",
+      "sha256": "af78af45b8efccc9ba4cbe96be6e4e94d41643b819c5dd03fd1208be93f3c9f1"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-b4a9aada7d924d9d99d7e66dd1fa62be/result.json",
+      "sha256": "af371b79f03877a8ea70c87c62503595d84c567fde84b7c36e1d6ac8a799b1f3"
+    },
+    {
+      "path": "benchmarks/agent/target-readiness-2026-10-04/protocol.json",
+      "sha256": "6126f65374d35d32bf405298c46a79ecaf97a6dfc8f1668ada5acbe71db64f31"
+    },
+    {
+      "path": "benchmarks/agent/target-readiness-compact-2026-10-04/protocol.json",
+      "sha256": "510f9cbc3b92f43e9f82512fb81b3d62ec1718817d7335cfd341a23aa832a6aa"
+    },
+    {
+      "path": "benchmarks/results/agent-target-readiness-2026-10-04.json",
+      "sha256": "a02e0320cd87783d4123079a8e76fa0efb2252d034c1c8d0767b134a9012be69"
+    }
+  ]
+}
