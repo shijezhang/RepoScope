@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected structured relation-reference development probes; not full30 or formal quality proof",
+  "baseline_commit": "a609613",
+  "implementation_hash": "c5e22eddaa3771fcac6fd9d305c1cf8df06d2e6898c734df8186a74420e107db",
+  "prompt_version": "investigation-v14-relation-references",
+  "review_version": "source-review-v3.3-coverage-gate",
+  "task_ids": [
+    "click-02",
+    "fixture-06",
+    "fixture-02"
+  ],
+  "tasks_hash": "1c841518729eb4da39e0c8a5b5373164c035b73003003e8e92ff387546f8b96d",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "max_total_reserved_tokens": 72000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "Only an observed successful get_neighbors CALLS edge in the same run may support an explicit relation reference.",
+    "Server derives query, snapshots, endpoints and resolution; references never validate prose or runtime truth.",
+    "Projected relation_ref uses original artifact edge indices, not display indices.",
+    "Unreferenced structural prose remains unverified; source review stays default off.",
+    "No target tests, no reference answers, no splice into original full30; preserve failures and unknown response reservations.",
+    "Recovery budget analysis is offline; no extra recovery requests or relaxed answer reserve in this revision."
+  ]
+}

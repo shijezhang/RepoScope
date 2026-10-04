@@ -8,6 +8,7 @@ from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, n
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.llm.messages import compact_json
+from reposcope.models import digest
 
 
 def observation_view(row):
@@ -73,6 +74,13 @@ def observation_view(row):
         refs = [ref for ref in data["source_evidence"] if ref["symbol_id"] in ids]
         if query:
             projected["call_neighbors"] = call_neighbors(projected["relations"], query, refs)
+            if result.get("artifact_id"):
+                indices = {digest(edge): i for i, edge in enumerate(data["relations"])}
+                for neighbor in projected["call_neighbors"]:
+                    neighbor["relation_ref"] = {
+                        "artifact_id": result["artifact_id"],
+                        "edge_index": indices[digest(projected["relations"][neighbor["edge_index"]])],
+                    }
         projected["source_evidence"] = refs
         projected["source_evidence_omitted_from_context"] = len(data["source_evidence"]) - len(refs)
         projected["evidence_ids"] = list(
@@ -103,6 +111,25 @@ def observation_view(row):
 
 
 def prepare_context(report, state, provider, schemas, remaining, journal):
+    schemas = deepcopy(schemas)
+    if "finish" in schemas and "InvestigationClaim" in schemas["finish"].get("$defs", {}):
+        definitions = schemas["finish"]["$defs"]
+        properties = definitions["InvestigationClaim"]["properties"]
+        relation_available = any(
+            row["tool"] == "get_neighbors"
+            and row["result"]["status"] in {"ok", "cached"}
+            and isinstance(row["result"].get("data"), dict)
+            and any(e["relation_type"] == "CALLS" for e in row["result"]["data"].get("relations", []))
+            for row in state.get("history", [])
+        )
+        if not relation_available:
+            properties.pop("relation_refs", None)
+            properties["kind"]["enum"] = [k for k in properties["kind"]["enum"] if k != "relation"]
+            definitions.pop("RelationReference", None)
+        else:
+            properties["relation_refs"]["description"] = (
+                "For static CALLS claims use kind=relation and copy displayed relation_ref. No absence/runtime proof."
+            )
     request_bound = getattr(provider, "request_bound", conservative_tokens)
     counting_mode = getattr(getattr(provider, "token_budget", None), "binding", {}).get(
         "mode", "utf8-conservative-upper-bound"
@@ -486,6 +513,8 @@ def retained_call_observation(row):
     if not query or "source_evidence" not in data or not result.get("artifact_id"):
         return None
     neighbors = call_neighbors(data["relations"], query, data["source_evidence"])
+    for neighbor in neighbors:
+        neighbor["relation_ref"] = {"artifact_id": result["artifact_id"], "edge_index": neighbor["edge_index"]}
     unresolved = []
     for diagnostic in data.get("unresolved", []):
         if len(compact_json(unresolved + [diagnostic]).encode()) <= 1600:

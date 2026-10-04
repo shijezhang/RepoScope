@@ -1,6 +1,7 @@
 """Deterministic reference checks, deliberately distinct from semantic review."""
 
 from reposcope.agent.contracts import AgentAnswer, InvestigationPlan
+from reposcope.agent.relation_references import relation_observation
 from reposcope.config import RepoScopeError
 from reposcope.models import digest
 
@@ -45,9 +46,17 @@ def validate_answer(store, report, answer):
     claim_ids = [claim.claim_id for claim in answer.claims]
     if len(claim_ids) != len(set(claim_ids)):
         raise RepoScopeError("invalid_answer", "Claim identifiers must be unique")
+    relations = []
     for claim in answer.claims:
+        if claim.kind == "relation" and not claim.relation_refs:
+            raise RepoScopeError("invalid_relation_reference", "Relation claims require an observed CALLS reference")
+        for reference in claim.relation_refs:
+            relations.append({"claim_id": claim.claim_id, **relation_observation(store, report, reference)})
         if claim.status != "unknown" and not (
-            claim.evidence_ids or claim.execution_refs or (claim.kind == "behavioral" and answer.execution_refs)
+            claim.evidence_ids
+            or claim.relation_refs
+            or claim.execution_refs
+            or (claim.kind == "behavioral" and answer.execution_refs)
         ):
             raise RepoScopeError(
                 "invalid_answer", "An inferred claim requires source evidence_ids or actual execution_refs"
@@ -75,6 +84,8 @@ def validate_answer(store, report, answer):
     return {
         **answer.model_dump(),
         "execution_observations": observations,
+        "relation_observations": relations,
+        "relation_validation": "passed_for_declared_references" if relations else "not_requested",
         "reference_validation": "passed",
         "semantic_validation": "not_independently_reviewed",
         "limitations": list(report.get("limitations", [])),

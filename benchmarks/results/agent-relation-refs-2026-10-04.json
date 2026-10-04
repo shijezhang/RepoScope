@@ -1,0 +1,276 @@
+{
+  "scope": "Three selected structured relation-reference development probes; not full30 or formal quality proof",
+  "implementation_hash": "c5e22eddaa3771fcac6fd9d305c1cf8df06d2e6898c734df8186a74420e107db",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 3,
+  "charged_tokens": 49088,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "skipped": 1,
+    "completed": 2
+  },
+  "review_model_calls": 2,
+  "review_charged_tokens": 4960,
+  "answer_changes": 0,
+  "declared_relation_checks": 2,
+  "unresolved_line_checks": 20,
+  "citation_checks": 26,
+  "neighbor_binding_checks": 8,
+  "displayed_named_neighbors": 4,
+  "rows": [
+    {
+      "task_id": "click-02",
+      "run_id": "6caf57be803b48ae8da7a60384d518cf",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14983,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "a5f1f239b82f5bd747e7f2266bbf02c6f1a63d8e1f156840632f592f640408b1"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "52497b7d8c7441a6a883b06be2d9f7f7",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17258,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2529,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "2db50a3a6bdfa3638c3a373e93b77c23c255aa55964cc3764766ee2cbbeadd30"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "c8a781668c5440159e28059c75b6a119",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16847,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2431,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "4abc1c5a2e1926cccdfb1e5885e2fdeaf2b8c6fe5447dc41cdc8d008cd5f6e88"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-5870aca40f7641388ca51363a6f05f10/result.json",
+      "sha256": "f894e79c1f0bafeb9721c3b5230ff8a59a73bc744535c8bc75951a0ee4905d9d"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-ca272d6250b04ff9a59e31b5b5f59fae/result.json",
+      "sha256": "299271ac1ea100987894bf20c3328b1acdb3b0f9f3e9645929bed8a0f406be98"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-2dadf0456b99483e90b30531ff4fe048/result.json",
+      "sha256": "db31376e727e53b3322cd840cb8601d942ae5ace8fc0ea3bf1f7141332cddd2c"
+    }
+  ],
+  "semantic_review_kind": "AI-assisted source inspection; not independent human gold",
+  "semantic_observations": [
+    {
+      "task_id": "click-02",
+      "relation_adoption": "not_requested; no CALLS query observed",
+      "observed": "Read Parameter.value_from_envvar source and describes nargs != 1 call.",
+      "remaining": [
+        "Other caller and Head source not fully inspected.",
+        "multiple behavior remains a hypothesis beyond inspected caller body."
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "relation_adoption": "one declared relation, validated",
+      "observed": "Base old_order -> legacy ref uses original artifact index 2 and survives review.",
+      "remaining": [
+        "Relation ref does not establish all return-value changes or negative-input behavior.",
+        "Other callers and inheritance behavior remain insufficiently investigated."
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "relation_adoption": "one declared relation, validated",
+      "observed": "Base old_order -> legacy ref uses original artifact index 2 and survives review.",
+      "remaining": [
+        "Summary says plugin is unaffected because literal target is total; api module still imports removed legacy, so this conclusion ignores module-loading risk.",
+        "CALLS identity validation does not validate attached failure/behavioral wording."
+      ]
+    }
+  ],
+  "declared_relations": [
+    {
+      "task_id": "fixture-06",
+      "claim_id": "C3",
+      "artifact_id": "a79f67bf118cd9902426b690ca2953029a90308d2dc4db8a368941f845bf37fb",
+      "edge_index": 2,
+      "snapshot_id": "53e7dde5766f563c9cc1d518ced8c59c8d98eadc0ba5ecb3841c6f5bb8f7acb7",
+      "sides": [
+        "base"
+      ],
+      "query_symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+      "direction": "incoming",
+      "caller": {
+        "symbol_id": "85f36489b1bcfd9fbe6b15b21f48166428a80a56ace1a882cafa6ab350828cfb",
+        "label": "api.py:old_order"
+      },
+      "callee": {
+        "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+        "label": "calc.py:legacy"
+      },
+      "resolution": "resolved",
+      "meaning": "Observed static CALLS only; does not validate claim text, runtime behavior or absence of other callers."
+    },
+    {
+      "task_id": "fixture-02",
+      "claim_id": "C2",
+      "artifact_id": "34e390a0cf135c50ffc59d2e6466bcf87d272414ba9ada050691f47ba9e613b1",
+      "edge_index": 2,
+      "snapshot_id": "2042ded48b08b200804a470adb58d351fb3111ce648d680aeb2509bbc7239fb3",
+      "sides": [
+        "base"
+      ],
+      "query_symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+      "direction": "incoming",
+      "caller": {
+        "symbol_id": "dc48d041203aa575efa2004b007ec182a095c333bf23bb2219ad85c9f50b6382",
+        "label": "api.py:old_order"
+      },
+      "callee": {
+        "symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+        "label": "calc.py:legacy"
+      },
+      "resolution": "resolved",
+      "meaning": "Observed static CALLS only; does not validate claim text, runtime behavior or absence of other callers."
+    }
+  ],
+  "recovery_budget_analysis": {
+    "scope": "Copied historical pre-finish input; existing wire protocol and 256 output tokens; no new observation cost included",
+    "external_requests": 0,
+    "original_stores_modified": false,
+    "rows": [
+      {
+        "task_id": "click-02",
+        "remaining_tokens": 12894,
+        "current_answer_upper_bound": 11015,
+        "minimal_lookup_request_upper_bound": 4500,
+        "combined_upper_bound": 15515,
+        "fits_preserving_answer_reserve": false
+      },
+      {
+        "task_id": "fixture-06",
+        "remaining_tokens": 12469,
+        "current_answer_upper_bound": 11262,
+        "minimal_lookup_request_upper_bound": 4445,
+        "combined_upper_bound": 15707,
+        "fits_preserving_answer_reserve": false
+      }
+    ]
+  },
+  "source_observation_anchors": [
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d"
+    },
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "162ffb706e6f1bd1621e77184b8e727b8cc329d358f60157ebd0b18a177167ab"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "f4e2e9ce06e2445e0955257df5ceb79c1c3572ccd10b28e4288d2f476770dbc2"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    }
+  ]
+}

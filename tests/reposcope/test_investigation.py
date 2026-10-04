@@ -2053,3 +2053,138 @@ def test_unresolved_projection_keeps_whole_units_and_only_displayed_citations():
     row["result"]["data"]["unresolved"][0]["source_excerpt"]["source"] = "x" * 3000
     compact = retained_call_observation(row)["result"]["data"]
     assert compact["unresolved"] == units[1:3] and compact["unresolved_omitted"] == 2
+
+
+def observed_call_fixture(store, investigation):
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime._plan()
+    snap = store.snapshot(investigation["base"]["snapshot_id"])
+    total = next(s for s in snap.symbols if s.qualname == "total")
+    args = {"snapshot_id": snap.snapshot_id, "symbol_id": total.symbol_id}
+    result = runtime.registry.invoke("get_neighbors", args, "observed").model_dump()
+    result["artifact_id"] = runtime.journal.artifact(runtime.run_id, result["data"])
+    runtime.save(history=[{"call_id": "observed", "tool": "get_neighbors", "arguments": args, "result": result}])
+    index = next(i for i, e in enumerate(result["data"]["relations"]) if e["relation_type"] == "CALLS")
+    ref = {"artifact_id": result["artifact_id"], "edge_index": index}
+    payload = {
+        "summary": "One observed static call",
+        "claims": [{"claim_id": "c1", "text": "order calls total in Base", "kind": "relation", "relation_refs": [ref]}],
+    }
+    return runtime, result, ref, payload
+
+
+def test_relation_reference_binds_observed_edge_and_survives_review(store, investigation):
+    from reposcope.agent.review_patch import apply_review_patch, review_requirements
+
+    runtime, result, ref, payload = observed_call_fixture(store, investigation)
+    answer_value = validate_answer(store, investigation, payload)
+    row = answer_value["relation_observations"][0]
+    assert row["caller"]["label"] == "api.py:order" and row["callee"]["label"] == "calc.py:total"
+    assert row["snapshot_id"] == investigation["base"]["snapshot_id"] and row["direction"] == "incoming"
+    assert row["resolution"] == "resolved" and row["edge_index"] == ref["edge_index"]
+    assert answer_value["relation_validation"] == "passed_for_declared_references"
+    assert answer_value["semantic_validation"] == "not_independently_reviewed"
+    assert review_requirements(store, investigation, answer_value)
+    patch = {
+        "checks": [
+            {"claim_id": None, "decision": "unreviewed", "facts": []},
+            {"claim_id": "c1", "decision": "keep", "facts": []},
+        ]
+    }
+    revised, _ = apply_review_patch(store, investigation, answer_value, patch, {"supplied_evidence_ids": []})
+    assert revised["relation_observations"] == answer_value["relation_observations"]
+
+
+def test_relation_reference_rejects_noncall_wrong_index_and_missing_receipt(store, investigation):
+    runtime, result, ref, payload = observed_call_fixture(store, investigation)
+    bad = copy.deepcopy(payload)
+    bad["claims"][0]["relation_refs"][0]["edge_index"] = 49
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, investigation, bad)
+    noncall = next(i for i, e in enumerate(result["data"]["relations"]) if e["relation_type"] != "CALLS")
+    bad["claims"][0]["relation_refs"][0]["edge_index"] = noncall
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, investigation, bad)
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, {**investigation, "run_id": "another-run"}, payload)
+    history = copy.deepcopy(runtime.state["history"])
+    history[0]["result"]["status"] = "error"
+    runtime.save(history=history)
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, investigation, payload)
+    missing = copy.deepcopy(payload)
+    missing["claims"][0]["relation_refs"] = []
+    with pytest.raises(RepoScopeError, match="require"):
+        validate_answer(store, investigation, missing)
+
+
+def test_relation_reference_rejects_artifact_tampering_and_query_reversal(store, investigation):
+    runtime, result, ref, payload = observed_call_fixture(store, investigation)
+    changed = copy.deepcopy(result["data"])
+    changed["neighbor_query"]["direction"] = "outgoing"
+    aid = runtime.journal.artifact(runtime.run_id, changed)
+    row = copy.deepcopy(runtime.state["history"][0])
+    row["result"].update(data=changed, artifact_id=aid)
+    # A forged but internally hashed query must also match its receipt arguments.
+    runtime.save(history=[row])
+    payload["claims"][0]["relation_refs"][0]["artifact_id"] = aid
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, investigation, payload)
+    with store.connect() as db:
+        db.execute(
+            "UPDATE agent_artifacts SET data=? WHERE run_id=? AND artifact_id=?",
+            (json.dumps(changed), runtime.run_id, ref["artifact_id"]),
+        )
+    runtime.save(history=[{"tool": "get_neighbors", "arguments": row["arguments"], "result": result}])
+    payload["claims"][0]["relation_refs"] = [ref]
+    with pytest.raises(RepoScopeError, match="observed CALLS"):
+        validate_answer(store, investigation, payload)
+
+
+def test_relation_refs_use_original_indices_after_projection_and_in_model_roundtrip(store, investigation):
+    from reposcope.agent.working_context import observation_view, retained_call_observation
+
+    runtime, result, ref, payload = observed_call_fixture(store, investigation)
+    row = runtime.state["history"][0]
+    for projected in (observation_view(row), retained_call_observation(row)):
+        assert projected["result"]["data"]["call_neighbors"][0]["relation_ref"] == ref
+    # A fresh run exercises the actual journal/codec/finish boundary, not just the validator.
+    store.settings.agent_budget = {"tokens": 24000}
+    run_id = store.enqueue("analysis", {"relation_roundtrip": True})
+    report = copy.deepcopy(investigation)
+    report["run_id"] = run_id
+    store.update(run_id, "analyzing", result=report)
+
+    def finish(wire):
+        context = json.loads(wire["messages"][-1]["content"])
+        named = context["history"][-1]["result"]["data"]["call_neighbors"][0]
+        assert named["relation_ref"]["artifact_id"].startswith("A")
+        assert context["reference_types"]["A"] == "stored result"
+        value = copy.deepcopy(payload)
+        value["claims"][0]["relation_refs"] = [named["relation_ref"]]
+        return {"tool": "finish", "arguments": value, "summary": "Cite observed call"}
+
+    provider = ScriptedProvider(
+        [{"tool": "get_neighbors", "arguments": row["arguments"], "summary": "Read callers"}, finish]
+    )
+    output = AgentRuntime(store, report, provider).run()
+    assert "relation_observations" in output["agent_answer"], output["metadata"]["agent"]
+    assert output["agent_answer"]["relation_observations"][0]["caller"]["label"] == "api.py:order"
+    assert output["metadata"]["agent"]["completion_reason"] == "model_finished"
+
+
+def test_relation_reference_cannot_promote_candidate_resolution(store, investigation, git_repo):
+    from pydantic import ValidationError
+
+    repo, commit, _ = git_repo
+    sha = commit({"calc.py": "def deco(f):\n    return f\n@deco\ndef total(x):\n    return x\n"})
+    snapshot = build_snapshot(store, repo, sha)
+    report = analyze(store, repo, snapshot, snapshot, investigation["run_id"])
+    store.update(investigation["run_id"], "analyzing", result=report)
+    _, _, _, payload = observed_call_fixture(store, report)
+    result = validate_answer(store, report, payload)
+    assert result["relation_observations"][0]["resolution"] == "candidate"
+    assert result["relation_observations"][0]["sides"] == ["base", "head"]
+    payload["claims"][0]["relation_refs"][0]["resolution"] = "resolved"
+    with pytest.raises(ValidationError):
+        validate_answer(store, report, payload)
