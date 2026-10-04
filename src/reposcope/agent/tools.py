@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from reposcope.agent.contracts import ToolResult
-from reposcope.agent.relation_context import call_neighbors, neighbor_summary
+from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, neighbor_summary, unresolved_source
 from reposcope.agent.tool_results import validate_tool_result
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
@@ -296,6 +296,12 @@ class ToolRegistry:
                     "snapshot_id": args.snapshot_id,
                     "symbol_id": args.symbol_id,
                     "direction": args.direction,
+                    "label": symbols[args.symbol_id].path + ":" + (symbols[args.symbol_id].qualname or "<module>"),
+                    "sides": [
+                        side
+                        for side in ("base", "head")
+                        if args.snapshot_id == self.executor.report[side]["snapshot_id"]
+                    ],
                 },
                 "relationship_summary": neighbor_summary(
                     edges, args.direction, scope="returned_static_edges", edges_omitted=data.get("truncated", False)
@@ -331,7 +337,9 @@ class ToolRegistry:
             "evidence_ids": [row["evidence_id"] for row in source_refs],
             "evidence_ids_total": len(ids),
             "evidence_ids_truncated": len(ids) > len(selected),
-            "unresolved": unknowns[:20],
+            "unresolved": [unresolved_source(self.executor.store, snapshot, row) for row in unknowns[:20]],
+            "unresolved_scope": UNRESOLVED_SCOPE,
+            "unresolved_source_scope": "One complete source line per excerpt; statement and surrounding body may be omitted.",
             "unresolved_total": len(unknowns),
             "unresolved_truncated": len(unknowns) > 20,
             "snapshot_unresolved_count": len(snapshot.unresolved),

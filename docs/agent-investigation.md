@@ -10,7 +10,7 @@
 
 当前审查版本 `source-review-v3.3-coverage-gate` 沿用 claim 优先装箱、精确目标与可审状态。若实际正文覆盖使整份补丁无法替换，发送前记录 `skipped/source_coverage_blocks_revision`，保留准备输入和原答案，不新增模型 action。已有 reserved/settled 动作先核对，不改称跳过或重发。`source_records.evidence_views`、版本和原引用保护继续有效，可审与跳过都不是语义正确，默认关闭。
 
-`get_neighbors` 的 `relationship_summary` 将 CALLS 与非调用边分开，incoming/outgoing 分别说明调用方/被调用方方向；投影计数仅描述实际显示的边，静态图未找到不代表运行时不存在。`call_neighbors` 进一步提供 CALLS 邻居的名称、现有证据引用和对应边索引；裁剪后重新生成，candidate 不升级、缺失引用明确标注。repo_map、搜索和实体记忆仅用于导航。当前调查版本为 `investigation-v12-query-recovery`，parser 不变。跨快照符号错误附带真实绑定和查找建议，仍拒绝错配；较早邻居结果放不下时尝试紧凑保留，索引明确指向原 artifact。验证及剩余语义问题见 [查询恢复报告](agent-query-recovery-2026-10-04.md)。
+`get_neighbors` 的 `relationship_summary` 将 CALLS 与非调用边分开，incoming/outgoing 分别说明调用方/被调用方方向；投影计数仅描述实际显示的边，静态图未找到不代表运行时不存在。`call_neighbors` 进一步提供 CALLS 邻居的名称、现有证据引用和对应边索引；裁剪后重新生成，candidate 不升级、缺失引用明确标注。repo_map、搜索和实体记忆仅用于导航。当前调查版本为 `investigation-v13-relation-source-scope`，parser 不变。跨快照符号错误附带真实绑定和查找建议，仍拒绝错配；较早邻居结果放不下时尝试紧凑保留，索引明确指向原 artifact。查询同时显示实际符号名称和版本；未解析诊断附完整源码行，明确不是查询对象的调用方清单。紧凑观察在 1,600 bytes 内保留最多两条完整诊断，否则明确省略。验证及剩余语义问题见 [查询范围报告](agent-relation-scope-2026-10-04.md)。
 
 ```bash
 uv sync --frozen --extra agent --extra dev

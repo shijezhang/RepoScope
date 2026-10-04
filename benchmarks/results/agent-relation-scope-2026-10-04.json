@@ -1,0 +1,435 @@
+{
+  "scope": "Three selected query-scope and unresolved-source probes; not full30 or formal quality proof",
+  "implementation_hash": "27efb6c4aa6d6348eb82e128e4fa56fc3077b9c85e827b458157c380bb29a304",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 3,
+  "charged_tokens": 50910,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "completed": 3
+  },
+  "review_model_calls": 3,
+  "review_charged_tokens": 7627,
+  "answer_changes": 0,
+  "unresolved_line_checks": 34,
+  "citation_checks": 28,
+  "neighbor_binding_checks": 12,
+  "displayed_named_neighbors": 4,
+  "rows": [
+    {
+      "task_id": "click-02",
+      "run_id": "9b05a6b6a322450ba2a8fc6434250ad3",
+      "symbol_error_diagnostics": [
+        {
+          "snapshot_id": "e9e8d991bc15e90473d55715db1bd598d201ea396e5e52832f5878e7a3e4357d",
+          "symbol_bindings": [
+            {
+              "field": "symbol_id",
+              "symbol_id": "44fe1d5a72b3268b621d69b36cd6a3e4a5e3b68fe220dd2daa3d3d5a9dac05f6",
+              "snapshot_id": "4bba67602948e292380c169a84a8f0b37dab32e15d29455a8d539b062081233c",
+              "path": "src/click/types.py",
+              "qualname": "ParamType.split_envvar_value",
+              "lookup": {
+                "tool": "find_symbol",
+                "arguments": {
+                  "snapshot_id": "e9e8d991bc15e90473d55715db1bd598d201ea396e5e52832f5878e7a3e4357d",
+                  "query": "ParamType.split_envvar_value"
+                }
+              }
+            }
+          ],
+          "meaning": "Query rejected. Use each symbol's own snapshot; find_symbol can locate candidates in the requested version. No counterpart is assumed, including for deleted symbols."
+        }
+      ],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16593,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2300,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "b41fa8cb85270207eac630d96bca169c3bdfa50cc8932d5cfa42e131f7241e84"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "fe0cf320aca84517bdfd367c804e54f8",
+      "symbol_error_diagnostics": [
+        {
+          "snapshot_id": "1813cbaeb44904369472aa1cc5065443957b6a8e8e1057474444131a6a79b1bc",
+          "symbol_bindings": [
+            {
+              "field": "symbol_id",
+              "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+              "snapshot_id": "53e7dde5766f563c9cc1d518ced8c59c8d98eadc0ba5ecb3841c6f5bb8f7acb7",
+              "path": "calc.py",
+              "qualname": "legacy",
+              "lookup": {
+                "tool": "find_symbol",
+                "arguments": {
+                  "snapshot_id": "1813cbaeb44904369472aa1cc5065443957b6a8e8e1057474444131a6a79b1bc",
+                  "query": "legacy"
+                }
+              }
+            }
+          ],
+          "meaning": "Query rejected. Use each symbol's own snapshot; find_symbol can locate candidates in the requested version. No counterpart is assumed, including for deleted symbols."
+        }
+      ],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17248,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2592,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "13edfac759ad9a75d8d5b07835c22ecd0807a0c2d61461e9e0162a76d63bf443"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "a4bdb219366d4480bc4cb313068ab341",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17069,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2735,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "4dd8b7ce08e948793abe781cd0ef17edf25ac425d726553b44ecfeacceb25613"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-a2a653e796a546d9ae3afa5efc63f59f/result.json",
+      "sha256": "6f04d2f26cec4222ee8a671cc2f43b76f7ccdb1d3f2a44f64584eeda10d70c04"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-9f9616507f984c789c9ef41c5da35697/result.json",
+      "sha256": "4921ec8b24608c315aac0debc34ffaa635b7678175bb3c4c072437e05276df95"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-2f3f43f969a94014b463db13d682791c/result.json",
+      "sha256": "5f687b67bca96757048c59126b5d5452212041494ba56fab44298ecc281a5af4"
+    }
+  ],
+  "semantic_review_kind": "AI-assisted fixed-source inspection; not independent human gold",
+  "semantic_observations": [
+    {
+      "task_id": "click-02",
+      "observed": "Answer distinguishes successful Base query with zero static CALLS from rejected Head query.",
+      "remaining": [
+        "Head find_symbol suggestion was visible but not executed.",
+        "No callers identified; previous run had found candidate callers via search."
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "observed": "Base old_order -> legacy retained; Head symbol mismatch correctly described.",
+      "remaining": [
+        "Claim that return values change for ALL inputs is false. For value=-2, both total(-2) and total(-1) return 0 by source reasoning, not execution.",
+        "Special.price claim still relies on navigation evidence without a sufficient caller-source examination."
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "observed": "Cites literal getattr(calc, \"total\") source line; no longer infers legacy from that literal attribute.",
+      "remaining": [
+        "Literal attribute identity is not a statically resolved runtime target.",
+        "Retained import and module-loading failure impact remain insufficiently explained."
+      ]
+    }
+  ],
+  "invalid_symbol_count": 2,
+  "live_diagnostic_delivery_verified": true,
+  "successful_live_error_recoveries": 0,
+  "retained_observation_checks": 3,
+  "source_observation_anchors": [
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d"
+    },
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "162ffb706e6f1bd1621e77184b8e727b8cc329d358f60157ebd0b18a177167ab"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "f4e2e9ce06e2445e0955257df5ceb79c1c3572ccd10b28e4288d2f476770dbc2"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    }
+  ],
+  "actual_neighbor_queries": [
+    {
+      "task_id": "click-02",
+      "arguments": {
+        "snapshot_id": "4bba67602948e292380c169a84a8f0b37dab32e15d29455a8d539b062081233c",
+        "symbol_id": "44fe1d5a72b3268b621d69b36cd6a3e4a5e3b68fe220dd2daa3d3d5a9dac05f6",
+        "direction": "incoming"
+      },
+      "status": "ok",
+      "neighbor_query": {
+        "snapshot_id": "4bba67602948e292380c169a84a8f0b37dab32e15d29455a8d539b062081233c",
+        "symbol_id": "44fe1d5a72b3268b621d69b36cd6a3e4a5e3b68fe220dd2daa3d3d5a9dac05f6",
+        "direction": "incoming",
+        "label": "src/click/types.py:ParamType.split_envvar_value",
+        "sides": [
+          "base"
+        ]
+      }
+    },
+    {
+      "task_id": "click-02",
+      "arguments": {
+        "snapshot_id": "e9e8d991bc15e90473d55715db1bd598d201ea396e5e52832f5878e7a3e4357d",
+        "symbol_id": "44fe1d5a72b3268b621d69b36cd6a3e4a5e3b68fe220dd2daa3d3d5a9dac05f6",
+        "direction": "incoming"
+      },
+      "status": "error"
+    },
+    {
+      "task_id": "fixture-06",
+      "arguments": {
+        "snapshot_id": "53e7dde5766f563c9cc1d518ced8c59c8d98eadc0ba5ecb3841c6f5bb8f7acb7",
+        "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+        "direction": "incoming"
+      },
+      "status": "ok",
+      "neighbor_query": {
+        "snapshot_id": "53e7dde5766f563c9cc1d518ced8c59c8d98eadc0ba5ecb3841c6f5bb8f7acb7",
+        "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+        "direction": "incoming",
+        "label": "calc.py:legacy",
+        "sides": [
+          "base"
+        ]
+      }
+    },
+    {
+      "task_id": "fixture-06",
+      "arguments": {
+        "snapshot_id": "1813cbaeb44904369472aa1cc5065443957b6a8e8e1057474444131a6a79b1bc",
+        "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+        "direction": "incoming"
+      },
+      "status": "error"
+    },
+    {
+      "task_id": "fixture-02",
+      "arguments": {
+        "snapshot_id": "2042ded48b08b200804a470adb58d351fb3111ce648d680aeb2509bbc7239fb3",
+        "symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+        "direction": "incoming"
+      },
+      "status": "ok",
+      "neighbor_query": {
+        "snapshot_id": "2042ded48b08b200804a470adb58d351fb3111ce648d680aeb2509bbc7239fb3",
+        "symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+        "direction": "incoming",
+        "label": "calc.py:legacy",
+        "sides": [
+          "base"
+        ]
+      }
+    }
+  ],
+  "final_requests": [
+    {
+      "task_id": "click-02",
+      "wire_artifact_id": "25e4cee512ecd98d79ed7df68929edfc86dcaf19e8ed50bb3f329a724631104a",
+      "budget": {
+        "remaining_tokens": 12894,
+        "request_upper_bound": 11015,
+        "answer_reserve_bound": 11015,
+        "next_model_charge_estimate": 3702,
+        "headroom_finalization": true
+      },
+      "visible_error_diagnostics": [
+        {
+          "snapshot_id": "V2",
+          "symbol_bindings": [
+            {
+              "field": "symbol_id",
+              "symbol_id": "S9",
+              "snapshot_id": "V1",
+              "path": "src/click/types.py",
+              "qualname": "ParamType.split_envvar_value",
+              "lookup": {
+                "tool": "find_symbol",
+                "arguments": {
+                  "snapshot_id": "V2",
+                  "query": "ParamType.split_envvar_value"
+                }
+              }
+            }
+          ],
+          "meaning": "Query rejected. Use each symbol's own snapshot; find_symbol can locate candidates in the requested version. No counterpart is assumed, including for deleted symbols."
+        }
+      ],
+      "query_views": [
+        {
+          "snapshot_id": "V1",
+          "symbol_id": "S9",
+          "direction": "incoming",
+          "label": "src/click/types.py:ParamType.split_envvar_value",
+          "sides": [
+            "base"
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "wire_artifact_id": "f1df183a05350a002fd07dfcc214010503444154704adee7d517510b33f1d953",
+      "budget": {
+        "remaining_tokens": 12469,
+        "request_upper_bound": 10729,
+        "answer_reserve_bound": 10729,
+        "next_model_charge_estimate": 3844,
+        "headroom_finalization": true
+      },
+      "visible_error_diagnostics": [
+        {
+          "snapshot_id": "V2",
+          "symbol_bindings": [
+            {
+              "field": "symbol_id",
+              "symbol_id": "S9",
+              "snapshot_id": "V1",
+              "path": "calc.py",
+              "qualname": "legacy",
+              "lookup": {
+                "tool": "find_symbol",
+                "arguments": {
+                  "snapshot_id": "V2",
+                  "query": "legacy"
+                }
+              }
+            }
+          ],
+          "meaning": "Query rejected. Use each symbol's own snapshot; find_symbol can locate candidates in the requested version. No counterpart is assumed, including for deleted symbols."
+        }
+      ],
+      "query_views": [
+        {
+          "snapshot_id": "V1",
+          "symbol_id": "S9",
+          "direction": "incoming",
+          "label": "calc.py:legacy",
+          "sides": [
+            "base"
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "wire_artifact_id": "de51a300e9f0642963b223d3cd0be0efad6ac7be2e897c2296e7f7360174b366",
+      "budget": {
+        "remaining_tokens": 12797,
+        "request_upper_bound": 10571,
+        "answer_reserve_bound": 10571,
+        "next_model_charge_estimate": 3735,
+        "headroom_finalization": true
+      },
+      "visible_error_diagnostics": [],
+      "query_views": [
+        {
+          "snapshot_id": "V1",
+          "symbol_id": "S9",
+          "direction": "incoming",
+          "label": "calc.py:legacy",
+          "sides": [
+            "base"
+          ]
+        }
+      ]
+    }
+  ]
+}

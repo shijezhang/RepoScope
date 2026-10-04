@@ -4,9 +4,10 @@ from copy import deepcopy
 
 from reposcope.agent.artifact_context import source_metadata_view
 from reposcope.agent.change_evidence import cached_changes
-from reposcope.agent.relation_context import call_neighbors, neighbor_summary
+from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, neighbor_summary
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
+from reposcope.llm.messages import compact_json
 
 
 def observation_view(row):
@@ -74,7 +75,12 @@ def observation_view(row):
             projected["call_neighbors"] = call_neighbors(projected["relations"], query, refs)
         projected["source_evidence"] = refs
         projected["source_evidence_omitted_from_context"] = len(data["source_evidence"]) - len(refs)
-        projected["evidence_ids"] = [ref["evidence_id"] for ref in refs]
+        projected["evidence_ids"] = list(
+            dict.fromkeys(
+                [ref["evidence_id"] for ref in refs]
+                + [r["source_excerpt"]["evidence_id"] for r in projected.get("unresolved", []) if "source_excerpt" in r]
+            )
+        )
         result["data"] = projected
         result["evidence_ids"] = projected["evidence_ids"]
         result["context_projection"] = True
@@ -480,6 +486,12 @@ def retained_call_observation(row):
     if not query or "source_evidence" not in data or not result.get("artifact_id"):
         return None
     neighbors = call_neighbors(data["relations"], query, data["source_evidence"])
+    unresolved = []
+    for diagnostic in data.get("unresolved", []):
+        if len(compact_json(unresolved + [diagnostic]).encode()) <= 1600:
+            unresolved.append(deepcopy(diagnostic))
+        if len(unresolved) == 2:
+            break
     view = deepcopy(row)
     view.pop("summary", None)
     view["result"] = {
@@ -492,7 +504,14 @@ def retained_call_observation(row):
             "call_neighbors_omitted": max(0, len(neighbors) - 3),
             "query_truncated": data.get("truncated", False),
             "edge_index_scope": "artifact.relations",
-            "meaning": "Retained static CALLS observation; source bodies/non-call edges omitted. Empty is not proof of no callers.",
+            "meaning": "Only this query's symbol/version/direction. Neighbor bodies/non-call edges omitted; empty is not proof of no callers.",
         },
     }
+    if data.get("unresolved"):
+        view["result"]["data"].update(
+            unresolved=unresolved,
+            unresolved_scope=UNRESOLVED_SCOPE,
+            unresolved_source_scope=data.get("unresolved_source_scope", "Source bodies not supplied"),
+            unresolved_omitted=max(0, data.get("unresolved_total", len(data.get("unresolved", []))) - len(unresolved)),
+        )
     return view

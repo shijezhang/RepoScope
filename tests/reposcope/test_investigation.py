@@ -1934,3 +1934,122 @@ def test_packing_retains_successful_call_observation_beside_latest_error(store, 
     assert len(history) == 2 and packing["request_upper_bound"] <= 12000
     assert conservative_tokens(wire) <= 12000
     assert runtime.state["history"] == original
+
+
+def test_neighbor_query_label_and_version_survive_both_projections(store, investigation):
+    from reposcope.agent.working_context import observation_view, retained_call_observation
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    for side in ("base", "head"):
+        snap = store.snapshot(investigation[side]["snapshot_id"])
+        symbol = next(s for s in snap.symbols if s.qualname == "total")
+        for direction in ("incoming", "outgoing"):
+            args = {"snapshot_id": snap.snapshot_id, "symbol_id": symbol.symbol_id, "direction": direction}
+            result = runtime.registry.invoke("get_neighbors", args, side + direction).model_dump()
+            result["artifact_id"] = digest(result["data"])
+            row = {"tool": "get_neighbors", "arguments": args, "result": result}
+            query = result["data"]["neighbor_query"]
+            assert query["label"] == "calc.py:total" and query["sides"] == [side]
+            assert query["direction"] == direction
+            for view in (observation_view(row), retained_call_observation(row)):
+                assert view["result"]["data"]["neighbor_query"] == query
+                meaning = view["result"]["data"].get(
+                    "meaning", view["result"]["data"].get("relationship_summary", {}).get("meaning")
+                )
+                assert "symbol/version/direction" in meaning
+
+
+def test_unresolved_source_excerpt_keeps_literal_target_and_graph_unchanged(store, investigation, git_repo):
+    from reposcope.agent.tools import ToolExecutor, ToolRegistry
+    from reposcope.agent.verifier import validate_evidence
+
+    repo, commit, _ = git_repo
+    source = "import calc\ndef indirect(x):\n    return getattr(calc, 'total')(x)\ndef multi(x):\n    return getattr(\n        calc, 'legacy'\n    )(x)\n"
+    sha = commit({"dynamic.py": source})
+    snap = build_snapshot(store, repo, sha)
+    base = store.snapshot(investigation["base"]["snapshot_id"])
+    report = analyze(store, repo, base, snap, "source-line-probe")
+    registry = ToolRegistry(ToolExecutor(store, report))
+    original = digest(snap.model_dump())
+    for name, literal in [("indirect", "    return getattr(calc, 'total')(x)"), ("multi", "    return getattr(")]:
+        symbol = next(s for s in snap.symbols if s.qualname == name)
+        result = registry.invoke(
+            "get_neighbors",
+            {"snapshot_id": snap.snapshot_id, "symbol_id": symbol.symbol_id, "direction": "outgoing"},
+            name,
+        )
+        assert result.status == "ok" and result.data["call_neighbors"] == []
+        assert "not callers" in result.data["unresolved_scope"]
+        assert "statement" in result.data["unresolved_source_scope"]
+        for item in result.data["unresolved"]:
+            excerpt = item["source_excerpt"]
+            assert excerpt["source"] == literal and excerpt["start"] == excerpt["end"] == item["line"]
+            assert validate_evidence(store, report, excerpt["evidence_id"])["source"] == literal
+            assert excerpt["evidence_id"] in result.evidence_ids
+    assert digest(store.snapshot(snap.snapshot_id).model_dump()) == original
+
+
+def test_invalid_diagnostic_location_never_fabricates_source(store, investigation):
+    from reposcope.agent.relation_context import unresolved_source
+
+    snap = store.snapshot(investigation["base"]["snapshot_id"])
+    for row in [
+        {"path": "missing.py", "line": 1},
+        {"path": "calc.py", "line": 0},
+        {"path": "calc.py", "line": 999},
+        {"path": "calc.py", "line": True},
+    ]:
+        assert unresolved_source(store, snap, row) == {**row, "source_body_omitted": True}
+
+
+def test_unresolved_projection_keeps_whole_units_and_only_displayed_citations():
+    from reposcope.agent.references import ReferenceCodec
+    from reposcope.agent.working_context import observation_view, retained_call_observation
+
+    units = [
+        {
+            "path": "a.py",
+            "line": i + 1,
+            "expr": "getattr",
+            "source_excerpt": {
+                "evidence_id": f"e{i}",
+                "snapshot_id": "snap",
+                "path": "a.py",
+                "start": i + 1,
+                "end": i + 1,
+                "source": "getattr(a, 'total')",
+                "content_hash": "hash",
+            },
+        }
+        for i in range(4)
+    ]
+    data = {
+        "relations": [],
+        "source_evidence": [],
+        "neighbor_query": {
+            "symbol_id": "s",
+            "snapshot_id": "snap",
+            "direction": "incoming",
+            "label": "a.py:f",
+            "sides": ["base"],
+        },
+        "unresolved": units,
+        "unresolved_total": 4,
+    }
+    row = {
+        "tool": "get_neighbors",
+        "arguments": {},
+        "result": {"status": "ok", "data": data, "artifact_id": digest(data)},
+    }
+    original = copy.deepcopy(row)
+    projected = observation_view(row)["result"]
+    assert projected["evidence_ids"] == ["e0", "e1"]
+    compact = retained_call_observation(row)["result"]["data"]
+    assert compact["unresolved"] == units[:2] and compact["unresolved_omitted"] == 2
+    codec = ReferenceCodec()
+    encoded = codec.transform(compact)
+    assert codec.transform(encoded, decode=True) == compact
+    assert row == original
+    row["result"]["data"]["unresolved"][0]["source_excerpt"]["source"] = "x" * 3000
+    compact = retained_call_observation(row)["result"]["data"]
+    assert compact["unresolved"] == units[1:3] and compact["unresolved_omitted"] == 2

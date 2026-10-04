@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected query-scope and unresolved-source probes; not full30 or formal quality proof",
+  "baseline_commit": "9599d5d",
+  "implementation_hash": "27efb6c4aa6d6348eb82e128e4fa56fc3077b9c85e827b458157c380bb29a304",
+  "prompt_version": "investigation-v13-relation-source-scope",
+  "review_version": "source-review-v3.3-coverage-gate",
+  "task_ids": [
+    "click-02",
+    "fixture-06",
+    "fixture-02"
+  ],
+  "tasks_hash": "1c841518729eb4da39e0c8a5b5373164c035b73003003e8e92ff387546f8b96d",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "max_total_reserved_tokens": 72000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "Preserve existing snapshots, parser v5 and graph; no new resolved edges.",
+    "Query label and sides derive from queried symbol and fixed report snapshots.",
+    "Unresolved diagnostics attach literal source lines; neither a resolved target nor an incoming caller is inferred.",
+    "Whole diagnostics omitted under compact byte budget; source lines are never sliced.",
+    "Keep all new results including semantic errors; no automatic retry of unknown responses.",
+    "No target tests, no reference answers, no replacement/splicing into old full30.",
+    "Current three fresh generations do not prove causal quality or cost improvement."
+  ]
+}
