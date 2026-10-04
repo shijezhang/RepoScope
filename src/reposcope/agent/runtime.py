@@ -439,6 +439,23 @@ class AgentRuntime:
                 wire_decision = decision.model_dump()
                 if self.state["features"]["compact_references"]:
                     decision.arguments = self.reference_codec.transform(decision.arguments, decode=True)
+                if packing.get("reference_migration"):
+                    from reposcope.agent.reference_migration import apply_migration
+
+                    if decision.tool != "finish":
+                        raise RepoScopeError("invalid_reference_migration", "Migration only permits finish")
+                    try:
+                        decision.arguments = apply_migration(
+                            self.store,
+                            self.report,
+                            self.reference_codec.references,
+                            json.loads(self.state["feedback"]["reference_repair_draft_json"]),
+                            decision.arguments,
+                        )
+                    except ValidationError as exc:
+                        raise RepoScopeError(
+                            "invalid_reference_migration", "Patch does not match migration schema"
+                        ) from exc
                 receipt = {
                     **(self.provider.last_receipt or {}),
                     "wire_decision": wire_decision,
@@ -451,7 +468,9 @@ class AgentRuntime:
                     "error_message": str(exc)[:500],
                     "retryable": exc.retryable,
                 }
-                if wire_decision is not None and exc.code in {"invalid_reference_type", "unknown_reference"}:
+                if wire_decision is not None and (
+                    packing.get("reference_migration") or exc.code in {"invalid_reference_type", "unknown_reference"}
+                ):
                     receipt["wire_decision"] = wire_decision
                     receipt["reference_repair_hints"] = self.reference_codec.repair_hints(wire_decision["arguments"])
             elapsed = time.monotonic() - started

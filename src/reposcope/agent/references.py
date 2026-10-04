@@ -132,7 +132,7 @@ class ReferenceProviderView:
             if set(schemas) == {"finish"}
             else REFERENCE_TYPES
         )
-        if "RelationReference" in schemas.get("finish", {}).get("$defs", {}):
+        if {"RelationReference", "QueryReference", "ReferenceMove"} & schemas.get("finish", {}).get("$defs", {}).keys():
             kinds = {**kinds, "A": REFERENCE_TYPES["A"]}
         return self.provider.prepare(
             {**self.codec.transform(context), "reference_types": kinds},

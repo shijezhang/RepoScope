@@ -1,0 +1,275 @@
+{
+  "scope": "Query reference and bounded field-migration development probes; three fresh runs plus two isolated historical patch proposals",
+  "implementation_hash": "b8af64e1fa33c371e98f5ab5d5f7f5932534e325923d1fe6d6e7f7850da50427",
+  "final_implementation_hash": "99e0c7f7daa0dcc84707ce0f35865567e7bb9587675aeeaac5af54e59d30eef8",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 3,
+  "charged_tokens": 50893,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "completed": 3
+  },
+  "review_model_calls": 3,
+  "review_charged_tokens": 7219,
+  "answer_changes": 0,
+  "declared_query_checks": 1,
+  "declared_relation_checks": 2,
+  "unresolved_line_checks": 24,
+  "citation_checks": 22,
+  "neighbor_binding_checks": 10,
+  "displayed_named_neighbors": 4,
+  "rows": [
+    {
+      "task_id": "httpx-01",
+      "run_id": "41d7ec6fd3b241a6adc5def9791e2ba3",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17024,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2346,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "4498b67a717fd6e1dcccf11e8f0a9c2c5db7a4413f92e44501054fd79aad22ff"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "b7cd17f234f64090b68052e9262e11c4",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17005,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2507,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "1322abb434efba1aa03b0fefe2b42cba7610a11710d6d41021e06f404b46ac5a"
+    },
+    {
+      "task_id": "fixture-05",
+      "run_id": "c17e3cba7af34314a3952ac7b4fd8dda",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16864,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2366,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "3aab9c822f1d41d169213e944b6ad1037b0dd150be27a0b27f1307bf06db2d43"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-bb47075ba70b497aaed0a88f8fb77006/result.json",
+      "sha256": "fc9d52d868673d253ca3e92318c618dc8272d329be74461052a1ef758cedcabe"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f480f9da8fcb49d49cd4bffac806a32c/result.json",
+      "sha256": "a90cd0f23ee8db77b3a256f6e71f4a498b3e670de4d1ac942b6b2c6a1d984668"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-babd3c404e17403a9d38cddc10819cb6/result.json",
+      "sha256": "4a24452da82e4dfc5c91e2f07fea87a8a2c40d499d3a36e8abb34e76d54b7f11"
+    }
+  ],
+  "offline_replay": {
+    "implementation_hash": "b8af64e1fa33c371e98f5ab5d5f7f5932534e325923d1fe6d6e7f7850da50427",
+    "scope": "Offline counterfactual repair packing and exact move application",
+    "original_stores_modified": false,
+    "rows": [
+      {
+        "task_id": "httpx-01",
+        "remaining_tokens": 9115,
+        "old_path_error": "budget_exceeded",
+        "new_request_upper_bound": 2829,
+        "draft_hash": "8c6063684667112253064d2de7845dbacbc82366dc99df2b2f41eb9e66db2247",
+        "wire_hash": "343d59d85c0e0c4e79e5018899f457d4d676f9523e7ea75b4f1b3e6930502ff0",
+        "external_requests": 0,
+        "scope": "Isolated patch proposal on historical copy; original run not resumed",
+        "migration_valid": true,
+        "text_preserved": true,
+        "moved_references": 1,
+        "query_refs": [
+          [
+            {
+              "artifact_id": "6b00d9a4fa7ffff71415a8c91336036e830d6bf98b76819c71c54c49a4fcf8ea"
+            }
+          ]
+        ]
+      },
+      {
+        "task_id": "fixture-02",
+        "remaining_tokens": 9468,
+        "old_path_error": "budget_exceeded",
+        "new_request_upper_bound": 2771,
+        "draft_hash": "303f8840144099a3c2cde5cc23ce499beb37ae6a5b0974c8c0bc1faa72f1027d",
+        "wire_hash": "f372c1bb4458f2c22ad6a46680c187b53119053340ca0aa5828dab7e58e283de",
+        "external_requests": 0,
+        "scope": "Isolated patch proposal on historical copy; original run not resumed",
+        "migration_valid": true,
+        "text_preserved": true,
+        "moved_references": 1,
+        "query_refs": [
+          [
+            {
+              "artifact_id": "34e390a0cf135c50ffc59d2e6466bcf87d272414ba9ada050691f47ba9e613b1"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "isolated_live_patches": {
+    "scope": "Known successful model proposals on isolated copies; not original-run resume or semantic correction",
+    "rows": [
+      {
+        "task_id": "httpx-01",
+        "action_id": "9d233743d88339e70903b29c3fa9f78d06efc50018e53a8c326cdcda740eeb1a",
+        "text_and_valid_references_preserved": true,
+        "charged_tokens": 584,
+        "original_store_unchanged": true
+      },
+      {
+        "task_id": "fixture-02",
+        "action_id": "d2b0035b24f454165353898fc778f87aaf2724a9465f1a57953a02b381381c71",
+        "text_and_valid_references_preserved": true,
+        "charged_tokens": 589,
+        "original_store_unchanged": true
+      }
+    ],
+    "charged_tokens": 1173,
+    "unknown_usage": 0
+  },
+  "total_new_charged_tokens": 52066,
+  "semantic_review_kind": "AI-assisted source observations; not independent human gold",
+  "semantic_observations": [
+    {
+      "task_id": "httpx-01",
+      "observation": "200 exclusion and candidate Response.is_success caller are supported by fixed source; no query-ref migration triggered.",
+      "limitation": "No runtime tests; not a causal recovery-rate comparison with old failure."
+    },
+    {
+      "task_id": "fixture-02",
+      "observation": "Deletion and Base old_order call correctly described; fresh answer formed without migration.",
+      "limitation": "Retained Head import and module-loading risk still insufficiently explained."
+    },
+    {
+      "task_id": "fixture-05",
+      "observation": "Model adopts a valid query_ref for incoming api.py module query.",
+      "limitation": "Module edge counts do not establish FEATURE_FLAG usage or runtime absence."
+    }
+  ],
+  "historical_patch_semantic_boundary": "Original words preserved, including possible semantic errors. These proposals do not replace no_answer in original full30.",
+  "source_observation_anchors": [
+    {
+      "task_id": "httpx-01",
+      "side": "base",
+      "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-01/repository",
+      "path": "httpx/_status_codes.py",
+      "sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7"
+    },
+    {
+      "task_id": "httpx-01",
+      "side": "base",
+      "commit_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-01/repository",
+      "path": "httpx/_models.py",
+      "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b"
+    },
+    {
+      "task_id": "httpx-01",
+      "side": "head",
+      "commit_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-01/repository",
+      "path": "httpx/_status_codes.py",
+      "sha256": "11efc68af2f87256e2f97c5cf04420bc8a5b52dcbc071d6025d0c0aad473505a"
+    },
+    {
+      "task_id": "httpx-01",
+      "side": "head",
+      "commit_sha": "46707d46abf2c8794b816e46fd8326ba234cd005",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/httpx-01/repository",
+      "path": "httpx/_models.py",
+      "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-05",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-05/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-05",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-05/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-05",
+      "side": "head",
+      "commit_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-05/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-05",
+      "side": "head",
+      "commit_sha": "1fad98afbcd0c3c560c84b5745d44bb2321c48e5",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-05/repository",
+      "path": "api.py",
+      "sha256": "203e3f0d4eedf461e8ffe44bd7b301b14728abe5645f23ae53c3f701a7a4e350"
+    }
+  ],
+  "version_boundary": {
+    "probe_implementation_hash": "b8af64e1fa33c371e98f5ab5d5f7f5932534e325923d1fe6d6e7f7850da50427",
+    "final_implementation_hash": "99e0c7f7daa0dcc84707ce0f35865567e7bb9587675aeeaac5af54e59d30eef8",
+    "changed_files": [
+      "agent/reference_migration.py",
+      "agent/runtime.py"
+    ],
+    "scope": "Known schema rejection settles and retains wire proposal; malformed draft shapes fall back without field normalization. Successful probe paths unchanged; final negative branches verified by tests."
+  }
+}

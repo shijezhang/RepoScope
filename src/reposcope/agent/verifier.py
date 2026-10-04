@@ -1,7 +1,7 @@
 """Deterministic reference checks, deliberately distinct from semantic review."""
 
 from reposcope.agent.contracts import AgentAnswer, InvestigationPlan
-from reposcope.agent.relation_references import relation_observation
+from reposcope.agent.relation_references import query_observation, relation_observation
 from reposcope.config import RepoScopeError
 from reposcope.models import digest
 
@@ -47,7 +47,12 @@ def validate_answer(store, report, answer):
     if len(claim_ids) != len(set(claim_ids)):
         raise RepoScopeError("invalid_answer", "Claim identifiers must be unique")
     relations = []
+    queries = []
     for claim in answer.claims:
+        if claim.kind == "query" and not claim.query_refs:
+            raise RepoScopeError("invalid_query_reference", "Query claims require an observed query reference")
+        for reference in claim.query_refs:
+            queries.append({"claim_id": claim.claim_id, **query_observation(store, report, reference)})
         if claim.kind == "relation" and not claim.relation_refs:
             raise RepoScopeError("invalid_relation_reference", "Relation claims require an observed CALLS reference")
         for reference in claim.relation_refs:
@@ -55,6 +60,7 @@ def validate_answer(store, report, answer):
         if claim.status != "unknown" and not (
             claim.evidence_ids
             or claim.relation_refs
+            or claim.query_refs
             or claim.execution_refs
             or (claim.kind == "behavioral" and answer.execution_refs)
         ):
@@ -86,6 +92,8 @@ def validate_answer(store, report, answer):
         "execution_observations": observations,
         "relation_observations": relations,
         "relation_validation": "passed_for_declared_references" if relations else "not_requested",
+        "query_observations": queries,
+        "query_validation": "passed_for_declared_references" if queries else "not_requested",
         "reference_validation": "passed",
         "semantic_validation": "not_independently_reviewed",
         "limitations": list(report.get("limitations", [])),

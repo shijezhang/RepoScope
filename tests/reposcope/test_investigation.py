@@ -2063,7 +2063,17 @@ def observed_call_fixture(store, investigation):
     args = {"snapshot_id": snap.snapshot_id, "symbol_id": total.symbol_id}
     result = runtime.registry.invoke("get_neighbors", args, "observed").model_dump()
     result["artifact_id"] = runtime.journal.artifact(runtime.run_id, result["data"])
-    runtime.save(history=[{"call_id": "observed", "tool": "get_neighbors", "arguments": args, "result": result}])
+    runtime.save(
+        history=[
+            {
+                "call_id": "observed",
+                "tool": "get_neighbors",
+                "arguments": args,
+                "summary": "Observed query",
+                "result": result,
+            }
+        ]
+    )
     index = next(i for i, e in enumerate(result["data"]["relations"]) if e["relation_type"] == "CALLS")
     ref = {"artifact_id": result["artifact_id"], "edge_index": index}
     payload = {
@@ -2188,3 +2198,245 @@ def test_relation_reference_cannot_promote_candidate_resolution(store, investiga
     payload["claims"][0]["relation_refs"][0]["resolution"] = "resolved"
     with pytest.raises(ValidationError):
         validate_answer(store, report, payload)
+
+
+def test_query_reference_records_empty_scope_without_proving_absence(store, investigation):
+    runtime, result, ref, _ = observed_call_fixture(store, investigation)
+    args = {**runtime.state["history"][0]["arguments"], "direction": "outgoing"}
+    empty = runtime.registry.invoke("get_neighbors", args, "empty").model_dump()
+    empty["artifact_id"] = runtime.journal.artifact(runtime.run_id, empty["data"])
+    runtime.save(history=runtime.state["history"] + [{"tool": "get_neighbors", "arguments": args, "result": empty}])
+    payload = {
+        "summary": "Scoped query result",
+        "claims": [
+            {
+                "claim_id": "q1",
+                "kind": "query",
+                "text": "This outgoing query returned zero CALLS",
+                "query_refs": [{"artifact_id": empty["artifact_id"]}],
+            }
+        ],
+    }
+    answer_value = validate_answer(store, investigation, payload)
+    observation = answer_value["query_observations"][0]
+    assert observation["label"] == "calc.py:total" and observation["direction"] == "outgoing"
+    assert observation["returned_call_counts"] == {"resolved": 0, "candidate": 0, "unknown": 0}
+    assert observation["truncated"] is False and "never proof" in observation["meaning"]
+    assert answer_value["query_validation"] == "passed_for_declared_references"
+    with pytest.raises(RepoScopeError, match="observed neighbor"):
+        validate_answer(store, {**investigation, "run_id": "another"}, payload)
+    payload["claims"][0]["query_refs"] = []
+    with pytest.raises(RepoScopeError, match="require"):
+        validate_answer(store, investigation, payload)
+
+
+def migration_fixture(store, investigation):
+    from reposcope.agent.references import ReferenceCodec
+
+    runtime, result, ref, payload = observed_call_fixture(store, investigation)
+    codec = ReferenceCodec()
+    raw = codec.transform(answer(investigation)["arguments"])
+    artifact = codec.transform({"artifact_id": ref["artifact_id"]})["artifact_id"]
+    raw["claims"].append(
+        {
+            "claim_id": "q1",
+            "kind": "unresolved",
+            "text": "No additional callers were identified in this bounded query",
+            "status": "unknown",
+            "evidence_ids": [artifact],
+            "limitations": ["Not proof of absence"],
+        }
+    )
+    runtime.save(
+        references=codec.references,
+        feedback={"reference_repair_draft_json": json.dumps(raw)},
+        repairs=1,
+        finish_only=True,
+    )
+    return runtime, codec, raw
+
+
+def test_reference_migration_preserves_text_all_other_references_and_scope(store, investigation):
+    from reposcope.agent.reference_migration import apply_migration, migration_candidate
+
+    runtime, codec, raw = migration_fixture(store, investigation)
+    original = copy.deepcopy(raw)
+    moves, _, candidate = migration_candidate(store, investigation, codec.references, raw)
+    patch = {"draft_hash": digest(raw), "moves": moves}
+    fixed = apply_migration(store, investigation, codec.references, raw, patch)
+    assert raw == original
+    assert fixed["summary"] == raw["summary"] and fixed["unknowns"] == raw["unknowns"]
+    assert fixed["claims"][0]["evidence_ids"] == codec.transform(raw["claims"][0], decode=True)["evidence_ids"]
+    assert fixed["claims"][1]["text"] == raw["claims"][1]["text"]
+    assert fixed["claims"][1]["evidence_ids"] == []
+    assert fixed["claims"][1]["query_refs"] == [{"artifact_id": moves[0]["artifact_id"]}]
+    assert validate_answer(store, investigation, fixed)["query_observations"][0]["label"] == "calc.py:total"
+    assert candidate["claims"][1]["limitations"] == raw["claims"][1]["limitations"]
+
+
+def test_reference_migration_rejects_wrong_draft_missing_moves_and_new_ids(store, investigation):
+    from pydantic import ValidationError
+
+    from reposcope.agent.reference_migration import apply_migration, migration_candidate
+
+    _, codec, raw = migration_fixture(store, investigation)
+    moves, _, _ = migration_candidate(store, investigation, codec.references, raw)
+    for patch in [
+        {"draft_hash": "other", "moves": moves},
+        {"draft_hash": digest(raw), "moves": [{**moves[0], "index": 1}]},
+        {"draft_hash": digest(raw), "moves": [{**moves[0], "artifact_id": "0" * 64}]},
+        {"draft_hash": digest(raw), "moves": moves + moves},
+    ]:
+        with pytest.raises(RepoScopeError, match="exactly"):
+            apply_migration(store, investigation, codec.references, raw, patch)
+    with pytest.raises(ValidationError):
+        apply_migration(
+            store,
+            investigation,
+            codec.references,
+            raw,
+            {"draft_hash": digest(raw), "moves": moves, "summary": "rewritten"},
+        )
+
+
+def test_reference_migration_packs_small_and_rejects_over_budget(store, investigation):
+    from reposcope.agent.reference_migration import prepare_migration
+    from reposcope.agent.references import ReferenceProviderView
+
+    runtime, codec, raw = migration_fixture(store, investigation)
+    provider = ReferenceProviderView(ScriptedProvider([]), codec)
+    wire, packing = prepare_migration(investigation, runtime.state, provider, 9000, runtime.journal)
+    assert packing["reference_migration"] and packing["request_upper_bound"] < 9000
+    assert wire["max_tokens"] == 512
+    context = json.loads(wire["messages"][-1]["content"])
+    assert context["draft_hash"] == digest(raw) and "reference_repair_draft_json" not in context
+    assert context["allowed_moves"][0]["artifact_id"].startswith("A")
+    with pytest.raises(RepoScopeError, match="budget"):
+        prepare_migration(investigation, runtime.state, provider, 100, runtime.journal)
+    for malformed in (
+        {**raw, "claims": {"q1": raw["claims"][1]}},
+        {**raw, "claims": ["not a claim"]},
+        {**raw, "claims": [{**raw["claims"][1], "evidence_ids": {"A1": True}}]},
+        {**raw, "claims": [{**raw["claims"][1], "query_refs": {"artifact_id": "A1"}}]},
+    ):
+        runtime.state["feedback"]["reference_repair_draft_json"] = json.dumps(malformed)
+        assert prepare_migration(investigation, runtime.state, provider, 9000, runtime.journal) is None
+    # An artifact from a different tool cannot be silently moved to query_refs.
+    aid = runtime.journal.artifact(runtime.run_id, {"unrelated": "source result"})
+    invalid = copy.deepcopy(raw)
+    invalid["claims"][1]["evidence_ids"] = [codec.transform({"artifact_id": aid})["artifact_id"]]
+    runtime.state["references"] = codec.references
+    runtime.state["feedback"]["reference_repair_draft_json"] = json.dumps(invalid)
+    assert prepare_migration(investigation, runtime.state, provider, 9000, runtime.journal) is None
+
+
+def test_reference_migration_real_runtime_once_and_settled_receipt_resume(store, investigation):
+    store.settings.agent_budget = {"tokens": 24000}
+    snap = store.snapshot(investigation["base"]["snapshot_id"])
+    total = next(s for s in snap.symbols if s.qualname == "total")
+
+    def malformed(wire):
+        context = json.loads(wire["messages"][-1]["content"])
+        artifact = context["history"][-1]["result"]["artifact_id"]
+        return {
+            "tool": "finish",
+            "summary": "Malformed query citation",
+            "arguments": {
+                "summary": "Observed callers",
+                "claims": [
+                    {
+                        "claim_id": "q1",
+                        "text": "Only callers returned by this query are known",
+                        "status": "unknown",
+                        "evidence_ids": [artifact],
+                    }
+                ],
+                "unknowns": ["Runtime callers not established"],
+            },
+        }
+
+    def migrate(wire):
+        context = json.loads(wire["messages"][-1]["content"])
+        assert context["reference_migration"] is True
+        return {
+            "tool": "finish",
+            "summary": "Move query citation",
+            "arguments": {
+                "draft_hash": context["draft_hash"],
+                "moves": [
+                    {k: v for k, v in m.items() if k in {"claim_id", "index", "artifact_id"}}
+                    for m in context["allowed_moves"]
+                ],
+            },
+        }
+
+    provider = ScriptedProvider(
+        [
+            {
+                "tool": "get_neighbors",
+                "arguments": {"snapshot_id": snap.snapshot_id, "symbol_id": total.symbol_id},
+                "summary": "Read callers",
+            },
+            malformed,
+            migrate,
+        ]
+    )
+    result = AgentRuntime(store, investigation, provider).run()
+    assert result["metadata"]["agent"]["completion_reason"] == "model_finished"
+    assert len(provider.calls) == 3
+    assert result["agent_answer"]["claims"][0]["text"] == "Only callers returned by this query are known"
+    assert result["agent_answer"]["query_observations"][0]["label"] == "calc.py:total"
+    runtime = AgentRuntime(store, result, ScriptedProvider([]))
+    replay = runtime.run()
+    assert replay["agent_answer"] == result["agent_answer"]
+    actions = [a for a in runtime.journal.actions(runtime.run_id) if a["kind"] == "model"]
+    assert len(actions) == 3 and sum(bool(a["request"]["packing"].get("reference_migration")) for a in actions) == 1
+    assert any(
+        a["result"].get("error_code") == "invalid_reference_type" and a["result"].get("wire_decision") for a in actions
+    )
+    # The migration response can also be lost; its reservation must not be resent.
+    run_id = store.enqueue("analysis", {"migration_unknown_probe": True})
+    fresh = copy.deepcopy(investigation)
+    fresh["run_id"] = run_id
+    store.update(run_id, "analyzing", result=fresh)
+    interrupted = ScriptedProvider(
+        [
+            {
+                "tool": "get_neighbors",
+                "arguments": {"snapshot_id": snap.snapshot_id, "symbol_id": total.symbol_id},
+                "summary": "Read callers",
+            },
+            malformed,
+            migrate,
+        ]
+    )
+
+    def fault(point):
+        if point == "after_model_before_receipt" and len(interrupted.calls) == 3:
+            raise KeyboardInterrupt()
+
+    with pytest.raises(KeyboardInterrupt):
+        AgentRuntime(store, fresh, interrupted, fault=fault).run()
+    resumed_provider = ScriptedProvider([])
+    stopped = AgentRuntime(store, fresh, resumed_provider).run()
+    assert stopped["metadata"]["agent"]["phase"] == "needs_attention"
+    assert stopped["metadata"]["agent"]["usage"]["unknown_usage"] == 1
+    assert len(resumed_provider.calls) == 0
+
+
+def test_invalid_migration_response_is_settled_and_preserved(store, investigation):
+    runtime, codec, _ = migration_fixture(store, investigation)
+    runtime.save(phase="investigate")
+    provider = ScriptedProvider(
+        [{"tool": "finish", "summary": "Invalid patch", "arguments": {"draft_hash": "wrong", "moves": []}}]
+    )
+    # The saved model identity is the same scripted fixture; inspect a real reserved/settled action.
+    result = AgentRuntime(store, investigation, provider).run()
+    assert result["metadata"]["agent"]["completion_reason"] == "invalid_reference_migration"
+    assert result["metadata"]["agent"]["usage"]["unknown_usage"] == 0
+    assert len(provider.calls) == 1
+    actions = [a for a in runtime.journal.actions(runtime.run_id) if a["kind"] == "model"]
+    assert len(actions) == 1 and actions[0]["status"] == "failed"
+    receipt = actions[0]["result"]
+    assert receipt["wire_decision"]["arguments"]["moves"] == []
+    assert receipt["error_code"] == "invalid_reference_migration"

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from reposcope.models import Claim
 
 SCHEMA_VERSION = "investigation-v2"
-PROMPT_VERSION = "investigation-v14-relation-references"
+PROMPT_VERSION = "investigation-v15-query-reference-repair"
 
 
 class StrictModel(BaseModel):
@@ -43,8 +43,11 @@ class InvestigationPlan(StrictModel):
     ready_to_answer: bool = False
 
 
-class RelationReference(StrictModel):
+class QueryReference(StrictModel):
     artifact_id: str = Field(min_length=64, max_length=64)
+
+
+class RelationReference(QueryReference):
     edge_index: int = Field(ge=0, le=49)
 
 
@@ -55,8 +58,9 @@ class InvestigationClaim(Claim):
     status: Literal["inferred", "unknown"] = "inferred"
     evidence_ids: list[str] = Field(default_factory=list, max_length=20)
     counterevidence_ids: list[str] = Field(default_factory=list, max_length=20)
-    kind: Literal["structural", "behavioral", "unresolved", "relation"] = "structural"
+    kind: Literal["structural", "behavioral", "unresolved", "relation", "query"] = "structural"
     relation_refs: list[RelationReference] = Field(default_factory=list, max_length=3)
+    query_refs: list[QueryReference] = Field(default_factory=list, max_length=3)
     limitations: list[str] = Field(default_factory=list, max_length=10)
     execution_refs: list[ExecutionReference] = Field(default_factory=list, max_length=3)
 

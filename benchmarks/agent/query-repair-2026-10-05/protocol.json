@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-05",
+  "scope": "Query reference and bounded field-migration development probes; three fresh runs plus two isolated historical patch proposals",
+  "baseline_commit": "69f8aed",
+  "implementation_hash": "b8af64e1fa33c371e98f5ab5d5f7f5932534e325923d1fe6d6e7f7850da50427",
+  "prompt_version": "investigation-v15-query-reference-repair",
+  "review_version": "source-review-v3.3-coverage-gate",
+  "task_ids": [
+    "httpx-01",
+    "fixture-02",
+    "fixture-05"
+  ],
+  "tasks_hash": "3263b736717dbafdcfb3cdaec57ab154e33910a3ea97b9d5aa709bacae58bd74",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "fresh_run_cap": 72000,
+  "historical_patch_remaining_tokens": {
+    "httpx-01": 9115,
+    "fixture-02": 9468
+  },
+  "historical_patch_output_tokens": 512,
+  "max_total_new_model_tokens": 90583,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "All references remain typed and scoped to observed successful neighbor results in this run.",
+    "Model proposes exact field moves bound to original draft hash; server preserves text, valid IDs, caveats and execution refs.",
+    "No arbitrary ID replacement, no dropping unmatched errors, no larger task budget.",
+    "Historical model patches use isolated copies, never resume or modify original full30 runs.",
+    "Unknown responses retained without retries; one original attempt per fresh task and per historical patch.",
+    "No target tests; no reference answers sent to model.",
+    "Source review stays default off; fresh experiments explicitly enable it.",
+    "Format recovery and accepted query refs are not semantic success; retain all incorrect claims."
+  ]
+}

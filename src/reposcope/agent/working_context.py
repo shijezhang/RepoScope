@@ -63,6 +63,8 @@ def observation_view(row):
         ids = {row.get("arguments", {}).get(field) for field in ("symbol_id", "source_id", "target_id")}
         query = data.get("neighbor_query")
         if query:
+            if result.get("artifact_id"):
+                projected["query_ref"] = {"artifact_id": result["artifact_id"]}
             ids.add(query["symbol_id"])
             projected["relationship_summary"] = neighbor_summary(
                 projected["relations"],
@@ -111,10 +113,28 @@ def observation_view(row):
 
 
 def prepare_context(report, state, provider, schemas, remaining, journal):
+    from reposcope.agent.reference_migration import prepare_migration
+
+    if set(schemas) == {"finish"} and (state.get("feedback") or {}).get("reference_repair_draft_json"):
+        migrated = prepare_migration(report, state, provider, remaining, journal)
+        if migrated is not None:
+            return migrated
     schemas = deepcopy(schemas)
     if "finish" in schemas and "InvestigationClaim" in schemas["finish"].get("$defs", {}):
         definitions = schemas["finish"]["$defs"]
         properties = definitions["InvestigationClaim"]["properties"]
+        query_available = any(
+            row["tool"] == "get_neighbors" and row["result"]["status"] in {"ok", "cached"}
+            for row in state.get("history", [])
+        )
+        if not query_available:
+            properties.pop("query_refs", None)
+            properties["kind"]["enum"] = [k for k in properties["kind"]["enum"] if k != "query"]
+            definitions.pop("QueryReference", None)
+        else:
+            properties["query_refs"]["description"] = (
+                "Copy query_ref for observed query scope/counts. A handles never belong in evidence_ids; empty is not proof of absence."
+            )
         relation_available = any(
             row["tool"] == "get_neighbors"
             and row["result"]["status"] in {"ok", "cached"}
@@ -529,6 +549,7 @@ def retained_call_observation(row):
         "context_projection": True,
         "data": {
             "neighbor_query": deepcopy(query),
+            "query_ref": {"artifact_id": result["artifact_id"]},
             "call_neighbors": neighbors[:3],
             "call_neighbors_omitted": max(0, len(neighbors) - 3),
             "query_truncated": data.get("truncated", False),
