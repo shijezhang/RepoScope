@@ -45,7 +45,11 @@ def ranked_hunks(snapshots, report):
                     owner = min(candidates, key=lambda s: (s.end - s.start, s.qualname))
                     owners.add(owner.qualname)
                     callable_owner |= owner.kind in {"Function", "Method", "TestCase"}
-                    if owner.kind in {"Function", "Method", "TestCase"} and end <= owner.end and owner.end - owner.start < 120:
+                    if (
+                        owner.kind in {"Function", "Method", "TestCase"}
+                        and end <= owner.end
+                        and owner.end - owner.start < 120
+                    ):
                         syntax_key = (side, owner.symbol_id)
                         if syntax_key not in syntax_cache:
                             try:

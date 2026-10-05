@@ -1,0 +1,1140 @@
+{
+  "scope": "Read-only local evidence; AI quality labels are not formal gold",
+  "implementation_hash": "e9bc1f8fedd4f97c105a815b899e94a36b502a9670c1baddaa54737a7dd99e4a",
+  "cases": [
+    {
+      "case_id": "click-01",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/click-01",
+      "run_id": "984e4cb763ca4f8d9854d87b37b815d7",
+      "description": "click-01 fixed development task; AI source review: partial",
+      "report_hash": "7ffba4655aef2afbfb87a97ca9bed4abc70a2dff0fa2ef96f5821858bfdb43ed"
+    },
+    {
+      "case_id": "click-02",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/click-02",
+      "run_id": "0e8cf51e22c449aa86c2acde0b6a8482",
+      "description": "click-02 fixed development task; AI source review: partial",
+      "report_hash": "d61acaeab45d09512e1bf1b9f3a64ac99917594f5ebd486129833b186ca280ea"
+    },
+    {
+      "case_id": "click-03",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/click-03",
+      "run_id": "06fca41c41a843d4a4eb989379e4a2a9",
+      "description": "click-03 fixed development task; AI source review: supported",
+      "report_hash": "e4008fed7873fac5afb588ae963b5228d6fc7c92cdd3973ec43cad39fede6c91"
+    },
+    {
+      "case_id": "httpx-01",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/httpx-01",
+      "run_id": "1baedfe46bcc47788f65231321e58174",
+      "description": "httpx-01 fixed development task; AI source review: supported",
+      "report_hash": "e23dadae9afc739d1bf7684b8f0b36b1b6bd0f796dcb8828abcd9614148414e9"
+    },
+    {
+      "case_id": "httpx-02",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/httpx-02",
+      "run_id": "da60741c8e8a482cadcb286f3a3ff74a",
+      "description": "httpx-02 fixed development task; AI source review: partial",
+      "report_hash": "88ddb6e995999843dac8a85b124ca67edaac11f370b5a5a2ad0c5200bbfe9c14"
+    },
+    {
+      "case_id": "httpx-03",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/httpx-03",
+      "run_id": "c800603b529b4a88a970ca54ff772d42",
+      "description": "httpx-03 fixed development task; AI source review: partial",
+      "report_hash": "29fc0f3c8e56e58fa931e7bc5ef0cc83493d739ce88cbd016dc1f25a274a2362"
+    },
+    {
+      "case_id": "fixture-01",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/fixture-01",
+      "run_id": "b1f82226e64e4bf2b8d9a284964f3bd7",
+      "description": "fixture-01 fixed development task; AI source review: partial",
+      "report_hash": "4feb60f04a50582adb22b940beb3136f8e3dbd88ae2dc62d79ac11493c4cbe8e"
+    },
+    {
+      "case_id": "fixture-02",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/fixture-02",
+      "run_id": "e861db948b434fcca8e1298823abbe2d",
+      "description": "fixture-02 fixed development task; AI source review: partial",
+      "report_hash": "abf042971c64f865d732f7ee70f9963e76e123c7fd8b85ea38351d34b6e23837"
+    },
+    {
+      "case_id": "fixture-03",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/fixture-03",
+      "run_id": "d536f439ee524f9b84ad21b5b44bd666",
+      "description": "fixture-03 fixed development task; AI source review: partial",
+      "report_hash": "0f38fa7df14959d6b4ef62019dc7508ad0acf58faff26ede0ce885016dde982c"
+    },
+    {
+      "case_id": "fixture-04",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/fixture-04",
+      "run_id": "1e6f04a0462a418684a6da1fc328b5d0",
+      "description": "fixture-04 fixed development task; AI source review: supported",
+      "report_hash": "558d1ae107d3901fc0feea6b0863a6c8e4115f1cff2b516b711b6a414968345f"
+    },
+    {
+      "case_id": "fixture-05",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/fixture-05",
+      "run_id": "7891562b658447988d65d4c163335cd7",
+      "description": "fixture-05 fixed development task; AI source review: supported",
+      "report_hash": "c470e85c49bf85227573fefc4eece49d1b3b4aac91b0de75ee55575b7c67912e"
+    },
+    {
+      "case_id": "fixture-06",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/fixture-06",
+      "run_id": "9e667aee204d4e0787a5ba637de18935",
+      "description": "fixture-06 fixed development task; AI source review: incorrect",
+      "report_hash": "cfb1a6f9fbd156e7b956db170d81b235ed9e6480f3e047a9946b9112e3c8380f"
+    },
+    {
+      "case_id": "click-agent-history-01",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/click-agent-history-01",
+      "run_id": "8b4b1c74b7904322b487afe8b7610a4c",
+      "description": "click-agent-history-01 fixed development task; AI source review: partial",
+      "report_hash": "3ddbcf73443b2e78dc35077d671b2b79058ba3a6f02fbd1e8cc4f85da64749e7"
+    },
+    {
+      "case_id": "click-agent-history-02",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/click-agent-history-02",
+      "run_id": "7e981ec646eb48339941091a898a7c27",
+      "description": "click-agent-history-02 fixed development task; AI source review: supported",
+      "report_hash": "0d8284cb70c6ee8c4bf8bdfcf740edd9f4751cfd26cbf6e7b6cd80a5dbca43fb"
+    },
+    {
+      "case_id": "click-agent-history-03",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/click-agent-history-03",
+      "run_id": "f4d475eda7904e9c91a7787105408213",
+      "description": "click-agent-history-03 fixed development task; AI source review: supported",
+      "report_hash": "edabbd5d8fa6c5c7b4b4e96757980aeeb7b311895716187dda3a23962614f1b4"
+    },
+    {
+      "case_id": "click-agent-history-04",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/click-agent-history-04",
+      "run_id": "26331f99a6ed40d5b145486c0a11dffb",
+      "description": "click-agent-history-04 fixed development task; AI source review: supported",
+      "report_hash": "280b78c860dc2bddd6e031819ca81d4a94b00c3f8832bf54f8ef2ad1dae631db"
+    },
+    {
+      "case_id": "click-agent-history-05",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/click-agent-history-05",
+      "run_id": "455825d1e113443c88b17c39ce8ff089",
+      "description": "click-agent-history-05 fixed development task; AI source review: partial",
+      "report_hash": "de1a8d5f60b34085e07cec3969c2ebc18f6bb4edb8d27f86578ca6ccd1ebbdee"
+    },
+    {
+      "case_id": "click-agent-history-06",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/click-agent-history-06",
+      "run_id": "ab3a26486a2d45e79fe399fcc2e26fd0",
+      "description": "click-agent-history-06 fixed development task; AI source review: partial",
+      "report_hash": "b7b94d3635b020377be828555e33259dbfa3edc7703687888f3bee918c0431d6"
+    },
+    {
+      "case_id": "click-agent-history-07",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/click-agent-history-07",
+      "run_id": "261f83a049894cb8b3c4f31cb6d18357",
+      "description": "click-agent-history-07 fixed development task; AI source review: supported",
+      "report_hash": "f091f3a4b544e483026311a96ca72d07cc20ef5cee17a1e66dd528018b3e6103"
+    },
+    {
+      "case_id": "click-agent-history-08",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/click-agent-history-08",
+      "run_id": "d53995faa4cc4bcdb5433c8b2e17a63c",
+      "description": "click-agent-history-08 fixed development task; AI source review: partial",
+      "report_hash": "4428fb1dfcd686da1b49833af5782ba39dccbe30ae38454c46f3cf730049ded3"
+    },
+    {
+      "case_id": "click-agent-history-09",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/click-agent-history-09",
+      "run_id": "bf3edd388a304fa986664e9b45300197",
+      "description": "click-agent-history-09 fixed development task; AI source review: supported",
+      "report_hash": "ce12e38473892f47f27c916eea49dea4e68b1beba4c14025a75298c3b0644e70"
+    },
+    {
+      "case_id": "httpx-agent-history-01",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/httpx-agent-history-01",
+      "run_id": "0ce85f6f7f0c4e96861a349854d0f366",
+      "description": "httpx-agent-history-01 fixed development task; AI source review: partial",
+      "report_hash": "9309925519a3bb98c01d748d509a8143a27023b5d197bad10406dfe760420423"
+    },
+    {
+      "case_id": "httpx-agent-history-02",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/httpx-agent-history-02",
+      "run_id": "835825c342684e71bf8ca9146ab6fe5c",
+      "description": "httpx-agent-history-02 fixed development task; AI source review: supported",
+      "report_hash": "e97168ccddcff5971b0c68c5abd73b1f5abf815b2933a2a6bce05be413bf2471"
+    },
+    {
+      "case_id": "httpx-agent-history-03",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/httpx-agent-history-03",
+      "run_id": "42fb27af5aee44b4bf33c4c8fb205ca2",
+      "description": "httpx-agent-history-03 fixed development task; AI source review: partial",
+      "report_hash": "5cd31115aaba828220f306c28a80aafbdd577bebd7d4f13eb753073e1748d318"
+    },
+    {
+      "case_id": "httpx-agent-history-04",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/httpx-agent-history-04",
+      "run_id": "73ede3a12cf946aebef5ee090538cfd0",
+      "description": "httpx-agent-history-04 fixed development task; AI source review: supported",
+      "report_hash": "774e146336b4a4f77db3d57b7a095370138930468cda86c64fd867d13733557c"
+    },
+    {
+      "case_id": "httpx-agent-history-05",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/httpx-agent-history-05",
+      "run_id": "9277a8607f3d4c0880eb5f9fcfd5490e",
+      "description": "httpx-agent-history-05 fixed development task; AI source review: supported",
+      "report_hash": "5e157e56d32cd503fdd42de6db6426c92ee9c42d68ff949be23db41ecaeb3ff4"
+    },
+    {
+      "case_id": "httpx-agent-history-06",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/httpx-agent-history-06",
+      "run_id": "a8070e6b3c014b9aa162758d72d4f8ac",
+      "description": "httpx-agent-history-06 fixed development task; AI source review: partial",
+      "report_hash": "f7ea664fdcdc6573df657e6c54358dc6b11ae573d78a837aad652b88988e9cc9"
+    },
+    {
+      "case_id": "httpx-agent-history-07",
+      "home": "artifacts/agent-upgrade/dataset-79f51b16d62d49f7a9716773c9715ae7/httpx-agent-history-07",
+      "run_id": "6d988c6c08e94d55ba63dee24b38dfe1",
+      "description": "httpx-agent-history-07 fixed development task; AI source review: supported",
+      "report_hash": "7d65362c594a1ac710725da22968d5c069a80a3591dbed95e230fad12329fd97"
+    },
+    {
+      "case_id": "httpx-agent-history-08",
+      "home": "artifacts/agent-upgrade/dataset-30fbfbaf9bfe4e01b2f23742218b456e/httpx-agent-history-08",
+      "run_id": "0adb71415aa24c52bf137a01fd2cce8b",
+      "description": "httpx-agent-history-08 fixed development task; AI source review: supported",
+      "report_hash": "7553a8882e069372c6b9fccfb4218d9872b061d2a6177c9885ef00e2a48eabea"
+    },
+    {
+      "case_id": "httpx-agent-history-09",
+      "home": "artifacts/agent-upgrade/dataset-200ad1ba4c2e4d30aabff5daa4213e74/httpx-agent-history-09",
+      "run_id": "b1d5aae0d3b546a3a5ca9e0b1d903ce9",
+      "description": "httpx-agent-history-09 fixed development task; AI source review: supported",
+      "report_hash": "765a4b924e04cb007348154a08ad12652f9710e0daa217ec87669dd17f74cc69"
+    },
+    {
+      "case_id": "click-01-docker",
+      "home": "artifacts/agent-delivery-2026-10-07/docker-state",
+      "run_id": "d85ebc8647eb4d738cae75fb60c612b5",
+      "description": "click-01 registered Docker comparison, actual product workflow",
+      "report_hash": "2838477eeeb7b52d104db2f71be1ced6aaa02b32796f1fc303f8d54833480362",
+      "test_job_id": "66bf024989864769af99c41559acd626",
+      "status": "completed",
+      "comparison": {
+        "comparable": true,
+        "status": "suspected_regression",
+        "tests": [
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[-1-None-None-expect6]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[2-False-None-None]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[2-False-default1-expect1]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[2-True-None-expect4]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[2-True-default5-expect5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[None-True-None-expect2]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_cast_multi_default[None-True-default3-expect3]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_file_error_surrogates",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_file_surrogates[type0]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_file_surrogates[type1]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_float_range_no_clamp_open",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_invalid_path_with_esc_sequence",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_resolve_symlink",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_surrogates",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_type[None-a/b/c.txt]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_type[Path-expect3]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_type[bytes-a/b/c.txt]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_path_type[str-a/b/c.txt]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type0-3-3]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type1-5-5]",
+            "base_status": "passed",
+            "head_status": "failed",
+            "finding": "suspected_regression"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type10-0.51-0.51]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type11-1.49-1.49]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type12--0.0-0.5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type13-inf-1.5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type2-100-100]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type3-5-5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type4--100--100]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type5--1-0]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type6-6-5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type7-0-1]",
+            "base_status": "passed",
+            "head_status": "failed",
+            "finding": "suspected_regression"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type8-5-4]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range[type9-1.2-1.2]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type0-6-6 is not in the range 0<=x<=5.]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type1-4-4 is not in the range x>=5.]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type2-6-6 is not in the range x<=5.]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type3-0-0<x<=5]",
+            "base_status": "passed",
+            "head_status": "failed",
+            "finding": "suspected_regression"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type4-5-0<=x<5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type5-0.5-x>0.5]",
+            "base_status": "passed",
+            "head_status": "failed",
+            "finding": "suspected_regression"
+          },
+          {
+            "nodeid": "tests/test_types.py::test_range_fail[type6-1.5-x<1.5]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          }
+        ],
+        "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+      },
+      "executions": {
+        "base": "66bf024989864769af99c41559acd626-base",
+        "head": "66bf024989864769af99c41559acd626-head"
+      }
+    },
+    {
+      "case_id": "httpx-02-docker",
+      "home": "artifacts/agent-delivery-2026-10-07/docker-state",
+      "run_id": "96fd74e7f2944f878e976f0dbfcf5907",
+      "description": "httpx-02 registered Docker comparison, actual product workflow",
+      "report_hash": "be7325b472c43b56cea633299ca7b50f2b533199b3db379b5ec4ac129d95c1d5",
+      "test_job_id": "830455817b2c40a58b2a461cebae0de7",
+      "status": "completed",
+      "comparison": {
+        "comparable": true,
+        "status": "suspected_regression",
+        "tests": [
+          {
+            "nodeid": "tests/models/test_responses.py::test_aclose_on_sync[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aclose_on_sync[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_bytes[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_bytes[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_bytes_with_chunk_size[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_bytes_with_chunk_size[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_lines[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_lines[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_increments_updates_counter[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_increments_updates_counter[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_on_sync[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_on_sync[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_with_chunksize[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_raw_with_chunksize[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_text[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_text[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_text_with_chunk_size[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aiter_text_with_chunk_size[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aread[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_aread[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_async_streaming_response[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_async_streaming_response[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_access_unset_request",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_aread_after_response_closed[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_aread_after_response_closed[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_aread_after_stream_consumed[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_aread_after_stream_consumed[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_read_after_response_closed",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_cannot_read_after_stream_consumed",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_close_on_async",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_decode_error_with_request[br]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_decode_error_with_request[deflate]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_decode_error_with_request[gzip]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_elapsed_not_available_until_closed[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_elapsed_not_available_until_closed[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_empty_aread[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_empty_aread[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_empty_read",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_generator_with_content_length_header",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_generator_with_transfer_encoding_header",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_bytes",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_bytes_doesnt_return_empty_chunks",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_bytes_with_chunk_size",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_bytes_with_empty_response",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_lines",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw_doesnt_return_empty_chunks",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw_increments_updates_counter",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw_on_async",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw_on_iterable",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_raw_with_chunksize",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_text",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_iter_text_with_chunk_size",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_options",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-16-be]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-16-le]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-16]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-32-be]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-32-le]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-32]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-8-sig]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_charset[utf-8]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_with_specified_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-16-be]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-16-le]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-16]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-32-be]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-32-le]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-32]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-8-sig]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_json_without_specified_charset[utf-8]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_link_headers[headers0-expected0]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_link_headers[headers1-expected1]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_raise_for_status",
+            "base_status": "passed",
+            "head_status": "failed",
+            "finding": "suspected_regression"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_read",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_async_streaming_picklable[asyncio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_async_streaming_picklable[trio]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_content",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_content_type_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_decode_text_using_autodetect",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_decode_text_using_explicit_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_default_to_utf8_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_fallback_to_utf8_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_force_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_force_encoding_after_text_accessed",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_html",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_json",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_no_charset_with_ascii_content",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_no_charset_with_cp_1252_content",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_no_charset_with_iso_8859_1_content",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_no_charset_with_utf8_content",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_non_text_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_picklable",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_repr",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_set_explicit_encoding",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_text",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_response_with_unset_request",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_set_request_after_init",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_sync_streaming_response",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_unknown_status_code",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_value_error_without_request[br]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_value_error_without_request[deflate]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          },
+          {
+            "nodeid": "tests/models/test_responses.py::test_value_error_without_request[gzip]",
+            "base_status": "passed",
+            "head_status": "passed",
+            "finding": "passed_both"
+          }
+        ],
+        "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment"
+      },
+      "executions": {
+        "base": "830455817b2c40a58b2a461cebae0de7-base",
+        "head": "830455817b2c40a58b2a461cebae0de7-head"
+      }
+    },
+    {
+      "case_id": "live-approval",
+      "home": "artifacts/agent-delivery-2026-10-07/live-ui/state",
+      "run_id": "86ee930c42b74bba8f1856bb2f02c5c1",
+      "description": "Real UI: authorization resumed, exactly one Docker comparison",
+      "report_hash": "f3a2d4c3d88c6fef791cd676956b5f461eaa4ff5c0a852f67eb961cfaccad679"
+    },
+    {
+      "case_id": "live-followup",
+      "home": "artifacts/agent-delivery-2026-10-07/live-ui/state",
+      "run_id": "242c485ddcd243869f8e8cf2ac25b129",
+      "description": "Real UI: same-snapshot child, parent preserved, no test authorization inherited",
+      "report_hash": "cd1905478161a7e286d49e00b83f387c04c59d9fc96e3ec4f5e0c7929aa68461"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Read-only binding audit; this does not judge natural-language truth."""
 
 import argparse
+import ast
 import hashlib
 import json
 import sqlite3
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--root", type=Path, required=True)
 parser.add_argument("--protocol", type=Path, required=True)
+parser.add_argument("--frozen-source", type=Path, help="Original package tree, only to verify a format-only difference")
 args = parser.parse_args()
 OUT = args.root.resolve()
 
@@ -30,7 +32,24 @@ def read(path):
 
 
 protocol = read(args.protocol)
-assert implementation_hash() == protocol["implementation_hash"]
+auditor_hash = implementation_hash()
+code_equivalence = None
+if auditor_hash != protocol["implementation_hash"]:
+    assert args.frozen_source is not None, "Code changed: provide and independently check the original source tree"
+    frozen = {str(p.relative_to(args.frozen_source)): p.read_bytes() for p in args.frozen_source.rglob("*.py")}
+    live_root = ROOT / "src/reposcope"
+    live = {str(p.relative_to(live_root)): p.read_bytes() for p in live_root.rglob("*.py")}
+    assert (
+        digest({name: hashlib.sha256(value).hexdigest() for name, value in frozen.items()})
+        == protocol["implementation_hash"]
+    )
+    assert set(live) == set(frozen)
+    changed = []
+    for name, value in live.items():
+        assert ast.dump(ast.parse(value, type_comments=True)) == ast.dump(ast.parse(frozen[name], type_comments=True))
+        if value != frozen[name]:
+            changed.append(name)
+    code_equivalence = {"all_python_ast_equal": True, "changed_files": sorted(changed), "files_checked": len(live)}
 rows, bindings, citations, shards = [], [], [], []
 request_traces, patch_checks = [], []
 source_cache = {}
@@ -470,7 +489,9 @@ shards = list({s["path"]: s for s in shards}.values())
 assert sum(r["charged_tokens"] for r in rows) <= protocol["full30_cap"]
 result = {
     "scope": protocol["scope"],
-    "implementation_hash": implementation_hash(),
+    "implementation_hash": protocol["implementation_hash"],
+    "auditor_implementation_hash": auditor_hash,
+    "code_equivalence": code_equivalence,
     "formal_scoring_allowed": False,
     "formal_business_success_rate": None,
     "tasks": len(rows),

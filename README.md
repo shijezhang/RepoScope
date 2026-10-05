@@ -20,6 +20,8 @@ RepoScope 将 **Git diff、代码关系图、源码证据和 Base/Head 测试结
 
 > 当前为可运行开发版 **0.2.0**。核心分析无需模型或 API Key；本地语义检索、Agent 和 Docker 测试按需启用。正式效果评测仍在推进，详见[交付状态](docs/delivery-status.md)。
 
+2026-10-07 工程交付入口：[验收说明与只读演示](docs/agent-delivery-2026-10-07.md)。包含固定源码事实复核、持久化调查、真实 Docker/UI 证据及完整开发评审；正式人工金标与 holdout 尚未完成。
+
 ## 核心能力
 
 | 你想知道什么 | RepoScope 如何回答 |
