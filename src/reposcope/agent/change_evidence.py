@@ -44,8 +44,8 @@ def ranked_hunks(snapshots, report):
                 if candidates:
                     owner = min(candidates, key=lambda s: (s.end - s.start, s.qualname))
                     owners.add(owner.qualname)
-                    callable_owner |= owner.kind in {"Function", "TestCase"}
-                    if owner.kind in {"Function", "TestCase"} and end <= owner.end and owner.end - owner.start < 120:
+                    callable_owner |= owner.kind in {"Function", "Method", "TestCase"}
+                    if owner.kind in {"Function", "Method", "TestCase"} and end <= owner.end and owner.end - owner.start < 120:
                         syntax_key = (side, owner.symbol_id)
                         if syntax_key not in syntax_cache:
                             try:
@@ -212,7 +212,7 @@ def change_windows(store, report):
                 for s in snap.symbols
                 if s.path == path
                 and s.qualname in group["owners"]
-                and s.kind in {"Function", "TestCase"}
+                and s.kind in {"Function", "Method", "TestCase"}
                 and all(
                     h[prefix + "_count"]
                     and s.start <= h[prefix + "_start"] <= h[prefix + "_start"] + h[prefix + "_count"] - 1 <= s.end

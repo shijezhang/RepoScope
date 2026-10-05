@@ -2525,23 +2525,40 @@ def test_review_wire_numbers_lines_and_preserves_allowed_views(store, investigat
             )
 
 
-def test_context_prioritizes_syntax_fix_over_named_comment_and_exposes_consumer(store, git_repo):
+@pytest.mark.parametrize("owner_kind", ["function", "method", "async_method"])
+def test_context_prioritizes_syntax_fix_over_named_comment_and_exposes_consumer(store, git_repo, owner_kind):
+    import textwrap
+
     from reposcope.agent.change_evidence import change_windows
 
     repo, commit, _ = git_repo
-    original = {"a.py": "def iter_text(x):\n    return x\n", "z.py": "def decode(content):\n    return [content]\n"}
-    b = commit(original)
-    h = commit(
-        {
-            "a.py": "def iter_text(x):\n    return x  # pragma: no cover\n",
-            "z.py": "def decode(content):\n    return [content] if content else []\n",
+
+    def source(files):
+        if owner_kind == "function":
+            return files
+        return {
+            path: "class Subject:\n"
+            + textwrap.indent(text.replace("def ", "async def ") if owner_kind == "async_method" else text, "    ")
+            for path, text in files.items()
         }
+
+    original = {"a.py": "def iter_text(x):\n    return x\n", "z.py": "def decode(content):\n    return [content]\n"}
+    b = commit(source(original))
+    h = commit(
+        source(
+            {
+                "a.py": "def iter_text(x):\n    return x  # pragma: no cover\n",
+                "z.py": "def decode(content):\n    return [content] if content else []\n",
+            }
+        )
     )
     store.put("repositories", repo["repo_id"], repo)
     base, head = (build_snapshot(store, repo, sha) for sha in (b, h))
     report = analyze(store, repo, base, head, "syntax-priority", question="Fix iter_text empty strings")
     pairs = list(change_windows(store, report))
     assert pairs[0]["path"] == "z.py"
+    if owner_kind != "function":
+        assert next(s for s in head.symbols if s.qualname == "Subject.decode").kind == "Method"
     assert any(p["path"] == "a.py" for p in pairs)  # Reordered, never dropped.
     unchanged = digest(head.model_dump())
     body = [
@@ -2552,13 +2569,13 @@ def test_context_prioritizes_syntax_fix_over_named_comment_and_exposes_consumer(
         '        raise ValueError("outside")',
         "    return x",
     ]
-    b = commit({"limit.py": "\n".join(body) + "\n"})
-    h = commit({"limit.py": "\n".join(body).replace("x <= minimum", "x < minimum") + "\n"})
+    b = commit(source({"limit.py": "\n".join(body) + "\n"}))
+    h = commit(source({"limit.py": "\n".join(body).replace("x <= minimum", "x < minimum") + "\n"}))
     base2, head2 = (build_snapshot(store, repo, sha) for sha in (b, h))
     r = analyze(store, repo, base2, head2, "consumer-window")
     window = next(p for p in change_windows(store, r) if p["path"] == "limit.py")
     assert "raise ValueError" in window["base"]["source"] and "raise ValueError" in window["head"]["source"]
-    assert window["head"]["complete_owner"] == "boundary"
+    assert window["head"]["complete_owner"] == ("boundary" if owner_kind == "function" else "Subject.boundary")
     assert digest(store.snapshot(head.snapshot_id).model_dump()) == unchanged
 
 
