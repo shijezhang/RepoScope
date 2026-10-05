@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from reposcope.models import Claim
 
 SCHEMA_VERSION = "investigation-v2"
-PROMPT_VERSION = "investigation-v15-query-reference-repair"
+PROMPT_VERSION = "investigation-v16-owner-context"
 
 
 class StrictModel(BaseModel):

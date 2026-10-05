@@ -8,13 +8,19 @@ from pydantic import ValidationError
 from reposcope.agent.change_evidence import cached_changes
 from reposcope.agent.contracts import AgentAnswer
 from reposcope.agent.review_evidence import ReviewSources
-from reposcope.agent.review_patch import ReviewPatch, apply_review_patch, review_readiness, review_requirements
+from reposcope.agent.review_patch import (
+    ReviewCatalogPatch,
+    apply_review_patch,
+    fact_catalog,
+    review_readiness,
+    review_requirements,
+)
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.models import digest
 
-REVIEW_VERSION = "source-review-v3.3-coverage-gate"
+REVIEW_VERSION = "source-review-v4.1-fact-catalog"
 
 
 def source_pairs(journal, report):
@@ -74,6 +80,7 @@ def prepare_review(runtime, remaining):
         claim.pop("limitations", None)
     context = {
         "semantic_review": REVIEW_VERSION,
+        "fact_format": "catalog",
         "question": report.get("question", ""),
         "base": report["base"],
         "head": report["head"],
@@ -91,9 +98,9 @@ def prepare_review(runtime, remaining):
     context["execution_refs"] += [ref for c in draft.get("claims", []) for ref in c.get("execution_refs", [])]
     targets = [None, *[claim["claim_id"] for claim in draft.get("claims", [])]]
     context["review_target_ids"] = targets
-    schema = ReviewPatch.model_json_schema()
+    schema = ReviewCatalogPatch.model_json_schema()
     schema["properties"]["checks"].update(minItems=len(targets), maxItems=len(targets))
-    target_schema = schema["$defs"]["ReviewCheck"]
+    target_schema = schema["$defs"]["ReviewCatalogCheck"]
     target_schema["properties"]["claim_id"]["enum"] = targets
     target_schema["required"] = list(dict.fromkeys([*target_schema["required"], "claim_id"]))
     schemas = {"finish": schema}
@@ -102,7 +109,16 @@ def prepare_review(runtime, remaining):
     def wire():
         view = deepcopy(context)
         supplied = {v["evidence_id"] for record in view.get("source_records", []) for v in record["evidence_views"]}
-        view["review_targets"] = review_readiness(requirements, supplied)
+        catalog = fact_catalog(view["source_records"], report)
+        view["fact_catalog"] = catalog
+        view["review_targets"] = review_readiness(requirements, supplied, {f["side"] for f in catalog})
+        schemas["finish"]["$defs"]["ReviewCatalogFact"]["properties"]["fact_id"]["enum"] = [
+            f["fact_id"] for f in catalog
+        ] or ["NO_FACT_AVAILABLE"]
+        for record in view["source_records"]:
+            record["numbered_source"] = "\n".join(
+                f"{record['start'] + i}: {line}" for i, line in enumerate(record.pop("source").split("\n"))
+            )
         for claim in view["draft"].get("claims", []):
             omitted = 0
             for field in ("evidence_ids", "counterevidence_ids"):
@@ -203,10 +219,14 @@ def prepare_review(runtime, remaining):
         "request_upper_bound": upper,
         "available_tools": ["finish"],
         "review_version": REVIEW_VERSION,
+        "fact_format": "catalog",
+        "fact_catalog": fact_catalog(context["source_records"], report),
         "coverage": context["coverage"],
         "supplied_evidence_ids": sorted(allowed),
         "supplied_execution_refs": context["execution_refs"],
-        "review_targets": review_readiness(requirements, allowed),
+        "review_targets": review_readiness(
+            requirements, allowed, {f["side"] for f in fact_catalog(context["source_records"], report)}
+        ),
     }
 
 
@@ -245,7 +265,9 @@ def review_answer(runtime):
             # Existing reserved/settled actions are handled above; this gate may
             # only skip a NEW request, never relabel or refund a dispatched one.
             targets = review_readiness(
-                review_requirements(runtime.store, runtime.report, draft), packing["supplied_evidence_ids"]
+                review_requirements(runtime.store, runtime.report, draft),
+                packing["supplied_evidence_ids"],
+                {f["side"] for f in packing["fact_catalog"]},
             )
             if not all("replace" in target["allowed_decisions"] for target in targets):
                 audit.update(

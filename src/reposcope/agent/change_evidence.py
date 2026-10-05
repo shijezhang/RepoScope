@@ -1,6 +1,9 @@
 """Snapshot-bound diff windows for investigation context, not new parser rules."""
 
+import ast
+import textwrap
 from collections import defaultdict
+from copy import deepcopy
 from itertools import islice
 from pathlib import Path
 
@@ -23,9 +26,11 @@ def ranked_hunks(snapshots, report):
         by_path[side] = lookup
     rows = []
     lines_cache = {}
+    syntax_cache = {}
     for change in report.get("changes", []):
         for index, hunk in enumerate(change["hunks"]):
             owners, text_terms, callable_owner = set(), set(), False
+            owner_syntax = []
             for side, prefix, path in (("base", "old", change["old_path"]), ("head", "new", change["path"])):
                 key = (side, path)
                 if key not in lines_cache:
@@ -40,6 +45,17 @@ def ranked_hunks(snapshots, report):
                     owner = min(candidates, key=lambda s: (s.end - s.start, s.qualname))
                     owners.add(owner.qualname)
                     callable_owner |= owner.kind in {"Function", "TestCase"}
+                    if owner.kind in {"Function", "TestCase"} and end <= owner.end and owner.end - owner.start < 120:
+                        syntax_key = (side, owner.symbol_id)
+                        if syntax_key not in syntax_cache:
+                            try:
+                                source = "\n".join(lines_cache[key][owner.start - 1 : owner.end])
+                                syntax_cache[syntax_key] = ast.dump(
+                                    ast.parse(textwrap.dedent(source)), include_attributes=False
+                                )
+                            except (SyntaxError, RecursionError):
+                                syntax_cache[syntax_key] = None
+                        owner_syntax.append(syntax_cache[syntax_key])
             owner_matches = len(terms.intersection(tokenize(" ".join(owners))))
             lexical = 2 * owner_matches + len(terms.intersection(text_terms))
             category = (
@@ -52,6 +68,9 @@ def ranked_hunks(snapshots, report):
             )
             priority = (
                 category,
+                # A comment-only edit in a known callable must not outrank a
+                # real syntax change solely because its name matches the question.
+                int(len(owner_syntax) == 2 and owner_syntax[0] is not None and owner_syntax[0] == owner_syntax[1]),
                 -lexical,
                 -int(callable_owner),
                 -max(hunk["old_count"], hunk["new_count"]),
@@ -79,6 +98,37 @@ def cached_changes(journal, report):
         entries.append((pair, artifact_id))
     journal._change_context_cache = (key, entries)
     return entries
+
+
+def bounded_window(store, report, pair):
+    """Fallback to the original six-line windows; expanded artifact stays readable."""
+    result = deepcopy(pair)
+    ranges = pair.get("hunk_ranges", [pair["ranges"]])
+    for side, prefix in (("base", "old"), ("head", "new")):
+        value = result[side]
+        if "source" not in value:
+            continue
+        snap = store.snapshot(report[side]["snapshot_id"])
+        lines = snap.files[value["path"]].splitlines()
+        anchors = [min(len(lines), max(1, h[prefix + "_start"])) for h in ranges]
+        start = max(1, min(anchors) - 6)
+        end = min(
+            len(lines), max(a + max(1, h[prefix + "_count"]) - 1 for a, h in zip(anchors, ranges, strict=True)) + 6
+        )
+        source = "\n".join(lines[start - 1 : end])
+        evidence = {
+            "snapshot_id": snap.snapshot_id,
+            "path": value["path"],
+            "start": start,
+            "end": end,
+            "source": source,
+            "content_hash": digest(source),
+        }
+        eid = digest(evidence)
+        store.put("evidence", eid, evidence)
+        result[side] = {"evidence_id": eid, **evidence}
+    result["source_scope"] = "Bounded diff excerpt; expanded source remains in the stored result."
+    return result
 
 
 def grouped_hunks(rows):
@@ -120,6 +170,7 @@ def change_windows(store, report):
     files retained in the snapshot can be cited even when they have no AST nodes.
     """
     snapshots = {side: store.snapshot(report[side]["snapshot_id"]) for side in ("base", "head")}
+    statement_cache = {}
     for group in grouped_hunks(ranked_hunks(snapshots, report)):
         change, hunks = group["change"], group["hunks"]
         pair = {
@@ -156,6 +207,59 @@ def change_windows(store, report):
                 max(anchor + max(1, h[prefix + "_count"]) - 1 for anchor, h in zip(anchors, hunks, strict=True)) + 6,
             )
             source = "\n".join(lines[start - 1 : end])
+            owners = [
+                s
+                for s in snap.symbols
+                if s.path == path
+                and s.qualname in group["owners"]
+                and s.kind in {"Function", "TestCase"}
+                and all(
+                    h[prefix + "_count"]
+                    and s.start <= h[prefix + "_start"] <= h[prefix + "_start"] + h[prefix + "_count"] - 1 <= s.end
+                    for h in hunks
+                )
+            ]
+            expanded_owner = None
+            expanded_statement = None
+            if len(owners) == 1 and owners[0].end - owners[0].start < 60:
+                low, high = min(start, owners[0].start), max(end, owners[0].end)
+                expanded = "\n".join(lines[low - 1 : high])
+                if (low, high) != (start, end) and len(expanded.encode("utf-8")) <= 6000:
+                    start, end, source = low, high, expanded
+                    expanded_owner = owners[0].qualname
+            if not expanded_owner and all(h[prefix + "_count"] for h in hunks):
+                key = (side, path)
+                if key not in statement_cache:
+                    try:
+                        tree = ast.parse(snap.files[path], feature_version=(3, 12))
+                        statement_cache[key] = [
+                            n
+                            for n in ast.walk(tree)
+                            if isinstance(n, (ast.stmt, ast.Call))
+                            and hasattr(n, "end_lineno")
+                            and n.end_lineno is not None
+                            and n.end_lineno - n.lineno < 60
+                        ]
+                    except (SyntaxError, RecursionError):
+                        statement_cache[key] = []
+                candidates = [
+                    n
+                    for n in statement_cache[key]
+                    if all(
+                        n.lineno
+                        <= h[prefix + "_start"]
+                        <= h[prefix + "_start"] + h[prefix + "_count"] - 1
+                        <= n.end_lineno
+                        for h in hunks
+                    )
+                ]
+                if candidates:
+                    node = min(candidates, key=lambda n: (n.end_lineno - n.lineno, -n.lineno))
+                    low, high = min(start, node.lineno), max(end, node.end_lineno)
+                    expanded = "\n".join(lines[low - 1 : high])
+                    if (low, high) != (start, end) and len(expanded.encode("utf-8")) <= 6000:
+                        start, end, source = low, high, expanded
+                        expanded_statement = {"kind": type(node).__name__, "start": node.lineno, "end": node.end_lineno}
             evidence = {
                 "snapshot_id": snap.snapshot_id,
                 "path": path,
@@ -167,4 +271,20 @@ def change_windows(store, report):
             eid = digest(evidence)
             store.put("evidence", eid, evidence)
             pair[side] = {"evidence_id": eid, **evidence}
+            if expanded_owner:
+                pair["source_scope"] = (
+                    "Diff windows with optional complete_owner expansions; hunk ranges identify changes only."
+                )
+                pair[side]["complete_owner"] = expanded_owner
+                pair[side]["source_scope"] = (
+                    "Complete parser symbol span plus adjacent context; decorators/imports may be outside. Hunk ranges identify changes."
+                )
+            elif expanded_statement:
+                pair["source_scope"] = (
+                    "Diff windows with complete statement spans where bounded; hunk ranges identify changes only."
+                )
+                pair[side]["complete_statement"] = expanded_statement
+                pair[side]["source_scope"] = (
+                    "Complete statement/call plus adjacent context, not the whole surrounding callable."
+                )
         yield pair

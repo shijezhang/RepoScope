@@ -1021,3 +1021,9 @@ footer > span {
 .agent-followup { display: grid; gap: 12px; border-top: 1px solid #e4eaf0; padding-top: 20px; }
 .agent-followup label { display: grid; gap: 8px; font-size: 12px; }
 .agent-followup textarea { min-height: 80px; resize: vertical; }
+
+.agent-observation { margin-top: 12px; padding: 12px 14px; border: 1px solid #dfe6ef; border-radius: 10px; background: var(--surface-soft, #f7f9fc); overflow-wrap: anywhere; }
+.agent-observation strong { display: block; margin-bottom: 6px; font-size: 13px; }
+.agent-observation p, .agent-review-status { color: #69798b; font-size: 13px; line-height: 1.6; }
+.agent-artifact { margin-top: 14px; padding: 12px; border: 1px solid #dfe6ef; border-radius: 10px; }
+.agent-artifact pre { max-height: 360px; overflow: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }

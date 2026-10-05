@@ -29,6 +29,65 @@ class ReviewPatch(StrictModel):
     checks: list[ReviewCheck] = Field(min_length=1, max_length=9)
 
 
+class ReviewRangeFact(StrictModel):
+    side: Literal["base", "head"]
+    evidence_id: str = Field(min_length=1, max_length=200)
+    start: int = Field(ge=1, strict=True)
+    end: int = Field(ge=1, strict=True)
+
+
+class ReviewRangeCheck(ReviewCheck):
+    facts: list[ReviewRangeFact] = Field(default_factory=list, max_length=4)
+
+
+class ReviewRangePatch(StrictModel):
+    checks: list[ReviewRangeCheck] = Field(min_length=1, max_length=9)
+
+
+class ReviewCatalogFact(StrictModel):
+    fact_id: str = Field(min_length=1, max_length=32)
+
+
+class ReviewCatalogCheck(ReviewCheck):
+    facts: list[ReviewCatalogFact] = Field(default_factory=list, max_length=4)
+
+
+class ReviewCatalogPatch(StrictModel):
+    checks: list[ReviewCatalogCheck] = Field(min_length=1, max_length=9)
+
+
+def fact_catalog(records, report):
+    """Enumerate only bounded, complete, actually supplied source spans."""
+    facts, seen = [], set()
+    for record in records:
+        lines = record["source"].split("\n")
+        for view in record["evidence_views"]:
+            start = view["start"]
+            while start <= view["end"]:
+                end, selected = start - 1, []
+                for line in range(start, min(view["end"], start + 11) + 1):
+                    candidate = selected + [lines[line - record["start"]]]
+                    if len("\n".join(candidate).encode("utf-8")) > 2048:
+                        break
+                    end, selected = line, candidate
+                quote = "\n".join(selected)
+                for side in ("base", "head"):
+                    key = (side, record["path"], start, end, digest(quote))
+                    if record["snapshot_id"] == report[side]["snapshot_id"] and quote.strip() and key not in seen:
+                        facts.append(
+                            {
+                                "fact_id": f"F{len(facts) + 1}",
+                                "side": side,
+                                "evidence_id": view["evidence_id"],
+                                "start": start,
+                                "end": end,
+                            }
+                        )
+                        seen.add(key)
+                start = max(start + 1, end + 1)
+    return facts
+
+
 def review_requirements(store, report, draft):
     """Version requirements from the original answer, before unread IDs are hidden."""
     by_target = {
@@ -51,7 +110,7 @@ def review_requirements(store, report, draft):
     ]
 
 
-def review_readiness(requirements, supplied):
+def review_readiness(requirements, supplied, fact_sides=None):
     """Structural eligibility only; never a claim-support verdict."""
     allowed = set(supplied)
     rows = [
@@ -63,7 +122,15 @@ def review_readiness(requirements, supplied):
         }
         for r in requirements
     ]
-    unavailable = [bool(r["missing_sources"]) or (r["claim_id"] is None and not allowed) for r in rows]
+    unavailable = [
+        bool(r["missing_sources"])
+        or (r["claim_id"] is None and not allowed)
+        or (
+            fact_sides is not None
+            and (not set(r["required_sides"]) <= fact_sides or (r["keep_requires_facts"] and not fact_sides))
+        )
+        for r in rows
+    ]
     for row, blocked in zip(rows, unavailable, strict=True):
         row["allowed_decisions"] = (
             ["unreviewed"]
@@ -76,7 +143,24 @@ def review_readiness(requirements, supplied):
 
 
 def apply_review_patch(store, report, draft, payload, packing):
-    patch = ReviewPatch.model_validate(payload)
+    catalog = packing.get("fact_catalog", []) if packing.get("fact_format") == "catalog" else None
+    selected_ids = {}
+    if catalog is not None:
+        selected = ReviewCatalogPatch.model_validate(payload)
+        selected_ids = {c.claim_id: [f.fact_id for f in c.facts] for c in selected.checks}
+        lookup = {row["fact_id"]: row for row in catalog}
+        if len(lookup) != len(catalog):
+            raise RepoScopeError("review_invalid_catalog", "Duplicate fact identities")
+        payload = selected.model_dump()
+        for check in payload["checks"]:
+            expanded = []
+            for fact in check["facts"]:
+                if fact["fact_id"] not in lookup:
+                    raise RepoScopeError("review_unknown_fact", "Fact was not offered in this request")
+                expanded.append({k: lookup[fact["fact_id"]][k] for k in ("side", "evidence_id", "start", "end")})
+            check["facts"] = expanded
+    ranges = packing.get("fact_format") in {"line_range", "catalog"}
+    patch = (ReviewRangePatch if ranges else ReviewPatch).model_validate(payload)
     original = {c["claim_id"]: c for c in draft["claims"]}
     targets = [c.claim_id for c in patch.checks]
     if len(set(targets)) != len(targets) or set(targets) != {None, *original}:
@@ -85,7 +169,10 @@ def apply_review_patch(store, report, draft, payload, packing):
         )
     allowed = set(packing["supplied_evidence_ids"])
     requirements = review_requirements(store, report, draft)
-    readiness = {r["claim_id"]: r for r in review_readiness(requirements, allowed)}
+    readiness = {
+        r["claim_id"]: r
+        for r in review_readiness(requirements, allowed, {f["side"] for f in catalog} if catalog is not None else None)
+    }
     requirements_by_target = {r["claim_id"]: r for r in requirements}
     answer = deepcopy({key: draft[key] for key in AgentAnswer.model_fields if key in draft})
     revised = {c["claim_id"]: c for c in answer["claims"]}
@@ -120,13 +207,36 @@ def apply_review_patch(store, report, draft, payload, packing):
                 continue
             raise RepoScopeError("review_missing_facts", "A source-checked target requires literal source facts")
         facts = []
-        for fact in check.facts:
+        for fact_index, fact in enumerate(check.facts):
             if fact.evidence_id not in allowed:
                 raise RepoScopeError("review_unseen_evidence", "Review quote body was not supplied")
             value = validate_evidence(store, report, fact.evidence_id)
             if value["snapshot_id"] != report[fact.side]["snapshot_id"]:
                 raise RepoScopeError("review_wrong_side", "Quote does not belong to the declared version")
             lines = value["source"].split("\n")
+            if ranges:
+                if not value["start"] <= fact.start <= fact.end <= value["end"] or fact.end - fact.start >= 12:
+                    raise RepoScopeError(
+                        "review_invalid_range",
+                        "Fact must select at most 12 complete lines inside its supplied evidence view",
+                    )
+                quote = "\n".join(lines[fact.start - value["start"] : fact.end - value["start"] + 1])
+                if not quote.strip() or len(quote.encode("utf-8")) > 2048:
+                    raise RepoScopeError(
+                        "review_invalid_range", "Selected fact must be nonempty and at most 2048 UTF-8 bytes"
+                    )
+                facts.append(
+                    {
+                        "side": fact.side,
+                        "evidence_id": fact.evidence_id,
+                        "quote_hash": digest(quote),
+                        "start": fact.start,
+                        "end": fact.end,
+                        "fact_format": "catalog" if catalog is not None else "line_range",
+                        **({"fact_id": selected_ids[check.claim_id][fact_index]} if catalog is not None else {}),
+                    }
+                )
+                continue
             count = len(fact.quote.strip().split("\n"))
             offsets = [
                 i

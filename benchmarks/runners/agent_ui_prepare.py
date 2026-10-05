@@ -15,10 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=18487)
+    parser.add_argument("--root", type=Path, help="New isolated output directory; never overwrite a previous UI run")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("Use a local test port")
-    root = ROOT / "artifacts/agent-upgrade" / ("ui-" + uuid.uuid4().hex)
+    root = args.root.resolve() if args.root else ROOT / "artifacts/agent-upgrade" / ("ui-" + uuid.uuid4().hex)
+    root.mkdir(parents=True, exist_ok=False)
     store = Store(Settings(home=root / "state"))
     case = locate_case("fixture-01")
     store.put(
@@ -39,7 +41,9 @@ def main():
         json.dumps({"home": str(store.settings.home), "case": case, "port": args.port}, indent=2) + "\n"
     )
     pointer = {"root": str(root), "home": str(store.settings.home)}
-    (ROOT / "artifacts/agent-upgrade/ui-current.json").write_text(json.dumps(pointer, indent=2) + "\n")
+    (root / "pointer.json").write_text(json.dumps(pointer, indent=2) + "\n")
+    if args.root is None:
+        (ROOT / "artifacts/agent-upgrade/ui-current.json").write_text(json.dumps(pointer, indent=2) + "\n")
     print(json.dumps(pointer))
 
 

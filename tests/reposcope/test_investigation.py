@@ -1166,7 +1166,7 @@ def test_final_reference_error_keeps_draft_and_has_only_one_bounded_repair(store
 
 def reviewed_answer(wire):
     context = json.loads(wire["messages"][-1]["content"])
-    assert context["semantic_review"] == "source-review-v3.3-coverage-gate"
+    assert context["semantic_review"] == "source-review-v4.1-fact-catalog"
     pair = context["source_pairs"][0]
     for side in ("base", "head"):
         assert any(
@@ -1177,9 +1177,11 @@ def reviewed_answer(wire):
     assert "source" not in pair["base"]  # Catalog metadata is not a second source body.
     facts = [
         {
-            "side": side,
-            "evidence_id": pair[side]["evidence_id"],
-            "quote": "return x" if side == "base" else "return x + 1",
+            "fact_id": next(
+                f["fact_id"]
+                for f in context["fact_catalog"]
+                if f["side"] == side and f["evidence_id"] == pair[side]["evidence_id"]
+            )
         }
         for side in ("base", "head")
     ]
@@ -1298,7 +1300,7 @@ def test_review_token_budget_skips_without_dispatch_or_erasing_draft(store, inve
 
     provider.request_bound = lambda wire: (
         100000
-        if '"semantic_review":"source-review-v3.3-coverage-gate"' in wire["messages"][-1]["content"]
+        if '"semantic_review":"source-review-v4.1-fact-catalog"' in wire["messages"][-1]["content"]
         else conservative_tokens(wire)
     )
     result = AgentRuntime(store, investigation, provider).run()
@@ -1528,16 +1530,16 @@ def test_review_schema_binds_exact_targets_without_cross_request_leakage(store, 
     context = json.loads(wire["messages"][-1]["content"])
     assert context["review_target_ids"] == [None, "c1"]
     assert first["properties"]["checks"]["minItems"] == first["properties"]["checks"]["maxItems"] == 2
-    assert first["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
-    assert "claim_id" in first["$defs"]["ReviewCheck"]["required"]
+    assert first["$defs"]["ReviewCatalogCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
+    assert "claim_id" in first["$defs"]["ReviewCatalogCheck"]["required"]
     runtime.state["answer"]["claims"].append(
         {"claim_id": "summary", "text": "Unknown detail", "status": "unknown", "evidence_ids": []}
     )
     prepare_review(runtime, 12000)
     second = prepared[-1]
     assert second["properties"]["checks"]["minItems"] == 3
-    assert second["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1", "summary"]
-    assert first["$defs"]["ReviewCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
+    assert second["$defs"]["ReviewCatalogCheck"]["properties"]["claim_id"]["enum"] == [None, "c1", "summary"]
+    assert first["$defs"]["ReviewCatalogCheck"]["properties"]["claim_id"]["enum"] == [None, "c1"]
 
 
 def test_review_readiness_summary_uses_all_original_support_and_counterevidence(store, investigation):
@@ -2440,3 +2442,281 @@ def test_invalid_migration_response_is_settled_and_preserved(store, investigatio
     receipt = actions[0]["result"]
     assert receipt["wire_decision"]["arguments"]["moves"] == []
     assert receipt["error_code"] == "invalid_reference_migration"
+
+
+def test_range_review_reconstructs_long_complete_lines_without_model_quote(store, investigation, git_repo):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    repo, commit, _ = git_repo
+    value = "x" * 300
+    sha = commit({"calc.py": f'def total(x):\n    return "{value}"\n'})
+    snap = build_snapshot(store, repo, sha)
+    report = analyze(store, repo, snap, snap, investigation["run_id"])
+    eid = store.evidence(snap, next(s for s in snap.symbols if s.qualname == "total"))
+    draft = validate_answer(
+        store,
+        report,
+        {"summary": "Long literal", "claims": [{"claim_id": "c1", "text": "Long literal", "evidence_ids": [eid]}]},
+    )
+    facts = [{"side": side, "evidence_id": eid, "start": 2, "end": 2} for side in ("base", "head")]
+    patch = {"checks": [{"claim_id": cid, "decision": "keep", "facts": facts} for cid in (None, "c1")]}
+    final, checks = apply_review_patch(
+        store, report, draft, patch, {"fact_format": "line_range", "supplied_evidence_ids": [eid]}
+    )
+    assert final == draft
+    assert checks[0]["facts"][0]["quote_hash"] == digest(f'    return "{value}"')
+    assert checks[0]["facts"][0]["fact_format"] == "line_range"
+    # The legacy quote protocol still rejects a >240 character copied quote.
+    for check in patch["checks"]:
+        check["facts"] = [{"side": "base", "evidence_id": eid, "quote": f'    return "{value}"'}]
+    with pytest.raises(ValueError):
+        apply_review_patch(store, report, draft, patch, {"supplied_evidence_ids": [eid]})
+
+
+@pytest.mark.parametrize("case", ["outside_view", "reversed", "wrong_side", "unseen", "copied_quote"])
+def test_range_review_rejects_unbound_or_mixed_facts(store, investigation, case):
+    from pydantic import ValidationError
+
+    from reposcope.agent.review_patch import apply_review_patch
+
+    draft = validate_answer(store, investigation, answer(investigation)["arguments"])
+    eid = draft["claims"][0]["evidence_ids"][0]
+    ev = store.get("evidence", eid)
+    side = next(s for s in ("base", "head") if ev["snapshot_id"] == investigation[s]["snapshot_id"])
+    fact = {"side": side, "evidence_id": eid, "start": ev["start"], "end": ev["end"]}
+    allowed = [eid]
+    if case == "outside_view":
+        fact["end"] = ev["end"] + 1
+    if case == "reversed":
+        fact.update(start=ev["end"], end=ev["start"])
+    if case == "wrong_side":
+        fact["side"] = "head" if side == "base" else "base"
+    if case == "unseen":
+        allowed = []
+    if case == "copied_quote":
+        fact["quote"] = "return x"
+    patch = {"checks": [{"claim_id": cid, "decision": "keep", "facts": [fact]} for cid in (None, "c1")]}
+    with pytest.raises((RepoScopeError, ValidationError)):
+        apply_review_patch(
+            store, investigation, draft, patch, {"fact_format": "line_range", "supplied_evidence_ids": allowed}
+        )
+
+
+def test_review_wire_numbers_lines_and_preserves_allowed_views(store, investigation):
+    from reposcope.agent.semantic_review import prepare_review
+
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    runtime.state["answer"] = validate_answer(store, investigation, answer(investigation)["arguments"])
+    wire, packing = prepare_review(runtime, 12000)
+    context = runtime.reference_codec.transform(json.loads(wire["messages"][-1]["content"]), decode=True)
+    assert packing["fact_format"] == "catalog"
+    for record in context["source_records"]:
+        assert "source" not in record
+        lines = record["numbered_source"].split("\n")
+        decoded = []
+        for i, line in enumerate(lines):
+            prefix, text = line.split(": ", 1)
+            assert int(prefix) == record["start"] + i
+            decoded.append(text)
+        for view in record["evidence_views"]:
+            ev = store.get("evidence", view["evidence_id"])
+            assert (
+                "\n".join(decoded[view["start"] - record["start"] : view["end"] - record["start"] + 1]) == ev["source"]
+            )
+
+
+def test_context_prioritizes_syntax_fix_over_named_comment_and_exposes_consumer(store, git_repo):
+    from reposcope.agent.change_evidence import change_windows
+
+    repo, commit, _ = git_repo
+    original = {"a.py": "def iter_text(x):\n    return x\n", "z.py": "def decode(content):\n    return [content]\n"}
+    b = commit(original)
+    h = commit(
+        {
+            "a.py": "def iter_text(x):\n    return x  # pragma: no cover\n",
+            "z.py": "def decode(content):\n    return [content] if content else []\n",
+        }
+    )
+    store.put("repositories", repo["repo_id"], repo)
+    base, head = (build_snapshot(store, repo, sha) for sha in (b, h))
+    report = analyze(store, repo, base, head, "syntax-priority", question="Fix iter_text empty strings")
+    pairs = list(change_windows(store, report))
+    assert pairs[0]["path"] == "z.py"
+    assert any(p["path"] == "a.py" for p in pairs)  # Reordered, never dropped.
+    unchanged = digest(head.model_dump())
+    body = [
+        "def boundary(x, minimum):",
+        "    outside = x <= minimum",
+        *["    x = x" for _ in range(9)],
+        "    if outside:",
+        '        raise ValueError("outside")',
+        "    return x",
+    ]
+    b = commit({"limit.py": "\n".join(body) + "\n"})
+    h = commit({"limit.py": "\n".join(body).replace("x <= minimum", "x < minimum") + "\n"})
+    base2, head2 = (build_snapshot(store, repo, sha) for sha in (b, h))
+    r = analyze(store, repo, base2, head2, "consumer-window")
+    window = next(p for p in change_windows(store, r) if p["path"] == "limit.py")
+    assert "raise ValueError" in window["base"]["source"] and "raise ValueError" in window["head"]["source"]
+    assert window["head"]["complete_owner"] == "boundary"
+    assert digest(store.snapshot(head.snapshot_id).model_dump()) == unchanged
+
+
+@pytest.mark.parametrize("case", ["too_many_lines", "too_many_bytes", "blank"])
+def test_range_fact_size_limits_preserve_atomic_original(store, investigation, git_repo, case):
+    from reposcope.agent.review_patch import apply_review_patch
+
+    repo, commit, _ = git_repo
+    code = "def total(x):\n" + "".join("    pass\n" for _ in range(14)) + "    return x\n"
+    if case == "too_many_bytes":
+        code = 'def total(x):\n    return "' + ("字" * 800) + '"\n'
+    if case == "blank":
+        code = "def total(x):\n\n    return x\n"
+    sha = commit({"calc.py": code})
+    snap = build_snapshot(store, repo, sha)
+    report = analyze(store, repo, snap, snap, investigation["run_id"])
+    eid = store.evidence(snap, next(s for s in snap.symbols if s.qualname == "total"))
+    draft = validate_answer(
+        store,
+        report,
+        {"summary": "Original", "claims": [{"claim_id": "c1", "text": "Original", "evidence_ids": [eid]}]},
+    )
+    original = copy.deepcopy(draft)
+    start, end = (1, 14) if case == "too_many_lines" else (2, 2)
+    facts = [{"side": side, "evidence_id": eid, "start": start, "end": end} for side in ("base", "head")]
+    payload = {
+        "checks": [
+            {"claim_id": cid, "decision": "replace", "facts": facts, "replacement": "Cannot be applied"}
+            for cid in (None, "c1")
+        ]
+    }
+    with pytest.raises(RepoScopeError, match="Fact|Selected fact"):
+        apply_review_patch(store, report, draft, payload, {"fact_format": "line_range", "supplied_evidence_ids": [eid]})
+    assert draft == original
+
+
+def test_changed_keyword_context_includes_actual_constructor_in_large_owner(store, git_repo):
+    from reposcope.agent.change_evidence import change_windows
+
+    repo, commit, _ = git_repo
+    lines = [
+        "def build(proxy):",
+        *["    pass" for _ in range(65)],
+        "    return Client(",
+        *[f"        value{i}={i}," for i in range(15)],
+        "        ssl_context=proxy.context,",
+        "    )",
+    ]
+    b = commit({"transport.py": "\n".join(lines) + "\n"})
+    h = commit(
+        {
+            "transport.py": "\n".join(lines).replace("ssl_context=proxy.context,", "proxy_ssl_context=proxy.context,")
+            + "\n"
+        }
+    )
+    store.put("repositories", repo["repo_id"], repo)
+    base, head = (build_snapshot(store, repo, sha) for sha in (b, h))
+    report = analyze(store, repo, base, head, "constructor-window")
+    pair = next(change_windows(store, report))
+    for side in ("base", "head"):
+        assert "return Client(" in pair[side]["source"]
+        assert "complete_owner" not in pair[side]
+        assert pair[side]["complete_statement"]["start"] == 67
+
+
+def test_expanded_context_falls_back_to_original_window_without_losing_change(store, git_repo):
+    from reposcope.agent.change_evidence import bounded_window, change_windows
+    from reposcope.agent.working_context import prepare_context
+
+    repo, commit, _ = git_repo
+    body = (
+        "def check(x):\n    invalid = x < 0\n"
+        + "".join("    x = x\n" for _ in range(20))
+        + "    if invalid:\n        raise ValueError()\n    return x\n"
+    )
+    b = commit({"a.py": body})
+    h = commit({"a.py": body.replace("x < 0", "x <= 0")})
+    store.put("repositories", repo["repo_id"], repo)
+    base, head = (build_snapshot(store, repo, sha) for sha in (b, h))
+    jid = store.enqueue("analysis", {"test": "bounded-expansion"})
+    report = analyze(store, repo, base, head, jid)
+    store.update(jid, "analyzing", result=report)
+    pair = next(change_windows(store, report))
+    small = bounded_window(store, report, pair)
+    assert len(small["head"]["source"]) < len(pair["head"]["source"])
+    assert "x <= 0" in small["head"]["source"] and "complete_owner" not in small["head"]
+    provider = ScriptedProvider([])
+    from reposcope.llm.investigation import conservative_tokens
+
+    def bound(wire):
+        context = json.loads(wire["messages"][-1]["content"])
+        return (
+            100000
+            if any("complete_owner" in p.get("head", {}) for p in context.get("changed_hunks", []))
+            else conservative_tokens(wire)
+        )
+
+    provider.request_bound = bound
+    runtime = AgentRuntime(store, report, provider)
+    runtime._plan()
+    wire, packing = prepare_context(
+        report,
+        runtime.state,
+        runtime.context_provider,
+        {"finish": AgentAnswer.model_json_schema()},
+        24000,
+        runtime.journal,
+    )
+    context = json.loads(wire["messages"][-1]["content"])
+    assert "x <= 0" in context["changed_hunks"][0]["head"]["source"]
+    assert packing["omitted_change_hunks"] == 0
+
+
+def test_catalog_facts_are_complete_bounded_source_not_model_ranges(store, investigation):
+    from reposcope.agent.review_evidence import ReviewSources
+    from reposcope.agent.review_patch import apply_review_patch, fact_catalog
+
+    draft = validate_answer(store, investigation, answer(investigation)["arguments"])
+    pool = ReviewSources(store, investigation)
+    for side in ("base", "head"):
+        snap = store.snapshot(investigation[side]["snapshot_id"])
+        pool.add(store.evidence(snap, next(s for s in snap.symbols if s.qualname == "total")))
+    catalog = fact_catalog(pool.records(), investigation)
+    assert {f["side"] for f in catalog} == {"base", "head"}
+    for fact in catalog:
+        value = store.get("evidence", fact["evidence_id"])
+        assert value["start"] <= fact["start"] <= fact["end"] <= value["end"]
+        assert fact["end"] - fact["start"] < 12
+    payload = {
+        "checks": [
+            {"claim_id": cid, "decision": "keep", "facts": [{"fact_id": f["fact_id"]} for f in catalog]}
+            for cid in (None, "c1")
+        ]
+    }
+    packing = {"fact_format": "catalog", "fact_catalog": catalog, "supplied_evidence_ids": list(pool.values)}
+    final, checks = apply_review_patch(store, investigation, draft, payload, packing)
+    assert final == draft and all(c["facts"] for c in checks)
+    payload["checks"][0]["facts"][0]["fact_id"] = "F999"
+    with pytest.raises(RepoScopeError, match="offered"):
+        apply_review_patch(store, investigation, draft, payload, packing)
+    payload["checks"][0]["facts"][0] = {"fact_id": catalog[0]["fact_id"], "start": 1}
+    with pytest.raises(ValueError):
+        apply_review_patch(store, investigation, draft, payload, packing)
+
+
+def test_catalog_bounds_long_views_and_unselectable_sources_gate_revision():
+    from reposcope.agent.review_patch import fact_catalog, review_readiness
+
+    lines = ["line " + str(i) for i in range(30)] + ["字" * 800]
+    record = {
+        "snapshot_id": "s",
+        "path": "x.py",
+        "start": 10,
+        "source": "\n".join(lines),
+        "evidence_views": [{"evidence_id": "e", "start": 10, "end": 40}],
+    }
+    catalog = fact_catalog([record], {"base": {"snapshot_id": "s"}, "head": {"snapshot_id": "t"}})
+    assert [(f["start"], f["end"]) for f in catalog] == [(10, 21), (22, 33), (34, 39)]
+    req = [{"claim_id": None, "evidence_ids": ["e"], "required_sides": ["base", "head"], "keep_requires_facts": True}]
+    ready = review_readiness(req, {"e"}, {f["side"] for f in catalog})
+    assert ready[0]["allowed_decisions"] == ["unreviewed"]

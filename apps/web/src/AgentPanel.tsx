@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, statusLabel, terminal, type Run } from "./types";
 
 type Hypothesis = {
@@ -38,6 +38,9 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
   const [busy, setBusy] = useState(false);
   const [question, setQuestion] = useState("");
   const [head, setHead] = useState("");
+  const [artifact, setArtifact] = useState<{ id: string; runId: string; value: unknown } | null>(null);
+  const activeRun = useRef(run.run_id);
+  activeRun.current = run.run_id;
   useEffect(() => {
     let alive = true;
     const refresh = () => api<AgentDetail>(`/analyses/${run.run_id}/agent`)
@@ -50,6 +53,22 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
   const state = detail?.state;
   const usage = detail?.usage;
   const answer = run.report?.agent_answer;
+  const review = run.report?.metadata?.agent?.semantic_review;
+  const reviewMessage = review?.status === "completed"
+    ? (review.changed ? "模型复核已修订文字，仍需检查语义" : "模型复核未修改答案")
+    : review?.status === "failed" ? "模型复核未采纳，原答案已保留"
+    : review?.status === "response_unknown" ? "复核响应未知，已停止自动重试"
+    : review?.status === "skipped" ? (review.reason === "source_coverage_blocks_revision" ? "正文覆盖不足，未发送额外复核" : "复核已跳过，原答案保留")
+    : review?.status === "pending" ? "模型复核处理中"
+    : review?.status === "not_requested" ? "本次未请求源码复核" : "本次未记录额外源码复核";
+  async function showArtifact(id: string) {
+    const requestedRun = run.run_id;
+    setError("");
+    try {
+      const value = await api<unknown>(`/analyses/${encodeURIComponent(run.run_id)}/agent/artifacts/${encodeURIComponent(id)}`);
+      if (activeRun.current === requestedRun) setArtifact({ id, runId: requestedRun, value });
+    } catch (e) { if (activeRun.current === requestedRun) setError(String(e)); }
+  }
   async function resume(action: "approve" | "deny" | "continue") {
     if (!state) return;
     setBusy(true); setError("");
@@ -70,6 +89,7 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
       <span>模型调用 <strong>{usage.decisions}</strong></span>
       <span>工具动作 <strong>{usage.tools}</strong></span>
       <span>实际 token <strong>{usage.input_tokens + usage.output_tokens}</strong></span>
+      <span>预算记账 token <strong>{usage.charged_tokens}</strong></span>
       <span title="包含已记录耗时与结果不明动作的保守时间预留，不含等待授权">时长预算占用 <strong>{usage.active_seconds.toFixed(1)}s</strong></span>
       {usage.unknown_usage > 0 && <span>另有 {usage.unknown_usage} 次用量未知，已保守占用预算</span>}
     </div>}
@@ -91,16 +111,35 @@ export function AgentPanel({ run, onEvidence, onOpen, onRefresh }: {
     {answer && <div className="agent-answer">
       <h3>调查回答 <span className="badge">{statusLabel(answer.completeness)}</span></h3>
       <p>{answer.summary}</p>
+      <p className="agent-review-status">{reviewMessage}{!!review?.unreviewed_targets && ` · ${review.unreviewed_targets} 项未完成源码复核`}</p>
       {answer.claims.map(claim => <div className="agent-claim" key={claim.claim_id}>
         <p><span className="badge">{statusLabel(claim.status)}</span> {claim.text}</p>
         {claim.evidence_ids.map((id, index) => <button className="evidence-link" key={id} onClick={() => onEvidence(id)}>支持证据 {index + 1}</button>)}
         {claim.counterevidence_ids?.map((id, index) => <button className="evidence-link" key={id} onClick={() => onEvidence(id)}>反证 {index + 1}</button>)}
         {claim.execution_refs?.map(ref => <a className="evidence-link" key={`${ref.kind}-${ref.execution_id}`} href="#test-evidence">查看执行依据 · {ref.execution_id.slice(0, 8)}</a>)}
+        {answer.relation_observations?.filter(row => row.claim_id === claim.claim_id).map((row, i) => <div className="agent-observation" key={`relation-${i}`}>
+          <strong>{row.sides.join(" / ")} · {row.caller.label} → {row.callee.label}</strong>
+          <span className="badge">{row.resolution === "resolved" ? "静态已解析" : row.resolution === "candidate" ? "候选关系" : "未解析"}</span>
+          <p>核对的是本次记录的调用边，不代表运行时行为或整段结论已验证。</p>
+          <button className="evidence-link" onClick={() => void showArtifact(row.artifact_id)}>查看调用查询记录</button>
+        </div>)}
+        {answer.query_observations?.filter(row => row.claim_id === claim.claim_id).map((row, i) => <div className="agent-observation" key={`query-${i}`}>
+          <strong>{row.sides.join(" / ")} · {row.label} · {row.direction === "incoming" ? "调用方方向" : "被调用方方向"}</strong>
+          <p>返回静态调用边：已解析 {row.returned_call_counts.resolved}，候选 {row.returned_call_counts.candidate}，未知 {row.returned_call_counts.unknown}。{row.truncated && "结果有截断。"}</p>
+          <p>仅说明本次查询范围；空结果不等于不存在运行时调用方。</p>
+          <button className="evidence-link" onClick={() => void showArtifact(row.artifact_id)}>查看范围与原始记录</button>
+        </div>)}
       </div>)}
       {answer.execution_refs?.map(ref => <a className="evidence-link" key={`${ref.kind}-${ref.execution_id}`} href="#test-evidence">查看{ref.kind === "comparison" ? "测试对照" : "测试收集"} · {ref.execution_id.slice(0, 8)}</a>)}
       {answer.unknowns.length > 0 && <><h4>仍未确定</h4><ul>{answer.unknowns.map((text, i) => <li key={i}>{text}</li>)}</ul></>}
       {answer.next_steps.length > 0 && <><h4>下一步</h4><ul>{answer.next_steps.map((text, i) => <li key={i}>{text}</li>)}</ul></>}
       <p className="muted">引用校验核对版本与源码，不等于结论已经独立语义复核。</p>
+      {artifact && artifact.runId === run.run_id && <details open className="agent-artifact">
+        <summary>原始查询记录</summary>
+        <p className="muted">本次调查的只读记录 · {artifact.id.slice(0, 12)}</p>
+        <pre>{JSON.stringify(artifact.value, null, 2)}</pre>
+        <button onClick={() => setArtifact(null)}>关闭查询记录</button>
+      </details>}
     </div>}
     {state && <details open className="agent-plan">
       <summary>调查计划与证据缺口</summary>

@@ -70,3 +70,32 @@ test("trace service failure is visible and does not remove the deterministic rep
   await expect(page.getByRole("alert")).toContainText("Trace temporarily unavailable");
   await expect(page.getByRole("heading", { name: "结论概览", exact: true })).toBeVisible();
 });
+
+test("scoped relation and empty query observations are not runtime proof", async ({ page }) => {
+  let reads = 0;
+  await page.route("**/api/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/repositories" || path === "/api/analyses") return route.fulfill({ json: [] });
+    if (path.endsWith("/events")) return route.fulfill({ contentType: "text/event-stream", body: "" });
+    if (path.endsWith("/agent")) return route.fulfill({ json: detail });
+    if (path.endsWith("/agent/artifacts/a1")) { reads++; return route.fulfill({ json: { neighbor_query: { symbol_id: "s1", direction: "incoming" }, relations: [] } }); }
+    return route.fulfill({ json: { run_id: "agent-contract", status: "completed", payload: { agent: true }, report: {
+      ...report, metadata: { agent: { semantic_review: { status: "failed", reason: "review_invalid_range" } } },
+      agent_answer: { ...report.agent_answer,
+        relation_observations: [{ claim_id: "c1", artifact_id: "a1", edge_index: 0, sides: ["base"], caller: { label: "api.py:order" }, callee: { label: "calc.py:total" }, resolution: "candidate" }],
+        query_observations: [{ claim_id: "c1", artifact_id: "a1", sides: ["head"], label: "calc.py:total", direction: "incoming", returned_call_counts: { resolved: 0, candidate: 0, unknown: 0 }, truncated: true }],
+      },
+    } } });
+  });
+  await page.goto("/?run=agent-contract");
+  await expect(page.getByText("候选关系", { exact: true })).toBeVisible();
+  await expect(page.getByText(/api.py:order → calc.py:total/)).toBeVisible();
+  await expect(page.getByText("模型复核未采纳，原答案已保留")).toBeVisible();
+  await expect(page.getByText(/空结果不等于不存在运行时调用方/)).toBeVisible();
+  await expect(page.getByText(/结果有截断/)).toBeVisible();
+  await page.getByRole("button", { name: "查看范围与原始记录" }).click();
+  await expect(page.locator(".agent-artifact pre")).toContainText('"relations": []');
+  expect(reads).toBe(1);
+  await page.getByRole("button", { name: "关闭查询记录" }).click();
+  await expect(page.locator(".agent-artifact")).toHaveCount(0);
+});

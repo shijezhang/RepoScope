@@ -3,7 +3,7 @@
 from copy import deepcopy
 
 from reposcope.agent.artifact_context import source_metadata_view
-from reposcope.agent.change_evidence import cached_changes
+from reposcope.agent.change_evidence import bounded_window, cached_changes
 from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, neighbor_summary
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
@@ -343,14 +343,20 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
     for pair, _ in entries:
         if not any("evidence_id" in pair[side] for side in ("base", "head")):
             continue
-        context["changed_hunks"].append(pair)
+        admitted = pair
+        context["changed_hunks"].append(admitted)
         covered = len(pair.get("hunk_indices", [pair["hunk_index"]]))
         context["changed_hunks_omitted"] -= covered
         if not fits():
-            context["changed_hunks"].pop()
-            context["changed_hunks_omitted"] += covered
-        else:
-            seen.update(pair[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in pair[side])
+            if any("complete_owner" in pair[side] or "complete_statement" in pair[side] for side in ("base", "head")):
+                admitted = bounded_window(journal.store, report, pair)
+                context["changed_hunks"][-1] = admitted
+            if not fits():
+                context["changed_hunks"].pop()
+                context["changed_hunks_omitted"] += covered
+                admitted = None
+        if admitted is not None:
+            seen.update(admitted[side]["evidence_id"] for side in ("base", "head") if "evidence_id" in admitted[side])
         if len(context["changed_hunks"]) == 4:
             break
     admission_limit = source_limit

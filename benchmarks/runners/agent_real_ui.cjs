@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { chromium } = require('../../apps/web/node_modules/playwright');
 
-const pointer = JSON.parse(fs.readFileSync('artifacts/agent-upgrade/ui-current.json', 'utf8'));
+const pointer = JSON.parse(fs.readFileSync(process.env.REPOSCOPE_UI_POINTER || 'artifacts/agent-upgrade/ui-current.json', 'utf8'));
 const setup = JSON.parse(fs.readFileSync(path.join(pointer.root, 'setup.json'), 'utf8'));
 const baseURL = `http://127.0.0.1:${setup.port}`;
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -13,8 +13,11 @@ const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).
 function worker(label) {
   return new Promise((resolve, reject) => {
     const output = fs.openSync(path.join(pointer.root, label + '.log'), 'a');
-    const child = spawn('uv', ['run', '--frozen', '--extra', 'agent', '--extra', 'models', '--extra', 'dev', 'python', '-c',
-      'from reposcope.config import Settings; from reposcope.graph.store import Store; from reposcope.jobs.worker import Worker; Worker(Store(Settings())).once()'],
+    const python = process.env.REPOSCOPE_UI_PYTHON;
+    const args = python ? [] : ['run', '--frozen', '--extra', 'agent', '--extra', 'models', '--extra', 'dev', 'python'];
+    args.push(...(process.env.REPOSCOPE_UI_WORKER ? [process.env.REPOSCOPE_UI_WORKER] : ['-c',
+      'from reposcope.config import Settings; from reposcope.graph.store import Store; from reposcope.jobs.worker import Worker; Worker(Store(Settings())).once()']));
+    const child = spawn(python || 'uv', args,
       { env: { ...process.env, REPOSCOPE_HOME: pointer.home }, stdio: ['ignore', output, output] });
     child.on('error', reject);
     child.on('exit', code => { fs.closeSync(output); code === 0 ? resolve() : reject(new Error(`Worker exited ${code}`)); });
@@ -69,7 +72,8 @@ function worker(label) {
     evidence.followup = { status: child.status, parent_run_id: child.payload.parent_run_id,
       same_base: child.payload.base === after.report.base.commit_sha, same_head: child.payload.head === after.report.head.commit_sha,
       allow_tests: child.payload.allow_tests, parent_unchanged: hash(unchanged.report) === originalHash,
-      execution_count: child.report?.executions?.length, reason: child.report?.metadata?.agent?.completion_reason };
+      execution_count: child.report?.executions?.length, reason: child.report?.metadata?.agent?.completion_reason,
+      usage: child.report?.metadata?.agent?.usage };
     if (!evidence.followup.parent_unchanged || child.payload.allow_tests) throw new Error('Follow-up changed parent or inherited execution authorization');
     evidence.checks = {
       approval_resumed: evidence.before_approval.status === 'awaiting_input' && evidence.after_approval.status === 'completed',
@@ -77,8 +81,15 @@ function worker(label) {
       answer_completed: evidence.after_approval.reason === 'model_finished' && evidence.after_approval.answer?.reference_validation === 'passed',
       parent_preserved: evidence.followup.parent_unchanged,
       followup_isolated: !evidence.followup.allow_tests && evidence.followup.execution_count === 0,
+      followup_completed: child.status === 'completed' && evidence.followup.reason === 'model_finished',
       no_page_errors: errors.length === 0,
     };
+    await page.goto(evidence.url);
+    await page.locator('.agent-answer').waitFor({ timeout: 20000 });
+    await page.screenshot({ path: path.join(pointer.root, 'desktop.png'), fullPage: true });
+    await page.setViewportSize({ width: 640, height: 1100 });
+    await page.screenshot({ path: path.join(pointer.root, 'narrow.png'), fullPage: true });
+    evidence.checks.no_horizontal_overflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     evidence.status = Object.values(evidence.checks).every(Boolean) ? 'completed' : 'partial';
     if (evidence.status !== 'completed') process.exitCode = 1;
   } catch (error) {

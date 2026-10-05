@@ -23,11 +23,16 @@ export type Impact = {
   evidence_id: string;
 };
 export type Report = {
+  metadata?: { agent?: { semantic_review?: { status: string; reason?: string; changed?: boolean; unreviewed_targets?: number } } };
   agent_answer?: {
     summary: string; completeness: string; semantic_validation: string;
     claims: { claim_id: string; text: string; status: string; evidence_ids: string[]; counterevidence_ids?: string[];
       execution_refs?: { execution_id: string; kind: string }[] }[];
     execution_refs?: { execution_id: string; kind: string }[];
+    relation_observations?: { claim_id: string; artifact_id: string; edge_index: number; sides: string[];
+      caller: { label: string }; callee: { label: string }; resolution: string }[];
+    query_observations?: { claim_id: string; artifact_id: string; sides: string[]; label: string; direction: string;
+      returned_call_counts: { resolved: number; candidate: number; unknown: number }; truncated: boolean }[];
     unknowns: string[]; next_steps: string[];
   };
   run_id: string;
