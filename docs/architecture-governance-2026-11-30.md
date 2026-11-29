@@ -89,7 +89,7 @@
 | AG-013 | 规范化包入口 | 低 | 低 | done |
 | AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | done |
 | AG-015 | 拆分前端工作台 | 中 | 中 | done |
-| AG-016 | 拆分调查测试 | 中 | 低 | todo |
+| AG-016 | 拆分调查测试 | 中 | 低 | done |
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | todo |
 
 ## 4. 待确认 / 不实施
@@ -161,5 +161,12 @@
 - DOM 结构、类名、可访问名称与文案保持不变；状态仍由 App 单一持有。
 - 验证：`npm run build` 通过；Playwright 9/9 契约测试通过。
 - commit：`refactor: split workbench into section components`。
+
+### Round 2b：调查测试拆分（AG-016）
+
+- 2739 行 `test_investigation.py` 按职责拆为 runtime（31 tests）、context（18）、references（26）、review（25）；共享脚本 provider、答案和引用 fixture 移入 `_agent_support.py`，`investigation` fixture 移入 conftest。
+- 拆分只移动顶层测试函数与 helper，不改断言；测试总数保持 298 passed、1 skipped。
+- 验证：四个拆分文件 122 passed；全量 298 passed、1 skipped；`ruff check`/`format` 通过。
+- commit：`test: split investigation suite by responsibility`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
