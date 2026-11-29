@@ -1,0 +1,110 @@
+# RepoScope 架构治理进度与任务池
+
+更新：2026-11-30。分支：`zhangshijie/arch-governance`（独立 worktree）。
+基线：`d866896`。基线验证：290 passed、1 skipped；Ruff check/format 通过。
+
+本文是架构治理的唯一进度入口。每轮治理必须完成“扫描 → 方案 → 行为基线 → 迁移调用方 → 删除旧实现 → 独立复审 → 验证 → 防回归约束 → 记录”的闭环。未完成迁移的实现不得先合入新抽象。
+
+## 1. 治理原则
+
+- 业务事实、数据定义、配置和状态只有一个权威来源。
+- 同一语义只保留一种实现；被替代的实现必须删除，除非有明确调用方或 ADR 记录的历史契约（当前只有 legacy Agent 实验臂）。
+- 抽象必须封装复杂性。删除一层后复杂性扩散到调用方的，不保留。
+- 依赖方向固定为：Core → Adapter → Domain → Agent → Application；内层不得依赖外层。
+- 新增规范必须能由 pytest/Ruff/类型检查或契约测试自动阻止回归。
+
+## 2. 当前架构地图
+
+### 2.1 分层与包职责
+
+| 层 | 包 | 职责 |
+|---|---|---|
+| Core | `models`、`config`、`versions`、`lifecycle`、`evidence` | 数据契约、配置、版本、任务终态、源码证据身份 |
+| Adapter | `repository`、`graph.store`、`indexing`、`retrieval`、`coverage`、`execution`、`llm` | Git、SQLite、AST/分块、检索与索引发布、覆盖绑定、Docker 执行、模型传输 |
+| Domain | `analysis`、`reports` | 影响传播、测试选择、报告校验与导出 |
+| Agent | `agent` | 有界调查运行时、工具、引用校验、可选复核 |
+| Application | `jobs`、`api`、`cli` | 队列/worker、HTTP 契约、命令行入口 |
+
+`reports` 允许依赖 `agent.contracts`/`agent.verifier` 来校验最终答案；`agent` 不得反向依赖 `reports`、`jobs`、`api`、`cli`。
+
+### 2.2 初始扫描发现的包级循环
+
+1. `indexing ↔ retrieval`：`indexing/publication.py` 负责发布检索索引，却位于解析包。
+2. `agent ↔ jobs`：`agent/recovery.py` 导入 `jobs.worker.compare_results`。
+3. `agent ↔ reports`：`agent/recovery.py` 导入 `reports.render.validate_report`。
+4. `agent ↔ llm`：`llm/investigation.py` 从 `agent.contracts` 读取 `PROMPT_VERSION`，而 `agent` 依赖 `llm` 的 provider。
+
+四项均属于模块所有权错位，不是业务需要。
+
+### 2.3 状态所有权
+
+| 状态 | 权威存储 | 现状 |
+|---|---|---|
+| 仓库、快照、证据、任务、事件、报告 revision | `graph.store.Store`（SQLite） | 部分模块绕开 Store 直接执行 SQL |
+| Agent 检查点、动作账本、工件、预算 | `agent.state.AgentJournal` | `relation_references` 直接读取其表 |
+| 执行记录 | `execution.runner.TestRunner` | 自有 `executions` 表 |
+| 调查报告 | 任务 `result` JSON，`revision` 递增 | 多个模块原地修改同一 dict（后续评估统一写入口） |
+| 运行配置 | `Settings` + 服务端 JSON profile | `agent_budget`、provider、prices、tokenizer 各自读取文件 |
+
+### 2.4 初始重复实现与规范偏离清单
+
+| ID | 问题 | 证据 | 处置 |
+|---|---|---|---|
+| D1 | 证据记录（范围、内容 hash、ID）在 6 处手工构造/校验 | `graph/store.py:219`、`agent/change_evidence.py:123,267`、`agent/relation_context.py:11`、`agent/retrieval.py:117`、`agent/verifier.py:9`、`reports/render.py:24` | AG-001 统一到 `evidence.py` |
+| D2 | 任务终态集合定义 3 份，SQL 再手写 1 份 | `jobs/submission.py:8`、`jobs/worker.py:16`、`graph/store.py:147,200`、`api/app.py:16` | AG-002 统一到 `lifecycle.py` |
+| D3 | “测试未收集/已收集/覆盖不可用”等限制文案跨模块比较字符串 | `analysis/impact.py:137`、`jobs/worker.py:329-398`、`jobs/recovery.py`（原 `agent/recovery.py:84-98`） | AG-003 统一到 `reports/limitations.py` |
+| D4 | parser/prompt 版本字面量重复，包版本重复 | `models.py:43` vs `indexing/parser.py:13`；`api/app.py:30,80` vs `__init__.py:3`；`llm/investigation.py:12` | AG-004 统一到 `versions.py`/`__version__` |
+| D5 | 执行 profile 的路径校验与结构校验分处 runtime/runner | `agent/runtime.py:58-84`、`execution/runner.py:86-153` | AG-005 统一校验入口 |
+| D6 | 测试结果对照函数位于 worker，被 agent recovery 与 benchmark 复用 | `jobs/worker.py:19`、`agent/recovery.py:57` | AG-006 移到 execution |
+| D7 | 报告恢复属于应用编排，却位于 agent 包 | `agent/recovery.py` | AG-007 移到 jobs |
+| D8 | 索引发布属于检索域，却位于 indexing 包 | `indexing/publication.py` | AG-008 移到 retrieval |
+| D9 | `execution/runner.py` 自建 Git 子进程封装 | `execution/runner.py:159-160` | AG-009 复用 repository.git |
+| D10 | 多个模块直接读 `index_publications`、`agent_runs`、`revisions`、`jobs` 表 | `agent/retrieval.py:36`、`agent/relation_references.py:15`、`api/app.py:246,271`、`jobs/submission.py:12` | AG-010 收敛到 Store/AgentJournal |
+| D11 | Legacy 与 durable 两套 provider HTTP/用量处理 | `llm/provider.py:64-116`、`llm/investigation.py:339-424` | AG-011 提取共享传输层 |
+| D12 | `agent/runtime.py` 1016 行混合启动校验、schema、状态机、LangGraph、报告投影 | `agent/runtime.py` | AG-012 按内部接缝拆分 |
+| D13 | 包目录缺少统一 `__init__.py` | `agent/`、`analysis/` 等 9 个包 | AG-013 规范化 |
+| D14 | 没有机器可执行的依赖方向/循环检查 | 无 | AG-014 增加架构测试 |
+| D15 | 前端 `main.tsx` 1009 行，状态、请求、视图混合 | `apps/web/src/main.tsx` | AG-015 提取组件与 hook |
+| D16 | 测试 `test_investigation.py` 2739 行 | `tests/reposcope/test_investigation.py` | AG-016 按职责拆分 |
+| D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 评估权威构造/校验入口 |
+
+## 3. 任务池
+
+状态：`todo` / `doing` / `done` / `blocked` / `wontfix`。
+
+| ID | 任务 | 价值 | 风险 | 状态 |
+|---|---|---|---|---|
+| AG-001 | 统一源码证据构造与校验 | 高 | 低 | todo |
+| AG-002 | 统一任务生命周期词汇 | 中 | 低 | todo |
+| AG-003 | 统一报告限制文案 | 中 | 低 | todo |
+| AG-004 | 统一版本来源 | 中 | 低 | todo |
+| AG-005 | 统一执行 profile 校验 | 中 | 中 | todo |
+| AG-006 | 对照逻辑归入 execution | 中 | 低 | todo |
+| AG-007 | 报告恢复归入 jobs | 中 | 低 | todo |
+| AG-008 | 索引发布归入 retrieval | 中 | 低 | todo |
+| AG-009 | runner 复用 Git 适配器 | 低 | 低 | todo |
+| AG-010 | 收敛持久化查询与私有访问 | 高 | 中 | todo |
+| AG-011 | 提取共享 provider 传输层 | 中 | 中 | todo |
+| AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | todo |
+| AG-013 | 规范化包入口 | 低 | 低 | todo |
+| AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | todo |
+| AG-015 | 拆分前端工作台 | 中 | 中 | todo |
+| AG-016 | 拆分调查测试 | 中 | 低 | todo |
+| AG-017 | 报告构造与校验权威入口 | 高 | 高 | todo |
+
+## 4. 待确认 / 不实施
+
+- **完整 `Report` Pydantic 模型**：会改变所有持久化报告和前端契约，需单独迁移窗口。当前先收敛限制文案、证据和构造 helper，不直接替换 dict 契约。
+- **删除 legacy Controller**：ADR 015 明确保留为实验对照臂，且 `agent_backend=legacy` 仍是公开选项；不具备删除条件。
+- **Benchmark runners 重构**：这些脚本产生已归档实验证据，改动会使历史命令与证据不可复现。仅允许不改变输出语义的共享 helper，默认不动。
+- **多 worker/多租户 Store**：当前产品定位是单机单 worker 演示，不在治理范围。
+
+## 5. 轮次记录
+
+### Round 0：基线
+
+- 命令：`uv sync --frozen --extra dev --extra agent`、`uv run --frozen pytest -q`、`ruff check`、`ruff format --check`。
+- 结果：290 passed、1 skipped；Ruff 全部通过。
+- 初始包级循环 4 组，已登记 AG-007/AG-008/AG-004 与 AG-006。
+
+（后续轮次在此追加：改动、删除项、验证命令、commit。）
