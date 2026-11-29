@@ -30,10 +30,14 @@ def test_analysis_output_is_schema_versioned_and_roundtrips(store, git_repo):
 def test_legacy_report_migrates_without_losing_extensions(store, git_repo):
     report = make_report(store, git_repo)
     report["future_extension"] = {"kept": True}
+    report["impacts"][0]["symbol"]["future_symbol_field"] = "kept"
+    report["claims"][0]["future_claim_field"] = "kept"
     legacy = {key: value for key, value in report.items() if key != "schema_version"}
     normalized = normalize(legacy)
     assert normalized["schema_version"] == REPORT_SCHEMA_VERSION
     assert normalized["future_extension"] == {"kept": True}
+    assert normalized["impacts"][0]["symbol"]["future_symbol_field"] == "kept"
+    assert normalized["claims"][0]["future_claim_field"] == "kept"
     assert normalized["run_id"] == report["run_id"]
 
 

@@ -56,7 +56,12 @@ PERSISTENCE_OWNERS = {
     "execution/runner.py",
     "retrieval/embedding_cache.py",
 }
-VERSION_LITERALS = ("ast312-resolver-v5", "investigation-v2", "investigation-v17-method-context")
+VERSION_LITERALS = (
+    "ast312-resolver-v5",
+    "investigation-v2",
+    "investigation-v17-method-context",
+    "analysis-report-v1",
+)
 TERMINAL_STATES = {"completed", "failed", "cancelled", "interrupted"}
 
 

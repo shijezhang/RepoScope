@@ -256,7 +256,9 @@ def verify(run_id: str):
 
 
 @app.command("migrate-reports")
-def migrate_reports(apply: bool = typer.Option(False, "--apply", help="Persist normalized reports after a backup")):
+def migrate_reports(
+    apply: bool = typer.Option(False, "--apply", help="Persist normalized reports after a backup; stop workers first"),
+):
     from reposcope.report_schema import normalize
 
     s = store()

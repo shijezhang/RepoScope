@@ -131,6 +131,7 @@ class Worker:
                             result = runtime.run()
                             phase = result["metadata"]["agent"]["phase"]
                             if phase in {"await_input", "needs_attention"}:
+                                result = validate_report(self.store, result)
                                 self.store.update(
                                     jid,
                                     "awaiting_input" if phase == "await_input" else "needs_attention",

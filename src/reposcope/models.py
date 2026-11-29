@@ -2,7 +2,7 @@ import hashlib
 import json
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from reposcope.versions import PARSER_VERSION
 
@@ -31,6 +31,7 @@ def report_sides(report, snapshot_id) -> list[str]:
 
 
 class Symbol(BaseModel):
+    model_config = ConfigDict(extra="allow")
     symbol_id: str
     snapshot_id: str
     path: str
@@ -98,6 +99,7 @@ class TestRunInput(BaseModel):
 
 
 class Claim(BaseModel):
+    model_config = ConfigDict(extra="allow")
     claim_id: str
     text: str
     status: Literal["verified", "inferred", "unknown"]

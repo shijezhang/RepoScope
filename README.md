@@ -225,7 +225,7 @@ npm --prefix apps/web run build
 # 前端契约测试使用 Playwright 固定 Chromium
 (cd apps/web && npx playwright install chromium)
 npm --prefix apps/web run test:e2e
-# 预览/执行旧报告 schema 迁移；--apply 会先备份 SQLite
+# 预览/执行旧报告 schema 迁移；--apply 前先停止 worker，并自动备份 SQLite
 uv run --frozen reposcope migrate-reports
 uv run --frozen reposcope migrate-reports --apply
 ```

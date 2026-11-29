@@ -235,12 +235,31 @@
 ### Round 5：完整报告模型、CI 契约与 benchmark 边界
 
 - `report_schema.py` 新增 `AnalysisReport`、side/change/impact/test-plan/mapping 模型；`analyze` 通过模型构造并写入 `REPORT_SCHEMA_VERSION`；`validate_report` 用 `normalize` 校验、补默认值、保留扩展字段，并返回规范化文档；worker/recovery 持久化规范化结果。旧报告没有 `schema_version` 时在首次校验/写回时惰性迁移，字段不删除、不改名。
-- 新增 10 项报告 schema/迁移测试：版本化 roundtrip、旧报告迁移、扩展字段保留、坏文档拒绝、3 个 `docs/examples` 已归档报告的零字段损失迁移，以及 dry-run/apply/备份/坏文档隔离和 CLI 命令。
-- 新增 `reposcope migrate-reports`：默认 dry-run；`--apply` 自动 SQLite 备份后单事务更新 `jobs.result` 与 `revisions.data`。
-- CI 增加固定 Chromium 安装与 `npx playwright test` 前端契约步骤（`playwright install --with-deps chromium`）。
+- 新增 4 项报告 schema 测试：版本化 roundtrip、旧报告迁移、扩展字段保留、坏文档拒绝。
+- CI 增加 `npx playwright test` 前端契约步骤；当时使用 runner 预装 Chrome，Round 6 改为固定 Chromium。
 - Benchmark runners 建立边界：README 说明证据脚本规则；`test_benchmark_runners.py` 在独立进程导入所有 Python runner，拒绝已迁移模块，并记录 `agent_delivery_audit.py` 的模块级脚本例外。
+- 验证：全量 308 passed、1 skipped；dev-only 305 passed、4 skipped；前端 build 与 Playwright 9/9；Ruff check/format 通过。
+- commit：`feat: add versioned report schema, CI contract gate and benchmark boundary`。
+
+### Round 6：报告离线迁移与浏览器固定
+
+- 新增 3 个 `docs/examples` 归档报告迁移测试，证明规范化只增加 `schema_version`、不丢字段；新增 Store dry-run/apply/备份/坏文档隔离与 CLI 迁移测试，报告测试共 10 项。
+- 新增 `reposcope migrate-reports`：默认 dry-run；`--apply` 用 SQLite backup API 备份后单事务更新 `jobs.result` 与 `revisions.data`，坏文档逐条报告且不阻塞其他迁移。
+- Playwright 改为使用 Playwright 固定 Chromium；CI 先执行 `npx playwright install --with-deps chromium`；README 更新本地与维护命令。
 - 验证：全量 314 passed、1 skipped；dev-only 311 passed、4 skipped；前端 build 与 Playwright 9/9；Ruff check/format 通过。
-- commit：`feat: add versioned report schema, CI contract gate and benchmark boundary`（报告迁移补测与 CI Chromium 固定随后续 commit 收口）。
+- commit：`feat: add report migration command and pin frontend browser`。
+
+### Round 7：第二轮独立复审与修复
+
+独立复审覆盖 `3b6bf42`（报告 schema、CI、benchmark 边界），无 high；1 个 Medium、4 个 Low，全部处理：
+
+1. **Medium：嵌套扩展字段被静默丢弃。** `AnalysisReport.impacts[].symbol` 与 `claims[]` 复用 `Symbol`/`Claim`，二者默认忽略额外字段，与“扩展字段保留”承诺不符。修复：两个模型改为 `extra="allow"`；迁移测试增加 symbol/claim 嵌套扩展断言。
+2. **Low：worker 在 `await_input`/`needs_attention` 早退前未规范化报告。** 修复：早退写库前执行 `validate_report`，与最终完成路径一致。
+3. **Low：benchmark 迁移守卫可绕过且环境过窄。** 修复：同时检查 `from pkg import moved`、`import pkg.moved` 和 `importlib.import_module("pkg.moved")`；子进程继承完整环境并覆盖 `PYTHONPATH`；去掉恒真断言，新增守卫自测。
+4. **Low：`analysis-report-v1` 未纳入版本字面量守卫。** 已加入 `VERSION_LITERALS`。
+5. **Low：CI 依赖 runner Chrome。** 复审确认旧配置可用；Round 6 已改为 Playwright 固定 Chromium，作为更可复现的方案保留。
+
+验证：全量 315 passed、1 skipped；Ruff check/format 通过；架构 10 项、报告 schema/迁移 10 项、benchmark 3 项。commit：`fix: preserve nested report extensions and harden migration guards`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
 
@@ -256,8 +275,8 @@
 | 核心模块无未批准循环 | `test_no_package_dependency_cycle`、`test_no_module_dependency_cycle`；包级/模块级扫描均 0 循环 |
 | 业务逻辑与 UI/存储/框架解耦 | `analysis/planning.py` 无 Store；前端 `App` 持状态、区块组件无请求；`Store`/`AgentJournal` 拥有 SQL |
 | 新功能有明确边界 | 分层白名单测试；新增模块必须先通过依赖规则 |
-| 关键规范自动防回归 | 10 项架构测试 + 10 项报告 schema/迁移测试 + 2 项 benchmark 冒烟测试 + Ruff + 314 项后端测试 + CI 中 9 项前端契约测试 |
-| 现有功能与契约保留 | 314 passed、1 skipped；dev-only 311 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify/migrate-reports |
+| 关键规范自动防回归 | 10 项架构测试 + 10 项报告 schema/迁移测试 + 3 项 benchmark 守卫测试 + Ruff + 315 项后端测试 + CI 中 9 项前端契约测试 |
+| 现有功能与契约保留 | 315 passed、1 skipped；dev-only 312 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify/migrate-reports |
 | 删除旧实现 | 删除 `agent/recovery.py`、`indexing/publication.py` 旧位置；删除重复证据构造、终态集合、限制文案、版本字面量、profile 校验、裸 SQL、worker 选择逻辑 |
 
 ### 剩余风险与后续
@@ -271,5 +290,6 @@
 ### 复审记录
 
 - Round 1–3 每批在迁移后运行目标测试与 Ruff；最终运行全量后端、前端构建、Playwright 契约和真实 CLI 分析/校验。
-- 独立复审输入：`d866896..7187873` 全量 diff；发现 1 个 Medium（只读 profile 身份）、2 个 Low（循环测试空转、兼容入口无测试），均已在 Round 4 修复并补测。
-- 复审确认无回归的区域：证据身份/校验、limitations 语义、生命周期 SQL、prompt/wire 文案、报告投影、测试计划选择、检索缓存路径、模块迁移调用方、测试拆分等价性。
+- 第一轮独立复审输入：`d866896..7187873` 全量 diff；发现 1 个 Medium（只读 profile 身份）、2 个 Low（循环测试空转、兼容入口无测试），均已在 Round 4 修复并补测。
+- 第二轮独立复审输入：`3b6bf42`；发现 1 个 Medium（嵌套扩展字段丢失）、4 个 Low（中途落库未规范化、benchmark 守卫可绕过、版本字面量缺口、CI Chrome 耦合），已在 Round 6/7 修复或由固定 Chromium 方案取代。
+- 复审确认无回归的区域：证据身份/校验、limitations 语义、生命周期 SQL、prompt/wire 文案、报告投影、测试计划选择、检索缓存路径、模块迁移调用方、测试拆分等价性、归档报告字段兼容。
