@@ -220,6 +220,16 @@
 - 验证：`npm run build` 通过；Playwright 9/9 通过。
 - commit：`fix: align workbench run contract with API time fields`。
 
+### Round 4：独立复审与修复
+
+独立复审覆盖 `d866896..7187873`，未发现分析/执行/检索主路径回归；报告三项问题并全部修复：
+
+1. **Medium：只读调查被执行 profile 正则误伤。** `profile_binding` 复用了执行用的 `PROFILE_ID` 正则，`team.v2` 等合法单文件名会让 `AgentRuntime` 在计划前失败；基线只拒绝路径分隔符。修复：授权绑定只校验单路径组件，`load_profile` 继续要求完整协议 id；新增两个回归测试（接受 `team.v2`、拒绝 `team/v2`）。
+2. **Low：模块级循环测试空转。** `module_graph` 用不带 `reposcope.` 前缀的键匹配带前缀导入，图永远无边。修复相对导入解析与前缀归一后，暴露 `llm.investigation ↔ llm.token_budget` 真实循环；将 `conservative_tokens` 下沉到 `llm/messages.py`，删除 lazy import，循环消除。
+3. **Low：`Worker.select_plan` 兼容入口无测试。** benchmark 仍调用该入口；在 worker 测试中增加委托结果等值断言。
+
+验证：全量 302 passed、1 skipped；dev-only 299 passed、4 skipped；Ruff check/format 通过；架构测试 10 项通过（包级/模块级循环均为 0）。commit：`fix: preserve read-only profile identity and repair cycle guard`。
+
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
 
 ## 6. 治理后验收状态
@@ -234,8 +244,8 @@
 | 核心模块无未批准循环 | `test_no_package_dependency_cycle`、`test_no_module_dependency_cycle`；包级/模块级扫描均 0 循环 |
 | 业务逻辑与 UI/存储/框架解耦 | `analysis/planning.py` 无 Store；前端 `App` 持状态、区块组件无请求；`Store`/`AgentJournal` 拥有 SQL |
 | 新功能有明确边界 | 分层白名单测试；新增模块必须先通过依赖规则 |
-| 关键规范自动防回归 | 10 项架构测试 + Ruff + 300 项后端测试 + 9 项前端契约测试 |
-| 现有功能与契约保留 | 300 passed、1 skipped；dev-only 297 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
+| 关键规范自动防回归 | 10 项架构测试 + Ruff + 302 项后端测试 + 9 项前端契约测试 |
+| 现有功能与契约保留 | 302 passed、1 skipped；dev-only 299 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
 | 删除旧实现 | 删除 `agent/recovery.py`、`indexing/publication.py` 旧位置；删除重复证据构造、终态集合、限制文案、版本字面量、profile 校验、裸 SQL、worker 选择逻辑 |
 
 ### 剩余风险与后续
@@ -249,4 +259,5 @@
 ### 复审记录
 
 - Round 1–3 每批在迁移后运行目标测试与 Ruff；最终运行全量后端、前端构建、Playwright 契约和真实 CLI 分析/校验。
-- 独立复审输入：`d866896..HEAD` 全量 diff；复审发现若涉及实际缺陷，必须补充修复与测试后再收尾。
+- 独立复审输入：`d866896..7187873` 全量 diff；发现 1 个 Medium（只读 profile 身份）、2 个 Low（循环测试空转、兼容入口无测试），均已在 Round 4 修复并补测。
+- 复审确认无回归的区域：证据身份/校验、limitations 语义、生命周期 SQL、prompt/wire 文案、报告投影、测试计划选择、检索缓存路径、模块迁移调用方、测试拆分等价性。
