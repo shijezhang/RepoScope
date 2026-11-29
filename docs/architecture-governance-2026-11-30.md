@@ -88,7 +88,7 @@
 | AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | done |
 | AG-013 | 规范化包入口 | 低 | 低 | done |
 | AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | done |
-| AG-015 | 拆分前端工作台 | 中 | 中 | todo |
+| AG-015 | 拆分前端工作台 | 中 | 中 | done |
 | AG-016 | 拆分调查测试 | 中 | 低 | todo |
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | todo |
 
@@ -153,5 +153,13 @@
 - 新增 `tests/reposcope/test_architecture.py` 8 项约束：包入口、包级无环、分层白名单、持久化所有权、版本字面量、限制文案、任务终态、发布版本一致性（pyproject/package.json/`__version__`）。
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
 - commit：`refactor: split runtime seams and enforce architecture rules`。
+
+### Round 2a：前端工作台拆分（AG-015）
+
+- `main.tsx` 1009 → 11 行，只负责挂载；`App.tsx` 保留状态、请求和布局（416 行）。
+- 按界面区块提取 `Sidebar`、`CreateAnalysis`、`ReportHeader`、`Conclusions`、`ImpactPanel`、`TestPlanPanel`、`FollowupPanel`、`TracePanel`、`PathGraph` 和共享 `Badge`。
+- DOM 结构、类名、可访问名称与文案保持不变；状态仍由 App 单一持有。
+- 验证：`npm run build` 通过；Playwright 9/9 契约测试通过。
+- commit：`refactor: split workbench into section components`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
