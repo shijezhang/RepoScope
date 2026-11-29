@@ -7,7 +7,8 @@ from copy import deepcopy
 from itertools import islice
 from pathlib import Path
 
-from reposcope.models import digest
+from reposcope.evidence import build as build_evidence
+from reposcope.evidence import put as put_evidence
 from reposcope.retrieval.search import tokenize
 
 STOP_WORDS = set(
@@ -34,7 +35,7 @@ def ranked_hunks(snapshots, report):
             for side, prefix, path in (("base", "old", change["old_path"]), ("head", "new", change["path"])):
                 key = (side, path)
                 if key not in lines_cache:
-                    lines_cache[key] = snapshots[side].files.get(path, "").splitlines()
+                    lines_cache[key] = snapshots[side].source_lines(path)
                 start, count = hunk[prefix + "_start"], hunk[prefix + "_count"]
                 if not count:
                     continue
@@ -113,24 +114,15 @@ def bounded_window(store, report, pair):
         if "source" not in value:
             continue
         snap = store.snapshot(report[side]["snapshot_id"])
-        lines = snap.files[value["path"]].splitlines()
+        lines = snap.source_lines(value["path"])
         anchors = [min(len(lines), max(1, h[prefix + "_start"])) for h in ranges]
         start = max(1, min(anchors) - 6)
         end = min(
             len(lines), max(a + max(1, h[prefix + "_count"]) - 1 for a, h in zip(anchors, ranges, strict=True)) + 6
         )
         source = "\n".join(lines[start - 1 : end])
-        evidence = {
-            "snapshot_id": snap.snapshot_id,
-            "path": value["path"],
-            "start": start,
-            "end": end,
-            "source": source,
-            "content_hash": digest(source),
-        }
-        eid = digest(evidence)
-        store.put("evidence", eid, evidence)
-        result[side] = {"evidence_id": eid, **evidence}
+        record = build_evidence(snap, value["path"], start, end, source=source)
+        result[side] = {"evidence_id": put_evidence(store, record), **record}
     result["source_scope"] = "Bounded diff excerpt; expanded source remains in the stored result."
     return result
 
@@ -193,7 +185,7 @@ def change_windows(store, report):
             )
         for side, prefix, path in (("base", "old", change["old_path"]), ("head", "new", change["path"])):
             snap = snapshots[side]
-            lines = snap.files.get(path, "").splitlines()
+            lines = snap.source_lines(path)
             if not lines:
                 pair[side] = {"status": "source_unavailable", "snapshot_id": snap.snapshot_id}
                 continue
@@ -264,17 +256,8 @@ def change_windows(store, report):
                     if (low, high) != (start, end) and len(expanded.encode("utf-8")) <= 6000:
                         start, end, source = low, high, expanded
                         expanded_statement = {"kind": type(node).__name__, "start": node.lineno, "end": node.end_lineno}
-            evidence = {
-                "snapshot_id": snap.snapshot_id,
-                "path": path,
-                "start": start,
-                "end": end,
-                "source": source,
-                "content_hash": digest(source),
-            }
-            eid = digest(evidence)
-            store.put("evidence", eid, evidence)
-            pair[side] = {"evidence_id": eid, **evidence}
+            record = build_evidence(snap, path, start, end, source=source)
+            pair[side] = {"evidence_id": put_evidence(store, record), **record}
             if expanded_owner:
                 pair["source_scope"] = (
                     "Diff windows with optional complete_owner expansions; hunk ranges identify changes only."

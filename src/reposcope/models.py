@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from reposcope.versions import PARSER_VERSION
+
 
 def digest(value) -> str:
     return hashlib.sha256(
@@ -40,7 +42,7 @@ class Snapshot(BaseModel):
     commit_sha: str
     tree_hash: str
     manifest_hash: str
-    parser_version: str = "ast312-resolver-v5"
+    parser_version: str = PARSER_VERSION
     status: str = "ready"
     files: dict[str, str]
     symbols: list[Symbol]
@@ -48,6 +50,10 @@ class Snapshot(BaseModel):
     unresolved: list[dict]
     diagnostics: list[dict]
     stats: dict = Field(default_factory=dict)
+
+    def source_lines(self, path: str) -> list[str]:
+        """Complete file lines retained by this immutable snapshot."""
+        return self.files.get(path, "").splitlines()
 
 
 class AnalysisInput(BaseModel):

@@ -3,29 +3,21 @@
 from collections import Counter
 
 from reposcope.config import RepoScopeError
-from reposcope.models import digest
+from reposcope.evidence import build as build_evidence
+from reposcope.evidence import put as put_evidence
+from reposcope.evidence import source_lines
 
 UNRESOLVED_SCOPE = "Source-local unresolved expressions, not callers of the query. Literal names are not interchangeable; runtime targets remain unresolved."
 
 
 def unresolved_source(store, snapshot, row):
     """Attach a literal source line to an existing parser diagnostic, without resolving it."""
-    lines = snapshot.files.get(row.get("path"), "").splitlines()
+    lines = source_lines(snapshot, row.get("path"))
     line = row.get("line")
     if type(line) is not int or not 1 <= line <= len(lines):
         return {**row, "source_body_omitted": True}
-    source = lines[line - 1]
-    evidence = {
-        "snapshot_id": snapshot.snapshot_id,
-        "path": row["path"],
-        "start": line,
-        "end": line,
-        "source": source,
-        "content_hash": digest(source),
-    }
-    eid = digest(evidence)
-    store.put("evidence", eid, evidence)
-    return {**row, "source_excerpt": {"evidence_id": eid, **evidence}}
+    record = build_evidence(snapshot, row["path"], line, line, source=lines[line - 1])
+    return {**row, "source_excerpt": {"evidence_id": put_evidence(store, record), **record}}
 
 
 def call_neighbors(edges, query, source_refs):

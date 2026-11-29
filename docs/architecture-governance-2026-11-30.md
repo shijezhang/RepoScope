@@ -52,7 +52,7 @@
 |---|---|---|---|
 | D1 | 证据记录（范围、内容 hash、ID）在 6 处手工构造/校验 | `graph/store.py:219`、`agent/change_evidence.py:123,267`、`agent/relation_context.py:11`、`agent/retrieval.py:117`、`agent/verifier.py:9`、`reports/render.py:24` | AG-001 统一到 `evidence.py` |
 | D2 | 任务终态集合定义 3 份，SQL 再手写 1 份 | `jobs/submission.py:8`、`jobs/worker.py:16`、`graph/store.py:147,200`、`api/app.py:16` | AG-002 统一到 `lifecycle.py` |
-| D3 | “测试未收集/已收集/覆盖不可用”等限制文案跨模块比较字符串 | `analysis/impact.py:137`、`jobs/worker.py:329-398`、`jobs/recovery.py`（原 `agent/recovery.py:84-98`） | AG-003 统一到 `reports/limitations.py` |
+| D3 | “测试未收集/已收集/覆盖不可用”等限制文案跨模块比较字符串 | `analysis/impact.py:137`、`jobs/worker.py:329-398`、`jobs/recovery.py`（原 `agent/recovery.py:84-98`） | AG-003 统一到 `limitations.py` |
 | D4 | parser/prompt 版本字面量重复，包版本重复 | `models.py:43` vs `indexing/parser.py:13`；`api/app.py:30,80` vs `__init__.py:3`；`llm/investigation.py:12` | AG-004 统一到 `versions.py`/`__version__` |
 | D5 | 执行 profile 的路径校验与结构校验分处 runtime/runner | `agent/runtime.py:58-84`、`execution/runner.py:86-153` | AG-005 统一校验入口 |
 | D6 | 测试结果对照函数位于 worker，被 agent recovery 与 benchmark 复用 | `jobs/worker.py:19`、`agent/recovery.py:57` | AG-006 移到 execution |
@@ -74,10 +74,10 @@
 
 | ID | 任务 | 价值 | 风险 | 状态 |
 |---|---|---|---|---|
-| AG-001 | 统一源码证据构造与校验 | 高 | 低 | todo |
-| AG-002 | 统一任务生命周期词汇 | 中 | 低 | todo |
-| AG-003 | 统一报告限制文案 | 中 | 低 | todo |
-| AG-004 | 统一版本来源 | 中 | 低 | todo |
+| AG-001 | 统一源码证据构造与校验 | 高 | 低 | done |
+| AG-002 | 统一任务生命周期词汇 | 中 | 低 | done |
+| AG-003 | 统一报告限制文案 | 中 | 低 | done |
+| AG-004 | 统一版本来源 | 中 | 低 | done |
 | AG-005 | 统一执行 profile 校验 | 中 | 中 | todo |
 | AG-006 | 对照逻辑归入 execution | 中 | 低 | todo |
 | AG-007 | 报告恢复归入 jobs | 中 | 低 | todo |
@@ -106,5 +106,15 @@
 - 命令：`uv sync --frozen --extra dev --extra agent`、`uv run --frozen pytest -q`、`ruff check`、`ruff format --check`。
 - 结果：290 passed、1 skipped；Ruff 全部通过。
 - 初始包级循环 4 组，已登记 AG-007/AG-008/AG-004 与 AG-006。
+
+### Round 1a：单一事实来源原语（AG-001–AG-004）
+
+- 新增 `evidence.py`：唯一证据记录构造、`content_hash` 计算、身份校验、快照范围校验。`Store.evidence`、变更窗口、未解析摘录、强检索命中、review 合并、`verifier`、`reports.render` 全部迁移；删除 5 处手写证据 dict/校验。
+- 新增 `lifecycle.py`：`TERMINAL_JOB_STATES` 统一 Store、submission、worker、API；删除 3 份终态集合与 2 处 SQL 字面量。
+- 新增 `limitations.py`：报告限制文案与 add/discard helper 统一 impact、worker、recovery；删除跨模块字符串比较。
+- 新增 `versions.py`：parser/schema/prompt 版本唯一来源；API 使用 `__version__`，删除重复字面量。
+- `Snapshot.source_lines` 统一证据/检索的源码行切片；`artifact_context` 复用证据字段集合。
+- 验证：`pytest -q` → 290 passed、1 skipped；`ruff check` 通过。
+- commit：`refactor: establish canonical evidence, lifecycle, version and limitation sources`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

@@ -43,7 +43,7 @@ class Search:
         self.symbols = snapshot.symbols
         self.texts = [
             f"{s.path} {s.module} {s.qualname} {s.signature}\n"
-            + "\n".join(snapshot.files[s.path].splitlines()[s.start - 1 : s.end])
+            + "\n".join(snapshot.source_lines(s.path)[s.start - 1 : s.end])
             for s in self.symbols
         ]
         self.bm25 = BM25Okapi([tokenize(t) or ["_"] for t in self.texts]) if self.symbols else None

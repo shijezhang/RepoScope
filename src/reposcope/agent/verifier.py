@@ -3,24 +3,12 @@
 from reposcope.agent.contracts import AgentAnswer, InvestigationPlan
 from reposcope.agent.relation_references import query_observation, relation_observation
 from reposcope.config import RepoScopeError
-from reposcope.models import digest
+from reposcope.evidence import validate as validate_evidence_record
 
 
 def validate_evidence(store, report, evidence_id):
-    value = store.get("evidence", evidence_id)
     allowed = {report[side]["snapshot_id"] for side in ("base", "head")}
-    if value["snapshot_id"] not in allowed:
-        raise RepoScopeError("invalid_evidence", "Evidence belongs to another snapshot")
-    snapshot = store.snapshot(value["snapshot_id"])
-    lines = snapshot.files.get(value["path"], "").splitlines()
-    if value["path"] not in snapshot.files or not 1 <= value["start"] <= value["end"] <= max(1, len(lines)):
-        raise RepoScopeError("invalid_evidence", "Evidence source range is invalid")
-    source = "\n".join(lines[value["start"] - 1 : value["end"]])
-    if source != value["source"] or digest(source) != value["content_hash"]:
-        raise RepoScopeError("invalid_evidence", "Evidence content hash does not match source")
-    if digest(value) != evidence_id:
-        raise RepoScopeError("invalid_evidence", "Evidence identity does not match content")
-    return value
+    return validate_evidence_record(store, evidence_id, allowed)
 
 
 def validate_plan(store, report, plan):

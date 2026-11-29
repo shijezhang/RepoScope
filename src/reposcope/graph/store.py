@@ -7,6 +7,8 @@ import uuid
 from contextlib import contextmanager
 
 from reposcope.config import RepoScopeError, Settings
+from reposcope.evidence import build_and_put
+from reposcope.lifecycle import TERMINAL_JOB_STATES
 from reposcope.models import Snapshot, digest
 
 
@@ -143,9 +145,11 @@ class Store:
             db.execute("BEGIN IMMEDIATE")
             now = time.time()
             # Test tasks are never automatically rerun after a lost worker lease.
+            terminal = tuple(sorted(TERMINAL_JOB_STATES))
             stale = db.execute(
-                "SELECT id,kind,cancel,payload FROM jobs WHERE lease<? AND state NOT IN ('completed','failed','cancelled','interrupted','queued')",
-                (now,),
+                "SELECT id,kind,cancel,payload FROM jobs WHERE lease<? "
+                f"AND state NOT IN ({','.join('?' * len(terminal))},'queued')",
+                (now, *terminal),
             ).fetchall()
             for row in stale:
                 payload = json.loads(row["payload"])
@@ -197,7 +201,7 @@ class Store:
 
     def cancel(self, jid):
         job = self.job(jid)
-        if job["state"] in {"completed", "failed", "cancelled", "interrupted"}:
+        if job["state"] in TERMINAL_JOB_STATES:
             return
         with self.connect() as db:
             db.execute("UPDATE jobs SET cancel=1 WHERE id=?", (jid,))
@@ -217,15 +221,5 @@ class Store:
             ]
 
     def evidence(self, snapshot, symbol):
-        lines = snapshot.files[symbol.path].splitlines()
-        data = {
-            "snapshot_id": snapshot.snapshot_id,
-            "path": symbol.path,
-            "start": symbol.start,
-            "end": symbol.end,
-            "source": "\n".join(lines[symbol.start - 1 : symbol.end]),
-            "content_hash": symbol.content_hash,
-        }
-        eid = digest(data)
-        self.put("evidence", eid, data)
-        return eid
+        evidence_id, _ = build_and_put(self, snapshot, symbol.path, symbol.start, symbol.end)
+        return evidence_id

@@ -9,8 +9,9 @@ from reposcope.config import RepoScopeError
 from reposcope.indexing.resolution_cache import ResolutionCache
 from reposcope.models import Relation, Snapshot, Symbol, digest
 from reposcope.repository.git import git, read_tree
+from reposcope.versions import PARSER_VERSION
 
-VERSION = "ast312-resolver-v5"
+VERSION = PARSER_VERSION
 
 
 def module_name(path):

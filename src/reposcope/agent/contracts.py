@@ -5,9 +5,10 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from reposcope.models import Claim
+from reposcope.versions import INVESTIGATION_PROMPT_VERSION, INVESTIGATION_SCHEMA_VERSION
 
-SCHEMA_VERSION = "investigation-v2"
-PROMPT_VERSION = "investigation-v17-method-context"
+SCHEMA_VERSION = INVESTIGATION_SCHEMA_VERSION
+PROMPT_VERSION = INVESTIGATION_PROMPT_VERSION
 
 
 class StrictModel(BaseModel):

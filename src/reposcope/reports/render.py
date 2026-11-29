@@ -2,6 +2,7 @@ import html
 import json
 
 from reposcope.config import RepoScopeError
+from reposcope.evidence import validate as validate_evidence_record
 from reposcope.models import digest
 
 
@@ -22,18 +23,7 @@ def validate_report(store, report):
     snapshots = {sid: store.snapshot(sid) for sid in allowed}
 
     def evidence(eid):
-        e = store.get("evidence", eid)
-        if e["snapshot_id"] not in allowed:
-            raise RepoScopeError("invalid_evidence", "Cross-snapshot reference")
-        snap = snapshots[e["snapshot_id"]]
-        if e["path"] not in snap.files or not (
-            1 <= e["start"] <= e["end"] <= max(1, len(snap.files[e["path"]].splitlines()))
-        ):
-            raise RepoScopeError("invalid_evidence", "Source range mismatch")
-        source = "\n".join(snap.files[e["path"]].splitlines()[e["start"] - 1 : e["end"]])
-        if digest(source) != e["content_hash"] or source != e["source"]:
-            raise RepoScopeError("invalid_evidence", "Source content hash mismatch")
-        return e
+        return validate_evidence_record(store, eid, allowed)
 
     for claim in report["claims"]:
         if claim["status"] != "unknown" and not claim["evidence_ids"]:

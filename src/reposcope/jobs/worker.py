@@ -10,10 +10,19 @@ from reposcope.analysis.selection import select_tests
 from reposcope.config import RepoScopeError
 from reposcope.coverage import binding, validity
 from reposcope.indexing.parser import build_snapshot
+from reposcope.limitations import (
+    BASE_COVERAGE_INFORMED,
+    COLLECTION_FAILED_PREFIX,
+    COVERAGE_UNAVAILABLE,
+    PASSING_TESTS_CAVEAT,
+    TEST_WORK_STOPPED_PREFIX,
+    TESTS_COLLECTED_PENDING,
+    TESTS_NOT_COLLECTED,
+    add,
+    discard,
+)
 from reposcope.reports.render import validate_report
 from reposcope.repository.git import comparison, resolve
-
-TERMINAL = {"completed", "failed", "cancelled", "interrupted"}
 
 
 def compare_results(base, head, base_catalog):
@@ -326,19 +335,17 @@ class Worker:
         base, head = (self.store.snapshot(report[s]["snapshot_id"]) for s in ["base", "head"])
         self.store.update(jid, "testing", "Collecting tests in the registered isolated environment", owner=self.owner)
         collection = runner.collect(head, repo, jid + "-collect-head", cancelled)
-        pending_limit = "Tests collected; selected tests have not completed execution"
         if collection["status"] == "completed":
-            report["limitations"] = [
-                text
-                for text in report["limitations"]
-                if text != "Tests have not been collected or executed for this plan"
-                and not text.startswith("Test collection unavailable or failed:")
-                and text != pending_limit
-            ]
-            report["limitations"].append(pending_limit)
+            discard(
+                report,
+                TESTS_NOT_COLLECTED,
+                TESTS_COLLECTED_PENDING,
+                prefixes=(COLLECTION_FAILED_PREFIX,),
+            )
+            add(report, TESTS_COLLECTED_PENDING)
         report["executions"].append({"execution_id": jid, "kind": "collection", **collection})
         if collection["status"] not in {"completed", "collected", "passed"}:
-            report["limitations"].append("Test collection unavailable or failed: " + collection["status"])
+            add(report, COLLECTION_FAILED_PREFIX + collection["status"])
             report["test_plan"]["status"] = collection["status"]
         elif not cancelled():
             base_collection = runner.collect(base, repo, jid + "-collect-base", cancelled)
@@ -347,14 +354,8 @@ class Worker:
             nodes = selection["nodeids"]
             report["test_plan"].update(selection, status="collected")
             if selection.get("coverage_evidence_ids"):
-                report["limitations"] = [
-                    text
-                    for text in report["limitations"]
-                    if text != "No valid version-bound coverage imported; test selection must fall back conservatively"
-                ]
-                report["limitations"].append(
-                    "Base coverage informs recommendations; head coverage is limited to actually executed tests"
-                )
+                discard(report, COVERAGE_UNAVAILABLE)
+                add(report, BASE_COVERAGE_INFORMED)
             common = (
                 sorted(set(nodes).intersection(base_collection.get("nodeids", [])))
                 if base_collection.get("status") == "completed"
@@ -386,16 +387,14 @@ class Worker:
             )
             report["test_plan"]["status"] = head_result["status"]
             if head_result["status"] == "completed":
-                report["limitations"] = [text for text in report["limitations"] if text != pending_limit]
-            report["limitations"].append(
-                "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review"
-            )
+                discard(report, TESTS_COLLECTED_PENDING)
+            add(report, PASSING_TESTS_CAVEAT)
         if cancelled():
             reason = (
                 stop_reason() if stop_reason else "cancelled" if self.store.job(jid)["cancel"] else "budget_exceeded"
             )
             report["test_plan"]["status"] = reason
-            report["limitations"].append("Test work stopped: " + reason)
+            add(report, TEST_WORK_STOPPED_PREFIX + reason)
         if self.store.job(jid)["owner"] not in {None, self.owner}:
             raise RepoScopeError("interrupted", "Worker no longer owns task")
         if self.store.job(jid)["state"] == "interrupted":

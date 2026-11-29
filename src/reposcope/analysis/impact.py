@@ -4,6 +4,7 @@ from pathlib import Path
 
 import networkx as nx
 
+from reposcope.limitations import COVERAGE_UNAVAILABLE, TESTS_NOT_COLLECTED
 from reposcope.models import digest
 from reposcope.repository.git import changes
 
@@ -134,12 +135,7 @@ def analyze(store, repo, base, head, run_id, mode="direct", question=""):
         unknown = [u for u in snapshot.unresolved if u["path"] in impacted_paths]
         if unknown:
             limitations.append(f"{side}: {len(unknown)} unresolved/candidate call sites in affected files")
-    limitations.extend(
-        [
-            "Tests have not been collected or executed for this plan",
-            "No valid version-bound coverage imported; test selection must fall back conservatively",
-        ]
-    )
+    limitations.extend([TESTS_NOT_COLLECTED, COVERAGE_UNAVAILABLE])
     config_changes = [
         c["path"] for c in files if Path(c["path"]).name == "conftest.py" or not c["path"].endswith(".py")
     ]

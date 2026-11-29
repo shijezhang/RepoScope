@@ -3,9 +3,8 @@
 import json
 
 from reposcope.config import RepoScopeError
+from reposcope.lifecycle import is_terminal_job
 from reposcope.models import TestRunInput, digest
-
-TERMINAL = {"completed", "failed", "cancelled", "interrupted"}
 
 
 def test_attempts(store, run_id):
@@ -32,7 +31,7 @@ def submit_tests(store, run_id, request: TestRunInput):
         if not request.reason or not request.reason.strip():
             raise RepoScopeError("retry_reason_required", "An explicit retry reason is required")
         prior = next((row for row in test_attempts(store, run_id) if row["attempt"] == request.attempt - 1), None)
-        if not prior or prior["status"] not in TERMINAL:
+        if not prior or not is_terminal_job(prior["status"]):
             raise RepoScopeError(
                 "previous_attempt_not_finished", "Previous attempt must reach a terminal state before retry"
             )

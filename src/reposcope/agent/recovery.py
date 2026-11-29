@@ -5,6 +5,14 @@ from copy import deepcopy
 from reposcope.agent.state import AgentJournal
 from reposcope.config import RepoScopeError
 from reposcope.execution.runner import TestRunner
+from reposcope.limitations import (
+    PASSING_TESTS_CAVEAT,
+    RECOVERED_FROM_EXECUTOR,
+    TESTS_COLLECTED_PENDING,
+    TESTS_NOT_COLLECTED,
+    add,
+    discard,
+)
 from reposcope.reports.render import validate_report
 
 
@@ -81,21 +89,9 @@ def reconcile_validation(store, run_id, owner):
         nodeids=records["head"].get("nodeids", []),
         strategy="recovered_execution_observation",
     )
-    report["limitations"] = [
-        text
-        for text in report["limitations"]
-        if text
-        not in {
-            "Tests have not been collected or executed for this plan",
-            "Tests collected; selected tests have not completed execution",
-        }
-    ]
-    report["limitations"].extend(
-        [
-            "Execution recovered from persisted runner records; the original selection explanation did not survive",
-            "Selected tests passing does not prove all behavior safe; base/head failures need flakiness review",
-        ]
-    )
+    discard(report, TESTS_NOT_COLLECTED, TESTS_COLLECTED_PENDING)
+    add(report, RECOVERED_FROM_EXECUTOR)
+    add(report, PASSING_TESTS_CAVEAT)
     report["revision"] += 1
     validate_report(store, report)
     return (

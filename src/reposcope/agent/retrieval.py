@@ -10,6 +10,8 @@ import tempfile
 import time
 
 from reposcope.config import RepoScopeError
+from reposcope.evidence import build as build_evidence
+from reposcope.evidence import put as put_evidence
 from reposcope.indexing.publication import search_published
 from reposcope.models import digest
 from reposcope.retrieval.search import Search
@@ -114,13 +116,11 @@ class FrozenRetrieval:
         for hit in hits:
             if hit.get("chunk"):
                 chunk = hit["chunk"]
-                evidence = {
-                    key: chunk[key] for key in ("snapshot_id", "path", "start", "end", "source", "content_hash")
-                }
                 # Preserve the retrieved complete chunk, not a potentially oversized parent declaration.
-                evidence_id = digest(evidence)
-                self.store.put("evidence", evidence_id, evidence)
-                hit["evidence_id"] = evidence_id
+                record = build_evidence(snap, chunk["path"], chunk["start"], chunk["end"])
+                if record["content_hash"] != chunk["content_hash"]:
+                    raise RepoScopeError("invalid_tool_result", "Chunk evidence differs from its snapshot")
+                hit["evidence_id"] = put_evidence(self.store, record)
             else:
                 hit["evidence_id"] = self.store.evidence(snap, symbols[hit["symbol"]["symbol_id"]])
         return {"hits": hits, "retrieval": meta, "truncated": len(hits) == args.limit}

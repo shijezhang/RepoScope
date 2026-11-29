@@ -1,6 +1,8 @@
 """Loss-aware source metadata projection; never synthesize facts from omitted bodies."""
 
-SOURCE_FIELDS = {"snapshot_id", "path", "start", "end", "content_hash", "source"}
+from reposcope.evidence import SOURCE_FIELDS as EVIDENCE_SOURCE_FIELDS
+
+SOURCE_FIELDS = set(EVIDENCE_SOURCE_FIELDS)
 
 
 def source_metadata_view(value):

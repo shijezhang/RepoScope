@@ -8,12 +8,13 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from reposcope import __version__
 from reposcope.agent.contracts import FollowupInput, ResumeInput
 from reposcope.agent.state import AgentJournal
 from reposcope.config import RepoScopeError, Settings
 from reposcope.graph.store import Store
 from reposcope.jobs.submission import submit_tests, test_attempts
-from reposcope.jobs.worker import TERMINAL
+from reposcope.lifecycle import TERMINAL_JOB_STATES
 from reposcope.llm.config import provider_settings
 from reposcope.models import AnalysisInput, RegisterInput, TestRunInput, digest
 from reposcope.reports.render import export
@@ -27,7 +28,7 @@ class SnapshotInput(BaseModel):
 def create_app(settings=None):
     settings = settings or Settings()
     store = Store(settings)
-    app = FastAPI(title="RepoScope", version="0.2.0")
+    app = FastAPI(title="RepoScope", version=__version__)
     app.state.store = store
 
     @app.middleware("http")
@@ -77,7 +78,7 @@ def create_app(settings=None):
             configured, model_status = False, exc.code
         return {
             "status": "ok",
-            "version": "0.2.0",
+            "version": __version__,
             "docker_available": bool(shutil.which("docker")),
             "worker": "separate process",
             "model_configured": configured,
@@ -230,7 +231,7 @@ def create_app(settings=None):
                 for event in rows:
                     cursor = event["event_id"]
                     yield f"id: {cursor}\ndata: {json.dumps(event)}\n\n"
-                if store.job(run_id)["state"] in TERMINAL:
+                if store.job(run_id)["state"] in TERMINAL_JOB_STATES:
                     break
                 if not rows:
                     yield ": heartbeat\n\n"

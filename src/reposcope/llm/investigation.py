@@ -9,10 +9,10 @@ import os
 import httpx
 from pydantic import Field, ValidationError
 
-from reposcope.agent.contracts import PROMPT_VERSION
 from reposcope.config import RepoScopeError
 from reposcope.llm.messages import compact_json
 from reposcope.llm.provider import Decision, Provider
+from reposcope.versions import INVESTIGATION_PROMPT_VERSION as PROMPT_VERSION
 
 
 class InvestigationDecision(Decision):

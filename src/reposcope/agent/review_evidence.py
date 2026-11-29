@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from reposcope.agent.verifier import validate_evidence
+from reposcope.evidence import source_text
 
 
 class ReviewSources:
@@ -37,7 +38,7 @@ class ReviewSources:
         for group in groups:
             first = group[0][1]
             start, end = min(v["start"] for _, v in group), max(v["end"] for _, v in group)
-            source = "\n".join(snapshots[first["snapshot_id"]].files[first["path"]].splitlines()[start - 1 : end])
+            source = source_text(snapshots[first["snapshot_id"]], first["path"], start, end)
             views = []
             for eid, value in group:
                 # A view is citeable only when its entire original body occurs in this request.
