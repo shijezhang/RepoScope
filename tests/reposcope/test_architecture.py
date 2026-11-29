@@ -10,7 +10,7 @@ import reposcope
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "reposcope"
 
-CORE = {"config", "evidence", "lifecycle", "limitations", "models", "versions"}
+CORE = {"config", "evidence", "lifecycle", "limitations", "models", "report_schema", "versions"}
 PACKAGES = {
     "agent",
     "analysis",
@@ -34,6 +34,7 @@ ALLOWED = {
     "models": CORE,
     "evidence": CORE,
     "limitations": CORE,
+    "report_schema": CORE,
     "repository": CORE | {"repository"},
     "coverage": CORE | {"coverage"},
     "graph": CORE | {"graph"},

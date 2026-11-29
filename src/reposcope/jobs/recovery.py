@@ -92,7 +92,7 @@ def reconcile_validation(store, run_id, owner):
     add(report, RECOVERED_FROM_EXECUTOR)
     add(report, PASSING_TESTS_CAVEAT)
     report["revision"] += 1
-    validate_report(store, report)
+    report = validate_report(store, report)
     return (
         store.update(
             run_id,

@@ -44,3 +44,20 @@ B1/B4、质量指标、覆盖和容器验证未运行时不会填写虚构数字
 ```
 
 实测结果见 results/preparation.json、results/index-consistency.json 和 results/regression-probes.json。
+
+## Runner 边界
+
+`runners/` 是可复现实验与证据脚本，不是产品运行时。`results/` 中已归档结果属于证据，不应为了通过重构而重写或重新生成。
+
+- 对照、发布、恢复、测试选择等产品逻辑必须导入 `src/reposcope/` 的权威实现，不能在 runner 内复制算法。
+- 保持命令行参数、输出路径和 JSON 字段稳定；历史命令与 protocol hash 依赖它们。
+- runner 可以自包含准备步骤和报告格式，但产品行为变化必须落在 `src/reposcope/`。
+- 新 runner 必须可导入且不执行 `main`；参数解析和副作用放在 `main` 内。
+
+检查命令：
+
+```bash
+uv run --frozen pytest tests/reposcope/test_benchmark_runners.py
+```
+
+该测试在独立进程中导入所有 Python runner，并拒绝导入已迁移的产品模块。`agent_delivery_audit.py` 是为归档 protocol 服务的模块级脚本，必须带 `--root/--protocol` 参数运行，因此作为已记录例外跳过导入检查；新增 runner 不应沿用这种结构。部分 runner 执行需要 Docker、本地模型或 provider 凭据，冒烟测试不会实际运行它们。

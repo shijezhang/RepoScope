@@ -203,7 +203,7 @@ def test_completed_execution_replaces_obsolete_limitations(tmp_path):
     with (
         patch.object(TestRunner, "collect", return_value=collection),
         patch.object(TestRunner, "run", return_value=outcome),
-        patch("reposcope.jobs.worker.validate_report"),
+        patch("reposcope.jobs.worker.validate_report", side_effect=lambda _store, value: value),
     ):
         Worker(store).once()
     updated = store.job(analysis)["report"]

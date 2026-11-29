@@ -19,7 +19,7 @@
 
 | 层 | 包 | 职责 |
 |---|---|---|
-| Core | `models`、`config`、`versions`、`lifecycle`、`evidence` | 数据契约、配置、版本、任务终态、源码证据身份 |
+| Core | `models`、`config`、`versions`、`lifecycle`、`evidence`、`report_schema` | 数据契约、配置、版本、任务终态、源码证据身份、报告 schema |
 | Adapter | `repository`、`graph.store`、`indexing`、`retrieval`、`coverage`、`execution`、`llm` | Git、SQLite、AST/分块、检索与索引发布、覆盖绑定、Docker 执行、模型传输 |
 | Domain | `analysis`、`reports` | 影响传播、测试选择、报告校验与导出 |
 | Agent | `agent` | 有界调查运行时、工具、引用校验、可选复核 |
@@ -66,7 +66,7 @@
 | D14 | 没有机器可执行的依赖方向/循环检查 | 无 | AG-014 增加架构测试 |
 | D15 | 前端 `main.tsx` 1009 行，状态、请求、视图混合 | `apps/web/src/main.tsx` | AG-015 提取组件与 hook |
 | D16 | 测试 `test_investigation.py` 2739 行 | `tests/reposcope/test_investigation.py` | AG-016 按职责拆分 |
-| D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 已收敛证据/限制/标签/side 访问器；完整模型因持久化契约风险 blocked |
+| D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 已由 `report_schema.AnalysisReport` 统一构造/校验，旧报告惰性迁移 |
 | D18 | 测试计划选择逻辑与 Store 耦合在 worker | `jobs/worker.py:206-274` | AG-019 移到 `analysis/planning.py`，保留 benchmark 兼容入口 |
 | D19 | 前端 `Run.created_at` 与 API `created` 契约不一致，历史日期不显示 | `apps/web/src/types.ts`、`Sidebar.tsx` | AG-021 对齐为 `created` 秒级时间 |
 
@@ -92,18 +92,20 @@
 | AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | done |
 | AG-015 | 拆分前端工作台 | 中 | 中 | done |
 | AG-016 | 拆分调查测试 | 中 | 低 | done |
-| AG-017 | 报告构造与校验权威入口 | 高 | 高 | blocked |
+| AG-017 | 报告构造与校验权威入口 | 高 | 高 | done |
 | AG-018 | 提取调查/复核 prompt 文案 | 中 | 低 | done |
 | AG-019 | 测试计划选择归入 analysis | 中 | 中 | done |
 | AG-020 | 强检索缓存目录绑定 Settings.home | 中 | 低 | done |
 | AG-021 | 对齐前端运行历史时间契约 | 低 | 低 | done |
+| AG-022 | CI 执行前端 Playwright 契约测试 | 中 | 低 | done |
+| AG-023 | Benchmark runner 导入边界与冒烟测试 | 中 | 低 | done |
 
 ## 4. 待确认 / 不实施
 
-- **完整 `Report` Pydantic 模型**：会改变所有持久化报告和前端契约，需单独迁移窗口。当前先收敛限制文案、证据和构造 helper，不直接替换 dict 契约。
 - **删除 legacy Controller**：ADR 015 明确保留为实验对照臂，且 `agent_backend=legacy` 仍是公开选项；不具备删除条件。
-- **Benchmark runners 重构**：这些脚本产生已归档实验证据，改动会使历史命令与证据不可复现。仅允许不改变输出语义的共享 helper，默认不动。
+- **Benchmark runners 全面重写**：脚本仍保持自包含以复现归档证据；已建立“导入权威实现 + 不复制算法”的边界、README 和独立进程冒烟测试（AG-023），不重写脚本本体。
 - **多 worker/多租户 Store**：当前产品定位是单机单 worker 演示，不在治理范围。
+- **报告全量离线迁移**：旧报告在首次校验/写回时惰性补 `schema_version`；数据库内未被再次写入的旧报告保持原样，需要批量迁移时应单独备份执行。
 
 ## 5. 轮次记录
 
@@ -196,7 +198,7 @@
 
 - 在仅安装 `--extra dev`（无 `langgraph`）的干净同步下运行全量测试，发现 review 的 langgraph 参数分支缺少 `importorskip`；补上后 dev-only 环境 295 passed、4 skipped。
 - 恢复 `--extra dev --extra agent` 后全量 298 passed、1 skipped；Ruff check/format 通过；真实 CLI 登记、分析、`verify` 报告校验通过，临时状态已清理。
-- 说明：CI 当前包含后端测试与前端构建，但未运行 Playwright 契约测试；这是后续可选的 CI 增强，不属于本轮代码契约。
+- 说明：当时 CI 包含后端测试与前端构建，未运行 Playwright 契约测试；Round 5 已加入前端契约步骤。
 
 ### Round 3a：测试计划选择归入分析域（AG-019）
 
@@ -230,6 +232,15 @@
 
 验证：全量 302 passed、1 skipped；dev-only 299 passed、4 skipped；Ruff check/format 通过；架构测试 10 项通过（包级/模块级循环均为 0）。commit：`fix: preserve read-only profile identity and repair cycle guard`。
 
+### Round 5：完整报告模型、CI 契约与 benchmark 边界
+
+- `report_schema.py` 新增 `AnalysisReport`、side/change/impact/test-plan/mapping 模型；`analyze` 通过模型构造并写入 `REPORT_SCHEMA_VERSION`；`validate_report` 用 `normalize` 校验、补默认值、保留扩展字段，并返回规范化文档；worker/recovery 持久化规范化结果。旧报告没有 `schema_version` 时在首次校验/写回时惰性迁移，字段不删除、不改名。
+- 新增 4 项报告 schema 测试：版本化 roundtrip、旧报告迁移、扩展字段保留、坏文档拒绝。
+- CI 增加 `npx playwright test` 前端契约步骤（使用 runner 预装 Chrome channel）。
+- Benchmark runners 建立边界：README 说明证据脚本规则；`test_benchmark_runners.py` 在独立进程导入所有 Python runner，拒绝已迁移模块，并记录 `agent_delivery_audit.py` 的模块级脚本例外。
+- 验证：全量 308 passed、1 skipped；dev-only 305 passed、4 skipped；前端 build 与 Playwright 9/9；Ruff check/format 通过。
+- commit：`feat: add versioned report schema, CI contract gate and benchmark boundary`。
+
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
 
 ## 6. 治理后验收状态
@@ -238,21 +249,21 @@
 
 | 验收项 | 证据 |
 |---|---|
-| 核心业务概念有权威实现 | `evidence.py`、`limitations.py`、`versions.py`、`lifecycle.py`、`execution/profile.py`、`execution/comparison.py`、`retrieval/publication.py`、`analysis/planning.py` |
+| 核心业务概念有权威实现 | `report_schema.py`、`evidence.py`、`limitations.py`、`versions.py`、`lifecycle.py`、`execution/profile.py`、`execution/comparison.py`、`retrieval/publication.py`、`analysis/planning.py` |
 | 模块职责与公开接口清晰 | ADR 017 分层 + 包级依赖图；`docs/architecture-governance-2026-11-30.md` 第 2 节 |
-| 无未说明的平行实现 | legacy Agent 仅保留 ADR 015 的实验臂；provider 共享传输但协议语义分离；benchmark 保留历史脚本，不复制产品逻辑 |
+| 无未说明的平行实现 | legacy Agent 仅保留 ADR 015 的实验臂；provider 共享传输但协议语义分离；benchmark 保留历史脚本，由导入冒烟测试确保不复制产品逻辑 |
 | 核心模块无未批准循环 | `test_no_package_dependency_cycle`、`test_no_module_dependency_cycle`；包级/模块级扫描均 0 循环 |
 | 业务逻辑与 UI/存储/框架解耦 | `analysis/planning.py` 无 Store；前端 `App` 持状态、区块组件无请求；`Store`/`AgentJournal` 拥有 SQL |
 | 新功能有明确边界 | 分层白名单测试；新增模块必须先通过依赖规则 |
-| 关键规范自动防回归 | 10 项架构测试 + Ruff + 302 项后端测试 + 9 项前端契约测试 |
-| 现有功能与契约保留 | 302 passed、1 skipped；dev-only 299 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
+| 关键规范自动防回归 | 10 项架构测试 + 4 项报告 schema 测试 + 2 项 benchmark 冒烟测试 + Ruff + 308 项后端测试 + CI 中 9 项前端契约测试 |
+| 现有功能与契约保留 | 308 passed、1 skipped；dev-only 305 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
 | 删除旧实现 | 删除 `agent/recovery.py`、`indexing/publication.py` 旧位置；删除重复证据构造、终态集合、限制文案、版本字面量、profile 校验、裸 SQL、worker 选择逻辑 |
 
 ### 剩余风险与后续
 
-1. **AG-017 blocked**：完整 `Report` Pydantic 模型会改变持久化报告、API 和前端契约，需要独立 schema 版本与迁移窗口；本轮只收敛写语义和访问器。
-2. **Benchmark runners**：5k 行证据脚本保留原样，避免破坏已归档实验命令与输出；共享 helper 只在产品代码内建立，不反向重构证据脚本。
-3. **CI 前端契约测试**：CI 当前执行前端构建，未执行 Playwright；本地 9/9 通过。加入 CI 需要固定 Chrome/Chromium 安装策略，作为独立基础设施变更。
+1. **报告迁移是惰性的**：旧报告在首次校验/写回时补 `schema_version` 并规范化；未被再次写入的数据库记录保持原样。全量离线迁移需要独立备份和执行窗口，当前不影响 API 读取。
+2. **Benchmark runners 仍自包含**：已建立导入边界、README 和冒烟测试，但不重写 5k 行证据脚本，避免破坏归档命令与输出。
+3. **CI 前端契约测试**：已加入 `npx playwright test`，依赖 runner 预装 Chrome channel；若 runner 镜像变化，需要改为固定 Chromium 安装步骤。
 4. **`implementation_hash` 语义**：任何源码改动都会使旧 Agent 检查点按既有设计拒绝恢复；历史 benchmark 协议 hash 是历史证据，不应与当前实现 hash 比较。
 5. **AGENTS.md 兼容入口**：保持现状；本治理的长期规则以 ADR 017 和架构测试为准。
 

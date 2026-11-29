@@ -19,3 +19,6 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm --prefix apps/web ci
       - run: npm --prefix apps/web run build
+      - name: Frontend contract tests
+        working-directory: apps/web
+        run: npx playwright test

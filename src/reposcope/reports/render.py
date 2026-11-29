@@ -1,13 +1,21 @@
 import html
 import json
 
+from pydantic import ValidationError
+
 from reposcope.config import RepoScopeError
 from reposcope.evidence import validate as validate_evidence_record
 from reposcope.models import digest, snapshot_scope
+from reposcope.report_schema import normalize
 
 
 def validate_report(store, report):
     from reposcope.analysis.impact import PROPAGATES, changed_symbols
+
+    try:
+        report = normalize(report)
+    except ValidationError as exc:
+        raise RepoScopeError("invalid_report", "Report document failed schema validation") from exc
 
     if report.get("agent_answer") and report["agent_answer"].get("reference_validation") == "passed":
         from reposcope.agent.contracts import AgentAnswer
@@ -66,7 +74,7 @@ def validate_report(store, report):
             current = target
         if current not in seed_sets[side] or impact["distance"] != len(impact["path"]):
             raise RepoScopeError("invalid_evidence", "Impact path does not end at a changed seed")
-    return True
+    return report
 
 
 def markdown(report):

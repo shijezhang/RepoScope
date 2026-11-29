@@ -35,6 +35,7 @@ export type Report = {
       returned_call_counts: { resolved: number; candidate: number; unknown: number }; truncated: boolean }[];
     unknowns: string[]; next_steps: string[];
   };
+  schema_version?: string;
   run_id: string;
   revision: number;
   base: { snapshot_id: string; commit_sha: string };

@@ -6,6 +6,7 @@ import networkx as nx
 
 from reposcope.limitations import COVERAGE_UNAVAILABLE, TESTS_NOT_COLLECTED
 from reposcope.models import digest, symbol_label
+from reposcope.report_schema import AnalysisReport, ReportSide, ReportTestPlan
 from reposcope.repository.git import changes
 
 PROPAGATES = {"CALLS", "IMPORTS", "INHERITS"}
@@ -161,29 +162,30 @@ def analyze(store, repo, base, head, run_id, mode="direct", question=""):
         "snapshot_id": head.snapshot_id,
         "uncovered": [i["symbol"]["symbol_id"] for i in impacts],
     }
-    return {
-        "run_id": run_id,
-        "revision": 1,
-        "repo_id": repo["repo_id"],
-        "mode": mode,
-        "question": question,
-        "base": {"snapshot_id": base.snapshot_id, "commit_sha": base.commit_sha},
-        "head": {"snapshot_id": head.snapshot_id, "commit_sha": head.commit_sha},
-        "changes": files,
-        "patch_hash": patch_hash,
-        "symbol_mappings": mappings(base, head, files),
-        "impacts": sorted(impacts, key=lambda i: (i["distance"], i["symbol"]["path"], i["symbol"]["start"], i["side"])),
-        "claims": claims,
-        "limitations": list(dict.fromkeys(limitations)),
-        "test_plan": plan,
-        "executions": [],
-        "completeness": "partial",
-        "tool_calls": [],
-        "metadata": {
+    report = AnalysisReport(
+        run_id=run_id,
+        revision=1,
+        repo_id=repo["repo_id"],
+        mode=mode,
+        question=question,
+        base=ReportSide(snapshot_id=base.snapshot_id, commit_sha=base.commit_sha),
+        head=ReportSide(snapshot_id=head.snapshot_id, commit_sha=head.commit_sha),
+        changes=files,
+        patch_hash=patch_hash,
+        symbol_mappings=mappings(base, head, files),
+        impacts=sorted(impacts, key=lambda i: (i["distance"], i["symbol"]["path"], i["symbol"]["start"], i["side"])),
+        claims=claims,
+        limitations=list(dict.fromkeys(limitations)),
+        test_plan=ReportTestPlan(**plan),
+        executions=[],
+        completeness="partial",
+        tool_calls=[],
+        metadata={
             "parser": base.parser_version,
             "analysis_seconds": time.perf_counter() - started,
             "base_index": base.stats,
             "head_index": head.stats,
             "model": None,
         },
-    }
+    )
+    return report.model_dump(mode="json", exclude_none=True)

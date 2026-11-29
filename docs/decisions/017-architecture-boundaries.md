@@ -9,7 +9,7 @@ RepoScope 从升级计划连续演进到 0.2.0，功能链路已完整，但模�
 ## 决策
 
 1. **固定依赖方向**：Core → Adapter → Domain → Agent → Application。
-   - Core：`models`、`config`、`versions`、`lifecycle`、`evidence`，只依赖标准库与 pydantic。
+   - Core：`models`、`config`、`versions`、`lifecycle`、`evidence`、`report_schema`，只依赖标准库与 pydantic。
    - Adapter：`repository`、`graph.store`、`indexing`、`retrieval`、`coverage`、`execution`、`llm`。
    - Domain：`analysis`、`reports`；`reports` 可依赖 `agent.contracts`/`agent.verifier` 校验最终答案。
    - Agent：`agent` 不得依赖 `jobs`、`api`、`cli`、`reports`。
@@ -22,11 +22,13 @@ RepoScope 从升级计划连续演进到 0.2.0，功能链路已完整，但模�
    - 报告恢复属于 `jobs`（AG-007）。
    - 测试结果对照属于 `execution`（AG-006）。
 6. **删除被替代实现**：迁移完成后删除旧函数/模块，不保留转发层。唯一例外是 ADR 015 保留的 legacy Agent 实验臂，它保持冻结，不参与新协议演进。
-7. **报告仍是版本化 JSON dict**：本轮不引入完整 Pydantic 模型，避免破坏持久化报告、API 和前端契约；先通过 `reports/limitations.py`、`evidence.py` 和校验入口收敛写语义。完整模型化单独立项。
+7. **报告 schema 单一权威，外部仍是 JSON dict**：`report_schema.AnalysisReport` 是唯一结构定义；`analyze` 通过模型构造，`validate_report` 用 `normalize` 校验、补默认值并写入 `schema_version`，worker/recovery 持久化规范化后的文档。API、前端和已归档报告继续使用 JSON dict；旧报告缺少 `schema_version` 时在首次校验/写回时迁移，扩展字段由 `extra="allow"` 保留。不删除或重命名现有字段，避免破坏对外契约。
+8. **Benchmark runners 是冻结证据工具**：它们必须导入 `src/reposcope/` 的权威实现，不得复制产品算法；`tests/reposcope/test_benchmark_runners.py` 在独立进程中验证可导入性并拒绝已迁移模块。`agent_delivery_audit.py` 是带必选参数的归档模块级脚本，作为唯一记录例外。
 
 ## 代价与失效边界
 
 - 依赖方向测试使用 AST 白名单；新增合法依赖必须显式更新规则，属于有意的架构变更。
 - 证据统一后，缺失路径/越界范围会统一抛 `invalid_evidence`，不再依赖调用方的 `KeyError` 或局部文案。
 - `reports → agent.contracts/verifier` 是受控例外；若未来报告导出需要独立部署，应将答案校验提取为注入式验证器。
-- 本轮不改变任何分析、执行、检索或 Agent 语义；所有迁移以现有 290+ 测试和契约测试为行为基线。
+- 报告 schema 迁移是惰性的：未被重新校验/写回的旧报告在数据库中保持原样，读取 API 仍返回旧 dict；需要全量离线迁移时应单独立项并备份。
+- 本轮不改变任何分析、执行、检索或 Agent 语义；所有迁移以现有测试、前端契约和真实 CLI 分析为行为基线。

@@ -147,7 +147,7 @@ class Worker:
                     elif p.get("allow_tests") and not cancelled():
                         execute_validation()
                         result = self.store.job(jid)["report"]
-                    validate_report(self.store, result)
+                    result = validate_report(self.store, result)
             reason = stop_reason()
             if reason:
                 result.update(status=reason, completeness="partial")
@@ -308,7 +308,7 @@ class Worker:
         if self.store.job(jid)["state"] == "interrupted":
             raise RepoScopeError("interrupted", "Task lease expired")
         report["revision"] += 1
-        validate_report(self.store, report)
+        report = validate_report(self.store, report)
         self.store.update(run_id, original["state"], "Test evidence appended as new report revision", result=report)
         return {"execution_id": jid, "analysis_id": run_id, "status": report["test_plan"]["status"]}
 
