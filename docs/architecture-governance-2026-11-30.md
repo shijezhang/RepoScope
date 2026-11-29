@@ -91,6 +91,7 @@
 | AG-015 | 拆分前端工作台 | 中 | 中 | done |
 | AG-016 | 拆分调查测试 | 中 | 低 | done |
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | blocked |
+| AG-018 | 提取调查/复核 prompt 文案 | 中 | 低 | done |
 
 ## 4. 待确认 / 不实施
 
@@ -177,5 +178,13 @@
 - 完整 `Report` 模型仍 blocked：会改变持久化报告、API 与前端契约，需独立 schema 版本和迁移窗口。
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
 - commit：`refactor: centralize report-side and symbol-label accessors`。
+
+### Round 2e：Prompt 文案与 wire 组装分离（AG-018）
+
+- `llm/prompts.py` 收纳调查、答案、迁移、复核各版本与 plan 的系统提示；`llm/investigation.py` 只负责 schema 压缩、分支选择和 wire 组装。
+- 逐个上下文对比新旧 `wire_request`：66 组组合 0 差异，保持 prompt 文案、顺序和预算不变。
+- `investigation.py` 422 → 285 行；prompt 修改不再触碰协议代码。
+- 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
+- commit：`refactor: separate prompt copy from wire assembly`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
