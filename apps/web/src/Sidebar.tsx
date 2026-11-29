@@ -68,7 +68,7 @@ export function Sidebar({
             </span>
             <small>
               {statusLabel(item.status)}
-              {item.created_at ? ` · ${new Date(item.created_at).toLocaleDateString()}` : ""}
+              {item.created ? ` · ${new Date(item.created * 1000).toLocaleDateString()}` : ""}
             </small>
           </button>
         ))}

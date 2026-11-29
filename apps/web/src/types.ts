@@ -71,16 +71,13 @@ export type Run = {
     parent_run_id?: string;
   };
   created?: number;
+  updated?: number;
+  kind?: string;
+  cancel?: boolean;
   run_id: string;
   status: string;
   report?: Report;
   error?: unknown;
-  repo_id?: string;
-  created_at?: string;
-  base?: string;
-  head?: string;
-  mode?: "direct" | "pr";
-  question?: string;
 };
 export type Evidence = {
   path: string;

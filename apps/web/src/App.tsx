@@ -239,7 +239,7 @@ export function App() {
     });
   }
   function startFollowup(value: NonNullable<Run["report"]>) {
-    setRepoId(run?.payload?.repo_id || run?.repo_id || repoId);
+    setRepoId(run?.payload?.repo_id || repoId);
     setBase(value.base.commit_sha);
     setHead(value.head.commit_sha);
     setMode("direct");
