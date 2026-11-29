@@ -82,6 +82,22 @@ class Store:
             ).fetchone()
         return json.loads(row[0]) if row else None
 
+    def publication(self, publication_id):
+        with self.connect() as db:
+            row = db.execute("SELECT data FROM index_publications WHERE id=?", (publication_id,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def find_publication(self, repo_id, profile, snapshot_id, model_configuration_hash):
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT data FROM index_publications "
+                "WHERE json_extract(data,'$.repo_id')=? AND json_extract(data,'$.profile')=? "
+                "AND json_extract(data,'$.snapshot.snapshot_id')=? "
+                "AND json_extract(data,'$.model_configuration_hash')=? ORDER BY rowid DESC LIMIT 1",
+                (repo_id, profile, snapshot_id, model_configuration_hash),
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
     def activate_index(self, record, previous_id):
         if record["publication_id"] != digest({k: v for k, v in record.items() if k != "publication_id"}):
             raise RepoScopeError("index_publication_invalid", "Publication content hash mismatch")
@@ -115,10 +131,11 @@ class Store:
                 "INSERT INTO jobs(id,kind,state,payload,key,created,updated) VALUES(?,?,?,?,?,?,?)",
                 (jid, kind, "queued", json.dumps(payload), key, now, now),
             )
-            self._event(db, jid, "queued", "Task queued")
+            self.record_event(db, jid, "queued", "Task queued")
         return jid
 
-    def _event(self, db, jid, state, message):
+    def record_event(self, db, jid, state, message):
+        """Append an event inside the caller's transaction."""
         db.execute(
             "INSERT INTO events(job_id,data) VALUES(?,?)", (jid, json.dumps({"state": state, "message": message}))
         )
@@ -139,6 +156,25 @@ class Store:
                 r[0] for r in db.execute("SELECT id FROM jobs WHERE kind='analysis' ORDER BY created DESC LIMIT 100")
             ]
         return [self.job(jid) for jid in ids]
+
+    def revision(self, run_id, revision):
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT data FROM revisions WHERE run_id=? AND revision=?", (run_id, revision)
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def test_jobs(self, run_id):
+        with self.connect() as db:
+            rows = db.execute(
+                "SELECT id,state,payload FROM jobs WHERE kind='test' "
+                "AND json_extract(payload,'$.run_id')=? ORDER BY created",
+                (run_id,),
+            ).fetchall()
+        return [
+            {"execution_id": row["id"], "status": row["state"], "attempt": json.loads(row["payload"]).get("attempt", 1)}
+            for row in rows
+        ]
 
     def claim(self, owner):
         with self.connect() as db:
@@ -162,7 +198,7 @@ class Store:
                 if can_execute:
                     db.execute("INSERT OR IGNORE INTO recovery VALUES(?,?,?)", (row["id"], "pending", "{}"))
                 db.execute("UPDATE jobs SET state=?,owner=NULL,lease=NULL WHERE id=?", (state, row["id"]))
-                self._event(db, row["id"], state, "Expired worker lease; previous execution is not resubmitted")
+                self.record_event(db, row["id"], state, "Expired worker lease; previous execution is not resubmitted")
             row = db.execute(
                 "SELECT id FROM jobs WHERE state='queued' AND cancel=0 ORDER BY created LIMIT 1"
             ).fetchone()
@@ -172,7 +208,7 @@ class Store:
                 "UPDATE jobs SET state='preparing',owner=?,lease=?,updated=? WHERE id=?",
                 (owner, now + self.settings.lease_seconds, now, row[0]),
             )
-            self._event(db, row[0], "preparing", "Worker acquired task")
+            self.record_event(db, row[0], "preparing", "Worker acquired task")
             return row[0]
 
     def heartbeat(self, jid, owner):
@@ -193,7 +229,7 @@ class Store:
                 "UPDATE jobs SET state=?,updated=?,result=COALESCE(?,result),error=? WHERE id=?",
                 (state, time.time(), json.dumps(result) if result is not None else None, error, jid),
             )
-            self._event(db, jid, state, message or state)
+            self.record_event(db, jid, state, message or state)
             if result and result.get("revision"):
                 db.execute(
                     "INSERT OR REPLACE INTO revisions VALUES(?,?,?)", (jid, result["revision"], json.dumps(result))
@@ -207,11 +243,20 @@ class Store:
             db.execute("UPDATE jobs SET cancel=1 WHERE id=?", (jid,))
             if job["state"] in {"queued", "awaiting_input", "needs_attention"}:
                 db.execute("UPDATE jobs SET state='cancelled' WHERE id=?", (jid,))
-            self._event(db, jid, "cancel_requested", "Cancellation requested; waiting for resource cleanup")
+            self.record_event(db, jid, "cancel_requested", "Cancellation requested; waiting for resource cleanup")
 
     def release(self, jid, owner):
         with self.connect() as db:
             db.execute("UPDATE jobs SET owner=NULL,lease=NULL WHERE id=? AND owner=?", (jid, owner))
+
+    def pending_recoveries(self):
+        with self.connect() as db:
+            return [row[0] for row in db.execute("SELECT job_id FROM recovery WHERE state='pending'")]
+
+    def finish_recovery(self, jid, state, data, message):
+        with self.connect() as db:
+            db.execute("UPDATE recovery SET state=?,data=? WHERE job_id=?", (state, json.dumps(data), jid))
+            self.record_event(db, jid, "interrupted", message)
 
     def events(self, jid, after=0):
         with self.connect() as db:
@@ -219,6 +264,17 @@ class Store:
                 {"event_id": r[0], **json.loads(r[1])}
                 for r in db.execute("SELECT id,data FROM events WHERE job_id=? AND id>? ORDER BY id", (jid, after))
             ]
+
+    def tool_calls(self, run_id):
+        with self.connect() as db:
+            return [
+                json.loads(row[0])
+                for row in db.execute("SELECT data FROM tool_calls WHERE run_id=? ORDER BY rowid", (run_id,))
+            ]
+
+    def record_tool_call(self, key, run_id, row):
+        with self.connect() as db:
+            db.execute("INSERT OR IGNORE INTO tool_calls VALUES(?,?,?)", (key, run_id, json.dumps(row)))
 
     def evidence(self, snapshot, symbol):
         evidence_id, _ = build_and_put(self, snapshot, symbol.path, symbol.start, symbol.end)

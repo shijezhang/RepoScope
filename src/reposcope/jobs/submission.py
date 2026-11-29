@@ -1,22 +1,12 @@
 """Shared API/CLI test submission with explicit, bounded retry attempts."""
 
-import json
-
 from reposcope.config import RepoScopeError
 from reposcope.lifecycle import is_terminal_job
 from reposcope.models import TestRunInput, digest
 
 
 def test_attempts(store, run_id):
-    with store.connect() as db:
-        rows = db.execute(
-            "SELECT id,state,payload FROM jobs WHERE kind='test' AND json_extract(payload,'$.run_id')=? ORDER BY created",
-            (run_id,),
-        ).fetchall()
-    return [
-        {"execution_id": row["id"], "status": row["state"], "attempt": json.loads(row["payload"]).get("attempt", 1)}
-        for row in rows
-    ]
+    return store.test_jobs(run_id)
 
 
 def submit_tests(store, run_id, request: TestRunInput):

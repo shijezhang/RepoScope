@@ -83,7 +83,7 @@
 | AG-007 | 报告恢复归入 jobs | 中 | 低 | done |
 | AG-008 | 索引发布归入 retrieval | 中 | 低 | done |
 | AG-009 | runner 复用 Git 适配器 | 低 | 低 | done |
-| AG-010 | 收敛持久化查询与私有访问 | 高 | 中 | todo |
+| AG-010 | 收敛持久化查询与私有访问 | 高 | 中 | done |
 | AG-011 | 提取共享 provider 传输层 | 中 | 中 | todo |
 | AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | todo |
 | AG-013 | 规范化包入口 | 低 | 低 | todo |
@@ -128,5 +128,14 @@
 - 包级循环：4 组 → 0；`agent` 不再依赖 `jobs/reports/api/cli`，`llm` 不再依赖 `agent`，`indexing` 不再依赖 `retrieval`。
 - 验证：`pytest -q` → 290 passed、1 skipped；`ruff check`/`format` 通过；AST 包依赖扫描 0 循环。
 - commit：`refactor: move publication and recovery to their owning layers`。
+
+### Round 1c：持久化所有权（AG-010）
+
+- `Store` 新增 `revision`、`test_jobs`、`publication`、`find_publication`、`pending_recoveries`、`finish_recovery`、`tool_calls`、`record_tool_call`；`_event` 改为公开的 `record_event`（要求调用方持有事务）。
+- `AgentJournal.state_and_artifact` 原子读取检查点与工件；`relation_references` 不再直接查询 agent 表。
+- submission、API 导出/取消、worker recovery、retrieval publication、agent retrieval、legacy Controller 的裸 SQL 全部迁移。
+- 结果：`Store`/`AgentJournal`/`TestRunner`/`EmbeddingCache` 之外的 `store.connect()` 与 `db.execute` 为 0。
+- 验证：`pytest -q` → 290 passed、1 skipped；`ruff check` 通过。
+- commit：`refactor: own persistence queries in store and journal`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

@@ -69,11 +69,7 @@ def search_published(store, repo_id, query, profile="default", models=None, limi
     if publication_id is None:
         record = store.active_index(repo_id, profile)
     else:
-        import json
-
-        with store.connect() as db:
-            row = db.execute("SELECT data FROM index_publications WHERE id=?", (publication_id,)).fetchone()
-        record = json.loads(row[0]) if row else None
+        record = store.publication(publication_id)
         if record and (record["repo_id"] != repo_id or record["profile"] != profile):
             raise RepoScopeError("index_profile_mismatch", "Frozen publication belongs to another repository/profile")
     if record is None:

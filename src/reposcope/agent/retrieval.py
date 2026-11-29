@@ -35,20 +35,11 @@ def freeze_retrieval(store, report, profile="basic"):
         sid = report[side]["snapshot_id"]
         publication = None
         if configuration:
-            with store.connect() as db:
-                records = [
-                    json.loads(row[0]) for row in db.execute("SELECT data FROM index_publications ORDER BY rowid DESC")
-                ]
-            publication = next(
-                (
-                    record
-                    for record in records
-                    if record["repo_id"] == report["repo_id"]
-                    and record["profile"] == configuration.get("publication_profile", profile)
-                    and record["snapshot"]["snapshot_id"] == sid
-                    and record["model_configuration_hash"] == digest(configuration["models"])
-                ),
-                None,
+            publication = store.find_publication(
+                report["repo_id"],
+                configuration.get("publication_profile", profile),
+                sid,
+                digest(configuration["models"]),
             )
             if publication is None:
                 binding["limitations"].append(

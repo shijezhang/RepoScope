@@ -185,9 +185,7 @@ class Worker:
         from reposcope.execution.runner import TestRunner
 
         runner = TestRunner(self.store)
-        with self.store.connect() as db:
-            pending = [row[0] for row in db.execute("SELECT job_id FROM recovery WHERE state='pending'")]
-        for jid in pending:
+        for jid in self.store.pending_recoveries():
             results = []
             for suffix in ("-collect-head", "-collect-base", "-head", "-base"):
                 try:
@@ -196,19 +194,14 @@ class Worker:
                     if exc.code != "not_found":
                         raise
             needs_attention = any(result.get("cleanup_status") == "unconfirmed" for result in results)
-            with self.store.connect() as db:
-                db.execute(
-                    "UPDATE recovery SET state=?,data=? WHERE job_id=?",
-                    ("needs_attention" if needs_attention else "completed", json.dumps(results), jid),
-                )
-                self.store._event(
-                    db,
-                    jid,
-                    "interrupted",
-                    "Container cleanup unconfirmed; administrator attention required"
-                    if needs_attention
-                    else "Known execution identities reconciled; no tests resubmitted",
-                )
+            self.store.finish_recovery(
+                jid,
+                "needs_attention" if needs_attention else "completed",
+                results,
+                "Container cleanup unconfirmed; administrator attention required"
+                if needs_attention
+                else "Known execution identities reconciled; no tests resubmitted",
+            )
 
     def select_plan(self, report, base, head, collection, base_collection):
         """Base call-phase coverage is a recommendation clue, never head verification."""

@@ -206,6 +206,20 @@ class AgentJournal:
             raise RepoScopeError("invalid_artifact", "Stored result hash mismatch")
         return data
 
+    def state_and_artifact(self, run_id, artifact_id):
+        """Read the run checkpoint and one verified artifact from the same snapshot."""
+        with self.store.connect() as db:
+            state = db.execute("SELECT data FROM agent_runs WHERE run_id=?", (run_id,)).fetchone()
+            artifact = db.execute(
+                "SELECT data FROM agent_artifacts WHERE artifact_id=? AND run_id=?", (artifact_id, run_id)
+            ).fetchone()
+        if state is None or artifact is None:
+            return None, None
+        data = json.loads(artifact[0])
+        if digest(data) != artifact_id:
+            raise RepoScopeError("invalid_artifact", "Stored result hash mismatch")
+        return json.loads(state[0]), data
+
     def resume(self, run_id, request):
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -270,5 +284,5 @@ class AgentJournal:
                 "UPDATE jobs SET state='queued',owner=NULL,lease=NULL,error=NULL,updated=? WHERE id=?",
                 (time.time(), run_id),
             )
-            self.store._event(db, run_id, "queued", "Investigation resumed from its durable checkpoint")
+            self.store.record_event(db, run_id, "queued", "Investigation resumed from its durable checkpoint")
         return self.load(run_id)

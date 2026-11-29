@@ -244,15 +244,8 @@ def create_app(settings=None):
     @app.post("/api/analyses/{run_id}/cancel")
     def cancel(run_id: str):
         store.cancel(run_id)
-        with store.connect() as db:
-            children = [
-                r[0]
-                for r in db.execute(
-                    "SELECT id FROM jobs WHERE kind='test' AND json_extract(payload,'$.run_id')=?", (run_id,)
-                )
-            ]
-        for jid in children:
-            store.cancel(jid)
+        for row in test_attempts(store, run_id):
+            store.cancel(row["execution_id"])
         return {"run_id": run_id, "status": store.job(run_id)["state"], "cancel_requested": True}
 
     @app.post("/api/analyses/{run_id}/test-runs", status_code=202)
@@ -268,13 +261,9 @@ def create_app(settings=None):
     def report_export(run_id: str, format: str = "json", revision: int | None = None):
         report = store.job(run_id)["report"]
         if revision is not None:
-            with store.connect() as db:
-                row = db.execute(
-                    "SELECT data FROM revisions WHERE run_id=? AND revision=?", (run_id, revision)
-                ).fetchone()
-            if not row:
+            report = store.revision(run_id, revision)
+            if not report:
                 raise RepoScopeError("not_found", "Unknown report revision")
-            report = json.loads(row[0])
         if not report:
             raise RepoScopeError("snapshot_not_ready", "Report is not ready")
         content, media = export(report, format)

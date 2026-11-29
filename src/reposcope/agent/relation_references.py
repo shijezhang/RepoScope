@@ -1,8 +1,6 @@
 """Validate explicit static CALLS references, not the truth of free-form prose."""
 
-import json
-import sqlite3
-
+from reposcope.agent.state import AgentJournal
 from reposcope.config import RepoScopeError
 from reposcope.models import digest
 
@@ -12,18 +10,12 @@ def observed_neighbors(store, report, reference):
         raise RepoScopeError("invalid_relation_reference", "Reference must select an observed CALLS edge in this run")
 
     try:
-        with store.connect() as db:
-            state = db.execute("SELECT data FROM agent_runs WHERE run_id=?", (report["run_id"],)).fetchone()
-            artifact = db.execute(
-                "SELECT data FROM agent_artifacts WHERE run_id=? AND artifact_id=?",
-                (report["run_id"], reference.artifact_id),
-            ).fetchone()
-    except sqlite3.OperationalError:
+        state, data = AgentJournal(store).state_and_artifact(report["run_id"], reference.artifact_id)
+    except RepoScopeError:
         reject()
-    if state is None or artifact is None:
+    if state is None:
         reject()
-    data = json.loads(artifact[0])
-    history = json.loads(state[0]).get("history", [])
+    history = state.get("history", [])
     receipts = [
         row
         for row in history
@@ -31,7 +23,7 @@ def observed_neighbors(store, report, reference):
         and row["result"]["status"] in {"ok", "cached"}
         and row["result"].get("artifact_id") == reference.artifact_id
     ]
-    if not receipts or not isinstance(data, dict) or digest(data) != reference.artifact_id:
+    if not receipts or not isinstance(data, dict):
         reject()
     query = data.get("neighbor_query", {})
     if query.get("snapshot_id") not in {report[s]["snapshot_id"] for s in ("base", "head")}:

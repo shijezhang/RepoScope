@@ -1,6 +1,5 @@
 """Frozen bounded controller retained as the legacy experiment arm."""
 
-import json
 import time
 
 from reposcope.agent.context import pack_context
@@ -22,11 +21,7 @@ class Controller(ToolExecutor):
         }
         schemas["finish"] = {}
         run_id = self.report["run_id"]
-        with self.store.connect() as db:
-            prior = [
-                json.loads(row[0])
-                for row in db.execute("SELECT data FROM tool_calls WHERE run_id=? ORDER BY rowid", (run_id,))
-            ]
+        prior = self.store.tool_calls(run_id)
         seen = {row["id"] for row in prior}
         results.extend(prior)
         try:
@@ -73,8 +68,7 @@ class Controller(ToolExecutor):
                     "summary": decision.summary,
                     "result": result,
                 }
-                with self.store.connect() as db:
-                    db.execute("INSERT OR IGNORE INTO tool_calls VALUES(?,?,?)", (key, run_id, json.dumps(row)))
+                self.store.record_tool_call(key, run_id, row)
                 results.append(row)
             else:
                 self.report["limitations"].append("Agent decision rounds exhausted")
