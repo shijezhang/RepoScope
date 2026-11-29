@@ -8,7 +8,7 @@ from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, n
 from reposcope.config import RepoScopeError
 from reposcope.llm.investigation import conservative_tokens
 from reposcope.llm.messages import compact_json
-from reposcope.models import digest
+from reposcope.models import digest, symbol_label
 
 
 def observation_view(row):
@@ -274,7 +274,7 @@ def prepare_context(report, state, provider, schemas, remaining, journal):
             {
                 "symbol_id": row["symbol_id"],
                 "snapshot_id": row["snapshot_id"],
-                "label": row["path"] + ":" + (row["qualname"] or "<module>"),
+                "label": symbol_label(row["path"], row["qualname"]),
                 "evidence_id": row["evidence_id"],
             }
             for row in symbols[:8]

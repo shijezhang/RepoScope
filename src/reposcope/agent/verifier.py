@@ -4,11 +4,11 @@ from reposcope.agent.contracts import AgentAnswer, InvestigationPlan
 from reposcope.agent.relation_references import query_observation, relation_observation
 from reposcope.config import RepoScopeError
 from reposcope.evidence import validate as validate_evidence_record
+from reposcope.models import snapshot_scope
 
 
 def validate_evidence(store, report, evidence_id):
-    allowed = {report[side]["snapshot_id"] for side in ("base", "head")}
-    return validate_evidence_record(store, evidence_id, allowed)
+    return validate_evidence_record(store, evidence_id, snapshot_scope(report))
 
 
 def validate_plan(store, report, plan):

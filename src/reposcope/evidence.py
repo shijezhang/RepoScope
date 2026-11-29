@@ -12,7 +12,7 @@ SOURCE_FIELDS = ("snapshot_id", "path", "start", "end", "content_hash", "source"
 
 
 def source_lines(snapshot, path):
-    return snapshot.files.get(path, "").splitlines()
+    return snapshot.source_lines(path)
 
 
 def source_text(snapshot, path, start, end):

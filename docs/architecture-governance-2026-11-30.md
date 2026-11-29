@@ -66,7 +66,7 @@
 | D14 | 没有机器可执行的依赖方向/循环检查 | 无 | AG-014 增加架构测试 |
 | D15 | 前端 `main.tsx` 1009 行，状态、请求、视图混合 | `apps/web/src/main.tsx` | AG-015 提取组件与 hook |
 | D16 | 测试 `test_investigation.py` 2739 行 | `tests/reposcope/test_investigation.py` | AG-016 按职责拆分 |
-| D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 评估权威构造/校验入口 |
+| D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 已收敛证据/限制/标签/side 访问器；完整模型因持久化契约风险 blocked |
 
 ## 3. 任务池
 
@@ -90,7 +90,7 @@
 | AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | done |
 | AG-015 | 拆分前端工作台 | 中 | 中 | done |
 | AG-016 | 拆分调查测试 | 中 | 低 | done |
-| AG-017 | 报告构造与校验权威入口 | 高 | 高 | todo |
+| AG-017 | 报告构造与校验权威入口 | 高 | 高 | blocked |
 
 ## 4. 待确认 / 不实施
 
@@ -168,5 +168,14 @@
 - 拆分只移动顶层测试函数与 helper，不改断言；测试总数保持 298 passed、1 skipped。
 - 验证：四个拆分文件 122 passed；全量 298 passed、1 skipped；`ruff check`/`format` 通过。
 - commit：`test: split investigation suite by responsibility`。
+
+### Round 2c：报告访问器与标签（AG-017 子集）
+
+- `models.py` 新增 `REPORT_SIDES`、`symbol_label`、`snapshot_scope`、`report_sides`，统一用户可见符号标签和报告 side/snapshot 关系。
+- tools、verifier、reports、relation references/context、working context、impact claim 文案迁移；删除 5 处重复拼接和 3 处 side 列表推导。
+- `evidence.source_lines` 改用 `Snapshot.source_lines`。
+- 完整 `Report` 模型仍 blocked：会改变持久化报告、API 与前端契约，需独立 schema 版本和迁移窗口。
+- 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
+- commit：`refactor: centralize report-side and symbol-label accessors`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

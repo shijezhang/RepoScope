@@ -13,7 +13,7 @@ from reposcope.agent.tool_results import validate_tool_result
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
 from reposcope.llm.provider import Provider
-from reposcope.models import digest
+from reposcope.models import digest, report_sides, snapshot_scope, symbol_label
 from reposcope.retrieval.search import Search
 
 
@@ -71,7 +71,7 @@ TOOLS = {
 class ToolExecutor:
     def __init__(self, store, report, provider=None, test_executor=None):
         self.store, self.report, self.provider = store, report, provider or Provider()
-        self.allowed = {report["base"]["snapshot_id"], report["head"]["snapshot_id"]}
+        self.allowed = snapshot_scope(report)
         self.test_executor = test_executor
         self.test_submitted = False
 
@@ -296,12 +296,8 @@ class ToolRegistry:
                     "snapshot_id": args.snapshot_id,
                     "symbol_id": args.symbol_id,
                     "direction": args.direction,
-                    "label": symbols[args.symbol_id].path + ":" + (symbols[args.symbol_id].qualname or "<module>"),
-                    "sides": [
-                        side
-                        for side in ("base", "head")
-                        if args.snapshot_id == self.executor.report[side]["snapshot_id"]
-                    ],
+                    "label": symbol_label(symbols[args.symbol_id].path, symbols[args.symbol_id].qualname),
+                    "sides": report_sides(self.executor.report, args.snapshot_id),
                 },
                 "relationship_summary": neighbor_summary(
                     edges, args.direction, scope="returned_static_edges", edges_omitted=data.get("truncated", False)

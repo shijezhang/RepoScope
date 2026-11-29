@@ -6,6 +6,7 @@ from reposcope.config import RepoScopeError
 from reposcope.evidence import build as build_evidence
 from reposcope.evidence import put as put_evidence
 from reposcope.evidence import source_lines
+from reposcope.models import symbol_label
 
 UNRESOLVED_SCOPE = "Source-local unresolved expressions, not callers of the query. Literal names are not interchangeable; runtime targets remain unresolved."
 
@@ -42,7 +43,7 @@ def call_neighbors(edges, query, source_refs):
             if query.get("snapshot_id") is not None and ref.get("snapshot_id") != query["snapshot_id"]:
                 raise RepoScopeError("invalid_tool_result", "Neighbor reference belongs to another snapshot")
             if "path" in ref and "qualname" in ref:
-                row["label"] = ref["path"] + ":" + (ref["qualname"] or "<module>")
+                row["label"] = symbol_label(ref["path"], ref["qualname"])
             row["evidence_id"] = ref["evidence_id"]
         result.append(row)
     return result

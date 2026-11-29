@@ -6,11 +6,28 @@ from pydantic import BaseModel, Field
 
 from reposcope.versions import PARSER_VERSION
 
+REPORT_SIDES = ("base", "head")
+
 
 def digest(value) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def symbol_label(path: str, qualname: str) -> str:
+    """Stable user-facing symbol identity used in tool results and observations."""
+    return path + ":" + (qualname or "<module>")
+
+
+def snapshot_scope(report) -> set[str]:
+    """Snapshots that a persisted analysis report may cite."""
+    return {report[side]["snapshot_id"] for side in REPORT_SIDES}
+
+
+def report_sides(report, snapshot_id) -> list[str]:
+    """Report sides that own a snapshot; both sides can share one snapshot."""
+    return [side for side in REPORT_SIDES if report[side]["snapshot_id"] == snapshot_id]
 
 
 class Symbol(BaseModel):

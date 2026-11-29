@@ -3,7 +3,7 @@ import json
 
 from reposcope.config import RepoScopeError
 from reposcope.evidence import validate as validate_evidence_record
-from reposcope.models import digest
+from reposcope.models import digest, snapshot_scope
 
 
 def validate_report(store, report):
@@ -19,7 +19,7 @@ def validate_report(store, report):
             {key: value for key, value in report["agent_answer"].items() if key in AgentAnswer.model_fields},
         )
 
-    allowed = {report["base"]["snapshot_id"], report["head"]["snapshot_id"]}
+    allowed = snapshot_scope(report)
     snapshots = {sid: store.snapshot(sid) for sid in allowed}
 
     def evidence(eid):

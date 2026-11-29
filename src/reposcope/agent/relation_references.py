@@ -2,7 +2,7 @@
 
 from reposcope.agent.state import AgentJournal
 from reposcope.config import RepoScopeError
-from reposcope.models import digest
+from reposcope.models import digest, report_sides, snapshot_scope, symbol_label
 
 
 def observed_neighbors(store, report, reference):
@@ -26,7 +26,7 @@ def observed_neighbors(store, report, reference):
     if not receipts or not isinstance(data, dict):
         reject()
     query = data.get("neighbor_query", {})
-    if query.get("snapshot_id") not in {report[s]["snapshot_id"] for s in ("base", "head")}:
+    if query.get("snapshot_id") not in snapshot_scope(report):
         reject()
     if query.get("direction") not in {"incoming", "outgoing"}:
         reject()
@@ -63,9 +63,9 @@ def query_observation(store, report, reference):
     return {
         **reference.model_dump(),
         "snapshot_id": snap.snapshot_id,
-        "sides": [s for s in ("base", "head") if report[s]["snapshot_id"] == snap.snapshot_id],
+        "sides": report_sides(report, snap.snapshot_id),
         "symbol_id": symbol.symbol_id,
-        "label": symbol.path + ":" + (symbol.qualname or "<module>"),
+        "label": symbol_label(symbol.path, symbol.qualname),
         "direction": query["direction"],
         "returned_call_counts": {
             kind: sum(e.get("resolution", "unknown") == kind for e in calls)
@@ -99,11 +99,11 @@ def relation_observation(store, report, reference):
         if edge[field] not in symbols:
             reject()
         symbol = symbols[edge[field]]
-        endpoints[role] = {"symbol_id": symbol.symbol_id, "label": symbol.path + ":" + (symbol.qualname or "<module>")}
+        endpoints[role] = {"symbol_id": symbol.symbol_id, "label": symbol_label(symbol.path, symbol.qualname)}
     return {
         **reference.model_dump(),
         "snapshot_id": snap.snapshot_id,
-        "sides": [s for s in ("base", "head") if report[s]["snapshot_id"] == snap.snapshot_id],
+        "sides": report_sides(report, snap.snapshot_id),
         "query_symbol_id": query["symbol_id"],
         "direction": query["direction"],
         **endpoints,

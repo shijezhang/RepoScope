@@ -5,7 +5,7 @@ from pathlib import Path
 import networkx as nx
 
 from reposcope.limitations import COVERAGE_UNAVAILABLE, TESTS_NOT_COLLECTED
-from reposcope.models import digest
+from reposcope.models import digest, symbol_label
 from reposcope.repository.git import changes
 
 PROPAGATES = {"CALLS", "IMPORTS", "INHERITS"}
@@ -145,7 +145,7 @@ def analyze(store, repo, base, head, run_id, mode="direct", question=""):
     claims = [
         {
             "claim_id": digest([run_id, i["symbol"]["symbol_id"]]),
-            "text": f"{i['symbol']['path']}:{i['symbol']['qualname'] or '<module>'} has potential structural impact",
+            "text": f"{symbol_label(i['symbol']['path'], i['symbol']['qualname'])} has potential structural impact",
             "status": "inferred",
             "evidence_ids": [i["evidence_id"]],
             "limitations": ["Graph reachability does not prove behavioral change"],
