@@ -7,7 +7,7 @@ validated profile.
 
 import json
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from reposcope.config import RepoScopeError
 
@@ -25,17 +25,21 @@ ALLOWED_FIELDS = {
 }
 
 
-def profile_path(settings, repo):
+def profile_path(settings, repo, *, strict):
     identifier = repo.get("profile_id")
-    if not identifier or not isinstance(identifier, str) or not PROFILE_ID.fullmatch(identifier):
+    if not identifier or not isinstance(identifier, str):
+        raise RepoScopeError("invalid_profile", "Invalid execution profile")
+    # Authorization binds one safe server filename; execution additionally requires the protocol id shape.
+    valid = bool(PROFILE_ID.fullmatch(identifier)) if strict else Path(identifier).name == identifier
+    if not valid:
         raise RepoScopeError("invalid_profile", "Invalid execution profile")
     return settings.home / "profiles" / (identifier + ".json")
 
 
-def read_profile(settings, repo, *, required):
+def read_profile(settings, repo, *, required, strict):
     """Return server JSON unchanged; None only when an optional profile is absent."""
     try:
-        path = profile_path(settings, repo)
+        path = profile_path(settings, repo, strict=strict)
     except RepoScopeError:
         if required:
             raise RepoScopeError(
@@ -104,10 +108,10 @@ def validate_profile(profile, settings):
 
 def load_profile(settings, repo):
     """Load the validated profile required to execute tests."""
-    profile = read_profile(settings, repo, required=True)
+    profile = read_profile(settings, repo, required=True, strict=True)
     return validate_profile(profile, settings)
 
 
 def profile_binding(settings, repo):
     """Profile identity used in authorization scopes; absent profile is allowed."""
-    return read_profile(settings, repo, required=False)
+    return read_profile(settings, repo, required=False, strict=False)

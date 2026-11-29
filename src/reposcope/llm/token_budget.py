@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from reposcope.config import RepoScopeError
-from reposcope.llm.messages import compact_json
+from reposcope.llm.messages import compact_json, conservative_tokens
 
 
 class TokenBudget:
@@ -42,8 +42,6 @@ class TokenBudget:
             ) from exc
 
     def bound(self, wire):
-        from reposcope.llm.investigation import conservative_tokens
-
         if self.tokenizer is None:
             return conservative_tokens(wire)
         count = sum(

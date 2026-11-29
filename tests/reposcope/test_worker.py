@@ -123,6 +123,7 @@ def test_selection_uses_only_exact_base_coverage_and_collected_tests(tmp_path):
         )
 
     selected = select(collection, collection)
+    assert Worker(store).select_plan(report, base, head, collection, collection) == selected
     assert selected["nodeids"] == ["test_a"]
     assert selected["strategy"] == "weighted-coverage"
     assert selected["coverage_source_snapshot"] == "base"

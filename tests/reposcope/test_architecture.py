@@ -74,7 +74,8 @@ def imported_targets(path):
             if node.level:
                 base = list(relative.with_suffix("").parts[:-1])
                 base = base[: len(base) - node.level + 1]
-                targets.append(".".join(base + ([node.module] if node.module else [])))
+                resolved = ".".join(base + ([node.module] if node.module else []))
+                targets.append("reposcope." + resolved if resolved else "reposcope")
             elif node.module:
                 targets.append(node.module)
         elif isinstance(node, ast.Import):
@@ -114,7 +115,9 @@ def module_graph():
     graph = {name: set() for name in modules}
     for name, path in modules.items():
         for target, _ in imported_targets(path):
-            parts = target.split(".")
+            if target == "reposcope":
+                continue
+            parts = target.removeprefix("reposcope.").split(".")
             for size in range(len(parts), 0, -1):
                 candidate = ".".join(parts[:size])
                 if candidate in modules:

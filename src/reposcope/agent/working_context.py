@@ -6,8 +6,7 @@ from reposcope.agent.artifact_context import source_metadata_view
 from reposcope.agent.change_evidence import bounded_window, cached_changes
 from reposcope.agent.relation_context import UNRESOLVED_SCOPE, call_neighbors, neighbor_summary
 from reposcope.config import RepoScopeError
-from reposcope.llm.investigation import conservative_tokens
-from reposcope.llm.messages import compact_json
+from reposcope.llm.messages import compact_json, conservative_tokens
 from reposcope.models import digest, symbol_label
 
 

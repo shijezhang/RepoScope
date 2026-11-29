@@ -17,7 +17,7 @@ from reposcope.agent.review_patch import (
 )
 from reposcope.agent.verifier import validate_evidence
 from reposcope.config import RepoScopeError
-from reposcope.llm.investigation import conservative_tokens
+from reposcope.llm.messages import conservative_tokens
 from reposcope.models import digest
 
 REVIEW_VERSION = "source-review-v4.1-fact-catalog"

@@ -11,7 +11,7 @@ from reposcope.agent.references import ReferenceCodec
 from reposcope.agent.relation_references import query_observation
 from reposcope.agent.verifier import validate_answer
 from reposcope.config import RepoScopeError
-from reposcope.llm.investigation import conservative_tokens
+from reposcope.llm.messages import conservative_tokens
 from reposcope.models import digest
 
 

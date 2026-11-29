@@ -11,6 +11,7 @@ from pydantic import Field, ValidationError
 
 from reposcope.config import RepoScopeError
 from reposcope.llm.messages import compact_json
+from reposcope.llm.messages import conservative_tokens as conservative_tokens
 from reposcope.llm.prompts import (
     ANSWER_SYSTEM,
     REFERENCE_MIGRATION_SYSTEM,
@@ -154,18 +155,6 @@ def wire_request(context, schemas, history, mode, output_tokens):
         "response_format": {"type": "json_object"},
         "max_tokens": output_tokens,
     }
-
-
-def conservative_tokens(wire):
-    # Unknown tokenizer: keep the existing conservative UTF-8 upper bound.
-    # Count the message text, not HTTP JSON's second escaping of the same text.
-    # Native schemas/call arguments are counted separately; framing has a reserve.
-    size = sum(len((message.get("content") or "").encode()) for message in wire["messages"])
-    size += sum(
-        len(compact_json(message["tool_calls"]).encode()) for message in wire["messages"] if message.get("tool_calls")
-    )
-    size += len(compact_json(wire.get("tools", [])).encode())
-    return size + wire["max_tokens"] + 512 + 32 * len(wire["messages"])
 
 
 class InvestigationProvider(Provider):

@@ -450,6 +450,22 @@ def test_execution_scope_change_requires_new_approval(store, investigation):
     assert runtime.state["approval"]["scope_hash"] != runtime.state["authorization"]["scope_hash"]
 
 
+def test_read_only_scope_accepts_safe_non_execution_profile_ids(store, investigation):
+    repo = store.get("repositories", investigation["repo_id"])
+    repo["profile_id"] = "team.v2"
+    store.put("repositories", repo["repo_id"], repo)
+    runtime = AgentRuntime(store, investigation, ScriptedProvider([]))
+    assert runtime.state["manifest"]["validation_scope"]["profile_id"] == "team.v2"
+
+
+def test_authorization_scope_still_rejects_path_separators(store, investigation):
+    repo = store.get("repositories", investigation["repo_id"])
+    repo["profile_id"] = "team/v2"
+    store.put("repositories", repo["repo_id"], repo)
+    with pytest.raises(RepoScopeError, match="Invalid execution profile"):
+        AgentRuntime(store, investigation, ScriptedProvider([]))
+
+
 def test_cross_sha_followup_retains_question_but_not_old_head_evidence(store, investigation, git_repo):
     from fastapi.testclient import TestClient
 
