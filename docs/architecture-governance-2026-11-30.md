@@ -67,6 +67,7 @@
 | D15 | 前端 `main.tsx` 1009 行，状态、请求、视图混合 | `apps/web/src/main.tsx` | AG-015 提取组件与 hook |
 | D16 | 测试 `test_investigation.py` 2739 行 | `tests/reposcope/test_investigation.py` | AG-016 按职责拆分 |
 | D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 已收敛证据/限制/标签/side 访问器；完整模型因持久化契约风险 blocked |
+| D18 | 测试计划选择逻辑与 Store 耦合在 worker | `jobs/worker.py:206-274` | AG-019 移到 `analysis/planning.py`，保留 benchmark 兼容入口 |
 
 ## 3. 任务池
 
@@ -92,6 +93,7 @@
 | AG-016 | 拆分调查测试 | 中 | 低 | done |
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | blocked |
 | AG-018 | 提取调查/复核 prompt 文案 | 中 | 低 | done |
+| AG-019 | 测试计划选择归入 analysis | 中 | 中 | done |
 
 ## 4. 待确认 / 不实施
 
@@ -192,5 +194,13 @@
 - 在仅安装 `--extra dev`（无 `langgraph`）的干净同步下运行全量测试，发现 review 的 langgraph 参数分支缺少 `importorskip`；补上后 dev-only 环境 295 passed、4 skipped。
 - 恢复 `--extra dev --extra agent` 后全量 298 passed、1 skipped；Ruff check/format 通过；真实 CLI 登记、分析、`verify` 报告校验通过，临时状态已清理。
 - 说明：CI 当前包含后端测试与前端构建，但未运行 Playwright 契约测试；这是后续可选的 CI 增强，不属于本轮代码契约。
+
+### Round 3a：测试计划选择归入分析域（AG-019）
+
+- `analysis/planning.py` 新增无存储依赖的 `select_test_plan(report, base, head, collection, base_collection, coverage_records, test_seconds)`；worker 只负责读取 coverage 记录并写回报告。
+- 删除 worker 中 69 行选择逻辑；保留 `Worker.select_plan` 两行委托，供已归档 benchmark runner 继续调用，逻辑不复制。
+- `test_worker` 直接测试纯函数；architecture 允许 `analysis → coverage`（coverage 仅依赖 core）。
+- 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过；worker 369 → 306 行。
+- commit：`refactor: move test-plan selection into analysis`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

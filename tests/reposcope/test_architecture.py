@@ -41,7 +41,7 @@ ALLOWED = {
     "indexing": CORE | {"indexing", "repository"},
     "retrieval": CORE | {"indexing", "retrieval"},
     "llm": CORE | {"llm"},
-    "analysis": CORE | {"analysis", "repository"},
+    "analysis": CORE | {"analysis", "coverage", "repository"},
     "agent": CORE | {"agent", "execution", "graph", "llm", "retrieval"},
     "reports": CORE | {"agent", "analysis", "reports"},
     "jobs": CORE | {"agent", "analysis", "coverage", "execution", "indexing", "jobs", "reports", "repository"},
