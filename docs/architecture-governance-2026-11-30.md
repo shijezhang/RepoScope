@@ -68,6 +68,7 @@
 | D16 | 测试 `test_investigation.py` 2739 行 | `tests/reposcope/test_investigation.py` | AG-016 按职责拆分 |
 | D17 | 报告 dict 无唯一写入口 | `analysis/impact.py`、`jobs/worker.py`、`agent/runtime.py`、`jobs/recovery.py` | AG-017 已收敛证据/限制/标签/side 访问器；完整模型因持久化契约风险 blocked |
 | D18 | 测试计划选择逻辑与 Store 耦合在 worker | `jobs/worker.py:206-274` | AG-019 移到 `analysis/planning.py`，保留 benchmark 兼容入口 |
+| D19 | 前端 `Run.created_at` 与 API `created` 契约不一致，历史日期不显示 | `apps/web/src/types.ts`、`Sidebar.tsx` | AG-021 对齐为 `created` 秒级时间 |
 
 ## 3. 任务池
 
@@ -95,6 +96,7 @@
 | AG-018 | 提取调查/复核 prompt 文案 | 中 | 低 | done |
 | AG-019 | 测试计划选择归入 analysis | 中 | 中 | done |
 | AG-020 | 强检索缓存目录绑定 Settings.home | 中 | 低 | done |
+| AG-021 | 对齐前端运行历史时间契约 | 低 | 低 | done |
 
 ## 4. 待确认 / 不实施
 
@@ -199,7 +201,7 @@
 ### Round 3a：测试计划选择归入分析域（AG-019）
 
 - `analysis/planning.py` 新增无存储依赖的 `select_test_plan(report, base, head, collection, base_collection, coverage_records, test_seconds)`；worker 只负责读取 coverage 记录并写回报告。
-- 删除 worker 中 69 行选择逻辑；保留 `Worker.select_plan` 两行委托，供已归档 benchmark runner 继续调用，逻辑不复制。
+- 删除 worker 中 69 行选择逻辑；保留 `Worker.select_plan` 薄委托，供已归档 benchmark runner 继续调用，逻辑不复制。
 - `test_worker` 直接测试纯函数；architecture 允许 `analysis → coverage`（coverage 仅依赖 core）。
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过；worker 369 → 306 行。
 - commit：`refactor: move test-plan selection into analysis`。
@@ -211,4 +213,40 @@
 - 验证：`test_chunked_search` 28 passed；全量测试通过；`ruff check` 通过。
 - commit：`refactor: bind strong-retrieval cache to store settings`。
 
+### Round 3c：前端 API 契约对齐（AG-021）
+
+- `Run` 类型移除 API 不返回的 `created_at/repo_id/base/head/mode/question`，补充 `updated/kind/cancel`；历史时间改用 API 的 `created` 秒级时间。
+- 修复历史上“分析历史不显示日期”的契约错配；跟进任务仍以 payload 的 repo_id 为准。
+- 验证：`npm run build` 通过；Playwright 9/9 通过。
+- commit：`fix: align workbench run contract with API time fields`。
+
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
+
+## 6. 治理后验收状态
+
+治理范围：`d866896..HEAD`，每批独立 commit。核心结论：包级循环 4 → 0、模块级循环 0；证据/限制/版本/任务终态/执行 profile/结果对照/索引发布/报告恢复/测试计划选择各有唯一权威实现；核心规范由 `tests/reposcope/test_architecture.py` 持续检查。
+
+| 验收项 | 证据 |
+|---|---|
+| 核心业务概念有权威实现 | `evidence.py`、`limitations.py`、`versions.py`、`lifecycle.py`、`execution/profile.py`、`execution/comparison.py`、`retrieval/publication.py`、`analysis/planning.py` |
+| 模块职责与公开接口清晰 | ADR 017 分层 + 包级依赖图；`docs/architecture-governance-2026-11-30.md` 第 2 节 |
+| 无未说明的平行实现 | legacy Agent 仅保留 ADR 015 的实验臂；provider 共享传输但协议语义分离；benchmark 保留历史脚本，不复制产品逻辑 |
+| 核心模块无未批准循环 | `test_no_package_dependency_cycle`、`test_no_module_dependency_cycle`；包级/模块级扫描均 0 循环 |
+| 业务逻辑与 UI/存储/框架解耦 | `analysis/planning.py` 无 Store；前端 `App` 持状态、区块组件无请求；`Store`/`AgentJournal` 拥有 SQL |
+| 新功能有明确边界 | 分层白名单测试；新增模块必须先通过依赖规则 |
+| 关键规范自动防回归 | 10 项架构测试 + Ruff + 300 项后端测试 + 9 项前端契约测试 |
+| 现有功能与契约保留 | 300 passed、1 skipped；dev-only 297 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
+| 删除旧实现 | 删除 `agent/recovery.py`、`indexing/publication.py` 旧位置；删除重复证据构造、终态集合、限制文案、版本字面量、profile 校验、裸 SQL、worker 选择逻辑 |
+
+### 剩余风险与后续
+
+1. **AG-017 blocked**：完整 `Report` Pydantic 模型会改变持久化报告、API 和前端契约，需要独立 schema 版本与迁移窗口；本轮只收敛写语义和访问器。
+2. **Benchmark runners**：5k 行证据脚本保留原样，避免破坏已归档实验命令与输出；共享 helper 只在产品代码内建立，不反向重构证据脚本。
+3. **CI 前端契约测试**：CI 当前执行前端构建，未执行 Playwright；本地 9/9 通过。加入 CI 需要固定 Chrome/Chromium 安装策略，作为独立基础设施变更。
+4. **`implementation_hash` 语义**：任何源码改动都会使旧 Agent 检查点按既有设计拒绝恢复；历史 benchmark 协议 hash 是历史证据，不应与当前实现 hash 比较。
+5. **AGENTS.md 兼容入口**：保持现状；本治理的长期规则以 ADR 017 和架构测试为准。
+
+### 复审记录
+
+- Round 1–3 每批在迁移后运行目标测试与 Ruff；最终运行全量后端、前端构建、Playwright 契约和真实 CLI 分析/校验。
+- 独立复审输入：`d866896..HEAD` 全量 diff；复审发现若涉及实际缺陷，必须补充修复与测试后再收尾。

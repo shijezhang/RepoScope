@@ -58,12 +58,15 @@ def load(store, evidence_id):
     return value
 
 
-def validate(store, evidence_id, allowed_snapshot_ids):
-    """Load and verify identity, snapshot scope, range and source content."""
+def validate(store, evidence_id, allowed_snapshot_ids, snapshots=None):
+    """Load and verify identity, snapshot scope, range and source content.
+
+    ``snapshots`` may preload the allowed snapshot objects to avoid repeated loads.
+    """
     value = load(store, evidence_id)
     if value["snapshot_id"] not in allowed_snapshot_ids:
         raise RepoScopeError("invalid_evidence", "Evidence belongs to another snapshot")
-    snapshot = store.snapshot(value["snapshot_id"])
+    snapshot = (snapshots or {}).get(value["snapshot_id"]) or store.snapshot(value["snapshot_id"])
     source = source_text(snapshot, value["path"], value["start"], value["end"])
     if source != value["source"] or digest(source) != value["content_hash"]:
         raise RepoScopeError("invalid_evidence", "Source content hash mismatch")

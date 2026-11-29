@@ -64,8 +64,8 @@ def package_of(path):
     return relative.parts[0] if len(relative.parts) > 1 else path.stem
 
 
-def imported_packages(path):
-    """Yield (package, line) for every reposcope dependency, resolving relative imports."""
+def imported_targets(path):
+    """Yield (full module, line) for every reposcope dependency, resolving relative imports."""
     relative = path.relative_to(SRC)
     tree = ast.parse(path.read_text(), filename=str(path))
     for node in ast.walk(tree):
@@ -80,10 +80,16 @@ def imported_packages(path):
         elif isinstance(node, ast.Import):
             targets.extend(alias.name for alias in node.names)
         for target in targets:
-            if target == "reposcope":
-                yield "reposcope", node.lineno
-            elif target.startswith("reposcope."):
-                yield target.split(".")[1], node.lineno
+            if target == "reposcope" or target.startswith("reposcope."):
+                yield target, node.lineno
+
+
+def imported_packages(path):
+    for target, line in imported_targets(path):
+        if target == "reposcope":
+            yield "reposcope", line
+        else:
+            yield target.split(".")[1], line
 
 
 def package_graph():
@@ -94,6 +100,27 @@ def package_graph():
         for dependency, _ in imported_packages(path):
             if dependency not in {"reposcope", current}:
                 graph[current].add(dependency)
+    return graph
+
+
+def module_graph():
+    modules = {}
+    for path in SRC.rglob("*.py"):
+        relative = path.relative_to(SRC)
+        name = ".".join(relative.with_suffix("").parts)
+        if name.endswith(".__init__"):
+            name = name[: -len(".__init__")]
+        modules[name] = path
+    graph = {name: set() for name in modules}
+    for name, path in modules.items():
+        for target, _ in imported_targets(path):
+            parts = target.split(".")
+            for size in range(len(parts), 0, -1):
+                candidate = ".".join(parts[:size])
+                if candidate in modules:
+                    if candidate != name:
+                        graph[name].add(candidate)
+                    break
     return graph
 
 
@@ -135,6 +162,11 @@ def test_no_package_dependency_cycle():
     assert cycle is None, "Package dependency cycle: " + " -> ".join(cycle or [])
 
 
+def test_no_module_dependency_cycle():
+    cycle = find_cycle(module_graph())
+    assert cycle is None, "Module dependency cycle: " + " -> ".join(cycle or [])
+
+
 def test_package_dependencies_follow_declared_layers():
     violations = []
     for path in SRC.rglob("*.py"):
@@ -145,6 +177,16 @@ def test_package_dependencies_follow_declared_layers():
             if dependency not in ALLOWED[current]:
                 violations.append(f"{path.relative_to(SRC)}:{line}: {current} -> {dependency}")
     assert not violations, "Layering violations:\n" + "\n".join(violations)
+
+
+def test_reports_agent_dependency_is_narrow():
+    allowed = {"reposcope.agent.contracts", "reposcope.agent.verifier"}
+    violations = []
+    for path in (SRC / "reports").rglob("*.py"):
+        for target, line in imported_targets(path):
+            if target.startswith("reposcope.agent") and target not in allowed:
+                violations.append(f"{path.relative_to(SRC)}:{line}: {target}")
+    assert not violations, "Reports may only import agent contracts/verifier:\n" + "\n".join(violations)
 
 
 def test_schema_access_is_owned_by_persistence_modules():
@@ -205,6 +247,9 @@ def test_terminal_job_states_have_one_source():
 
 def test_release_version_is_consistent():
     package = json.loads((ROOT / "apps" / "web" / "package.json").read_text())
+    lock = json.loads((ROOT / "apps" / "web" / "package-lock.json").read_text())
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert package["version"] == reposcope.__version__
+    assert lock["version"] == reposcope.__version__
+    assert lock["packages"][""]["version"] == reposcope.__version__
     assert project["project"]["version"] == reposcope.__version__

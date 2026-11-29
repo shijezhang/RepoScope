@@ -23,7 +23,7 @@ def validate_report(store, report):
     snapshots = {sid: store.snapshot(sid) for sid in allowed}
 
     def evidence(eid):
-        return validate_evidence_record(store, eid, allowed)
+        return validate_evidence_record(store, eid, allowed, snapshots)
 
     for claim in report["claims"]:
         if claim["status"] != "unknown" and not claim["evidence_ids"]:
