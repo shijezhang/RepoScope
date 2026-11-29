@@ -19,6 +19,9 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm --prefix apps/web ci
       - run: npm --prefix apps/web run build
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
       - name: Frontend contract tests
         working-directory: apps/web
         run: npx playwright test

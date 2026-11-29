@@ -263,6 +263,65 @@ class Store:
                 for r in db.execute("SELECT id,data FROM events WHERE job_id=? AND id>? ORDER BY id", (jid, after))
             ]
 
+    def backup(self, destination):
+        """Copy the live database (including WAL state) to a new file."""
+        with self.connect() as db, sqlite3.connect(destination) as target:
+            db.backup(target)
+        return str(destination)
+
+    def migrate_reports(self, normalize, apply=False):
+        """Normalize persisted analysis-job reports and revision documents.
+
+        Dry-run is the default. Apply runs in one transaction; callers should
+        stop workers and take a backup first. Invalid documents are reported and
+        left unchanged rather than blocking other migrations.
+        """
+        with self.connect() as db:
+            jobs = db.execute("SELECT id,result FROM jobs WHERE kind='analysis' AND result IS NOT NULL").fetchall()
+            revisions = db.execute("SELECT run_id,revision,data FROM revisions").fetchall()
+            updates, failures = [], []
+            for row in jobs:
+                try:
+                    value = json.loads(row["result"])
+                    changed = normalize(value)
+                except Exception as exc:  # noqa: BLE001 - report corruption is data, not a crash
+                    failures.append({"source": "job", "id": row["id"], "error": type(exc).__name__})
+                    continue
+                if changed != value:
+                    updates.append(("job", row["id"], None, changed))
+            for row in revisions:
+                try:
+                    value = json.loads(row["data"])
+                    changed = normalize(value)
+                except Exception as exc:  # noqa: BLE001
+                    failures.append(
+                        {
+                            "source": "revision",
+                            "id": row["run_id"],
+                            "revision": row["revision"],
+                            "error": type(exc).__name__,
+                        }
+                    )
+                    continue
+                if changed != value:
+                    updates.append(("revision", row["run_id"], row["revision"], changed))
+            if apply:
+                for kind, key, revision, value in updates:
+                    if kind == "job":
+                        db.execute("UPDATE jobs SET result=? WHERE id=?", (json.dumps(value), key))
+                    else:
+                        db.execute(
+                            "UPDATE revisions SET data=? WHERE run_id=? AND revision=?",
+                            (json.dumps(value), key, revision),
+                        )
+        return {
+            "mode": "apply" if apply else "dry-run",
+            "scanned": len(jobs) + len(revisions),
+            "documents_to_update": len(updates),
+            "documents_updated": len(updates) if apply else 0,
+            "failed": failures,
+        }
+
     def tool_calls(self, run_id):
         with self.connect() as db:
             return [

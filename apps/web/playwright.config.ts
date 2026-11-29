@@ -6,7 +6,6 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     ...devices["Desktop Chrome"],
-    channel: "chrome",
     viewport: { width: 1440, height: 900 },
   },
   webServer: {

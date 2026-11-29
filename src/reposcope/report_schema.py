@@ -4,6 +4,10 @@ Reports are persisted as JSON dicts and exchanged with the API unchanged. This
 model is the single definition of their structure: construction validates the
 document, and ``normalize`` migrates a legacy dict by filling defaults and
 stamping the report schema version without removing extension fields.
+
+Execution records, agent answers and tool-call payloads stay opaque here: their
+owners are the execution and agent layers. This schema owns the analysis
+envelope, selection facts and citations, not those layer-owned subdocuments.
 """
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -54,6 +58,13 @@ class ReportTestPlan(BaseModel):
     reasons: list[str] = Field(default_factory=list)
     snapshot_id: str | None = None
     uncovered: list[str] = Field(default_factory=list)
+    estimated_seconds: float | None = None
+    coverage_source_snapshot: str | None = None
+    coverage_evidence_ids: list[str] | None = None
+    coverage_use: str | None = None
+    collection_required: bool | None = None
+    nodeids_total: int | None = None
+    nodeids_truncated: bool | None = None
 
 
 class AnalysisReport(BaseModel):

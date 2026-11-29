@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import typer
@@ -252,6 +253,21 @@ def verify(run_id: str):
     s = store()
     validate_report(s, s.job(run_id)["report"])
     typer.echo("Evidence checks passed")
+
+
+@app.command("migrate-reports")
+def migrate_reports(apply: bool = typer.Option(False, "--apply", help="Persist normalized reports after a backup")):
+    from reposcope.report_schema import normalize
+
+    s = store()
+    preview = s.migrate_reports(normalize, apply=False)
+    if not apply or not preview["documents_to_update"]:
+        typer.echo(json.dumps(preview, ensure_ascii=False, indent=2))
+        return
+    backup = s.path.with_name(s.path.name + ".pre-report-migration-" + time.strftime("%Y%m%d%H%M%S"))
+    s.backup(backup)
+    result = s.migrate_reports(normalize, apply=True)
+    typer.echo(json.dumps({**result, "backup": str(backup)}, ensure_ascii=False, indent=2))
 
 
 @app.command()

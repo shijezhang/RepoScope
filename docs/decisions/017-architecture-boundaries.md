@@ -22,7 +22,7 @@ RepoScope 从升级计划连续演进到 0.2.0，功能链路已完整，但模�
    - 报告恢复属于 `jobs`（AG-007）。
    - 测试结果对照属于 `execution`（AG-006）。
 6. **删除被替代实现**：迁移完成后删除旧函数/模块，不保留转发层。唯一例外是 ADR 015 保留的 legacy Agent 实验臂，它保持冻结，不参与新协议演进。
-7. **报告 schema 单一权威，外部仍是 JSON dict**：`report_schema.AnalysisReport` 是唯一结构定义；`analyze` 通过模型构造，`validate_report` 用 `normalize` 校验、补默认值并写入 `schema_version`，worker/recovery 持久化规范化后的文档。API、前端和已归档报告继续使用 JSON dict；旧报告缺少 `schema_version` 时在首次校验/写回时迁移，扩展字段由 `extra="allow"` 保留。不删除或重命名现有字段，避免破坏对外契约。
+7. **报告 schema 单一权威，外部仍是 JSON dict**：`report_schema.AnalysisReport` 是唯一结构定义；`analyze` 通过模型构造，`validate_report` 用 `normalize` 校验、补默认值并写入 `schema_version`，worker/recovery 持久化规范化后的文档。API、前端和已归档报告继续使用 JSON dict；旧报告缺少 `schema_version` 时在首次校验/写回时迁移，扩展字段由 `extra="allow"` 保留。不删除或重命名现有字段，避免破坏对外契约。离线迁移使用 `reposcope migrate-reports`：默认 dry-run，`--apply` 先在 SQLite 备份后单事务更新任务报告和 revision 文档，坏文档逐条报告且不阻塞其他迁移。
 8. **Benchmark runners 是冻结证据工具**：它们必须导入 `src/reposcope/` 的权威实现，不得复制产品算法；`tests/reposcope/test_benchmark_runners.py` 在独立进程中验证可导入性并拒绝已迁移模块。`agent_delivery_audit.py` 是带必选参数的归档模块级脚本，作为唯一记录例外。
 
 ## 代价与失效边界

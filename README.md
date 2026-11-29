@@ -222,8 +222,12 @@ uv run --frozen ruff check src/reposcope tests/reposcope benchmarks
 uv run --frozen ruff format --check src/reposcope tests/reposcope benchmarks
 npm --prefix apps/web ci
 npm --prefix apps/web run build
-# 前端契约测试使用本机 Google Chrome
+# 前端契约测试使用 Playwright 固定 Chromium
+(cd apps/web && npx playwright install chromium)
 npm --prefix apps/web run test:e2e
+# 预览/执行旧报告 schema 迁移；--apply 会先备份 SQLite
+uv run --frozen reposcope migrate-reports
+uv run --frozen reposcope migrate-reports --apply
 ```
 
 欢迎通过 Issue 或 Pull Request 提交可复现问题、解析反例和改进。修改解析规则时，请升级 parser version 并验证全量/增量一致性。

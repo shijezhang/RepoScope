@@ -105,7 +105,7 @@
 - **删除 legacy Controller**：ADR 015 明确保留为实验对照臂，且 `agent_backend=legacy` 仍是公开选项；不具备删除条件。
 - **Benchmark runners 全面重写**：脚本仍保持自包含以复现归档证据；已建立“导入权威实现 + 不复制算法”的边界、README 和独立进程冒烟测试（AG-023），不重写脚本本体。
 - **多 worker/多租户 Store**：当前产品定位是单机单 worker 演示，不在治理范围。
-- **报告全量离线迁移**：旧报告在首次校验/写回时惰性补 `schema_version`；数据库内未被再次写入的旧报告保持原样，需要批量迁移时应单独备份执行。
+- **报告离线迁移**：提供 `reposcope migrate-reports`：默认 dry-run；`--apply` 在 SQLite 备份后单事务规范化任务报告与 revision 文档，坏文档逐条报告。
 
 ## 5. 轮次记录
 
@@ -182,7 +182,7 @@
 - `models.py` 新增 `REPORT_SIDES`、`symbol_label`、`snapshot_scope`、`report_sides`，统一用户可见符号标签和报告 side/snapshot 关系。
 - tools、verifier、reports、relation references/context、working context、impact claim 文案迁移；删除 5 处重复拼接和 3 处 side 列表推导。
 - `evidence.source_lines` 改用 `Snapshot.source_lines`。
-- 完整 `Report` 模型仍 blocked：会改变持久化报告、API 与前端契约，需独立 schema 版本和迁移窗口。
+- 当时完整 `Report` 模型仍待办；Round 5 已用 `report_schema.AnalysisReport` 和惰性迁移完成。
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
 - commit：`refactor: centralize report-side and symbol-label accessors`。
 
@@ -235,11 +235,12 @@
 ### Round 5：完整报告模型、CI 契约与 benchmark 边界
 
 - `report_schema.py` 新增 `AnalysisReport`、side/change/impact/test-plan/mapping 模型；`analyze` 通过模型构造并写入 `REPORT_SCHEMA_VERSION`；`validate_report` 用 `normalize` 校验、补默认值、保留扩展字段，并返回规范化文档；worker/recovery 持久化规范化结果。旧报告没有 `schema_version` 时在首次校验/写回时惰性迁移，字段不删除、不改名。
-- 新增 4 项报告 schema 测试：版本化 roundtrip、旧报告迁移、扩展字段保留、坏文档拒绝。
-- CI 增加 `npx playwright test` 前端契约步骤（使用 runner 预装 Chrome channel）。
+- 新增 10 项报告 schema/迁移测试：版本化 roundtrip、旧报告迁移、扩展字段保留、坏文档拒绝、3 个 `docs/examples` 已归档报告的零字段损失迁移，以及 dry-run/apply/备份/坏文档隔离和 CLI 命令。
+- 新增 `reposcope migrate-reports`：默认 dry-run；`--apply` 自动 SQLite 备份后单事务更新 `jobs.result` 与 `revisions.data`。
+- CI 增加固定 Chromium 安装与 `npx playwright test` 前端契约步骤（`playwright install --with-deps chromium`）。
 - Benchmark runners 建立边界：README 说明证据脚本规则；`test_benchmark_runners.py` 在独立进程导入所有 Python runner，拒绝已迁移模块，并记录 `agent_delivery_audit.py` 的模块级脚本例外。
-- 验证：全量 308 passed、1 skipped；dev-only 305 passed、4 skipped；前端 build 与 Playwright 9/9；Ruff check/format 通过。
-- commit：`feat: add versioned report schema, CI contract gate and benchmark boundary`。
+- 验证：全量 314 passed、1 skipped；dev-only 311 passed、4 skipped；前端 build 与 Playwright 9/9；Ruff check/format 通过。
+- commit：`feat: add versioned report schema, CI contract gate and benchmark boundary`（报告迁移补测与 CI Chromium 固定随后续 commit 收口）。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）
 
@@ -255,15 +256,15 @@
 | 核心模块无未批准循环 | `test_no_package_dependency_cycle`、`test_no_module_dependency_cycle`；包级/模块级扫描均 0 循环 |
 | 业务逻辑与 UI/存储/框架解耦 | `analysis/planning.py` 无 Store；前端 `App` 持状态、区块组件无请求；`Store`/`AgentJournal` 拥有 SQL |
 | 新功能有明确边界 | 分层白名单测试；新增模块必须先通过依赖规则 |
-| 关键规范自动防回归 | 10 项架构测试 + 4 项报告 schema 测试 + 2 项 benchmark 冒烟测试 + Ruff + 308 项后端测试 + CI 中 9 项前端契约测试 |
-| 现有功能与契约保留 | 308 passed、1 skipped；dev-only 305 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify |
+| 关键规范自动防回归 | 10 项架构测试 + 10 项报告 schema/迁移测试 + 2 项 benchmark 冒烟测试 + Ruff + 314 项后端测试 + CI 中 9 项前端契约测试 |
+| 现有功能与契约保留 | 314 passed、1 skipped；dev-only 311 passed、4 skipped；前端 build 与 Playwright 9/9；真实 CLI 分析/导出/verify/migrate-reports |
 | 删除旧实现 | 删除 `agent/recovery.py`、`indexing/publication.py` 旧位置；删除重复证据构造、终态集合、限制文案、版本字面量、profile 校验、裸 SQL、worker 选择逻辑 |
 
 ### 剩余风险与后续
 
-1. **报告迁移是惰性的**：旧报告在首次校验/写回时补 `schema_version` 并规范化；未被再次写入的数据库记录保持原样。全量离线迁移需要独立备份和执行窗口，当前不影响 API 读取。
+1. **报告迁移**：新写入自动规范化；旧记录可用 `reposcope migrate-reports` 预览，`--apply` 自动备份后单事务迁移。执行前仍应停止 worker，避免与写任务并发。
 2. **Benchmark runners 仍自包含**：已建立导入边界、README 和冒烟测试，但不重写 5k 行证据脚本，避免破坏归档命令与输出。
-3. **CI 前端契约测试**：已加入 `npx playwright test`，依赖 runner 预装 Chrome channel；若 runner 镜像变化，需要改为固定 Chromium 安装步骤。
+3. **CI 前端契约测试**：已加入固定 Chromium 安装与 `npx playwright test`；浏览器版本由 Playwright 包锁定，不再依赖 runner 的 Chrome 镜像。
 4. **`implementation_hash` 语义**：任何源码改动都会使旧 Agent 检查点按既有设计拒绝恢复；历史 benchmark 协议 hash 是历史证据，不应与当前实现 hash 比较。
 5. **AGENTS.md 兼容入口**：保持现状；本治理的长期规则以 ADR 017 和架构测试为准。
 
