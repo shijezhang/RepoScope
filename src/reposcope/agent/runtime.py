@@ -29,6 +29,7 @@ from reposcope.agent.tools import ToolExecutor, ToolRegistry
 from reposcope.agent.verifier import counterexample_checks, validate_answer, validate_plan
 from reposcope.agent.working_context import prepare_context
 from reposcope.config import RepoScopeError
+from reposcope.execution.profile import profile_binding
 from reposcope.llm.investigation import InvestigationProvider
 from reposcope.models import digest
 
@@ -58,16 +59,8 @@ def implementation_hash():
 def validation_scope(store, report, budget):
     repo = store.get("repositories", report["repo_id"])
     profile_id = repo.get("profile_id")
-    profile = None
-    if profile_id:
-        # The executor performs its own profile validation before execution too.
-        from pathlib import Path
-
-        if Path(profile_id).name != profile_id:
-            raise RepoScopeError("invalid_profile", "Invalid execution profile")
-        path = store.settings.home / "profiles" / (profile_id + ".json")
-        if path.exists():
-            profile = json.loads(path.read_text())
+    # Authorization binds profile identity; the executor validates it before execution.
+    profile = profile_binding(store.settings, repo) if profile_id else None
     binding = {
         "run_id": report["run_id"],
         "repo_id": report["repo_id"],

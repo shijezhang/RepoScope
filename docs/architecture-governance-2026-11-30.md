@@ -78,11 +78,11 @@
 | AG-002 | 统一任务生命周期词汇 | 中 | 低 | done |
 | AG-003 | 统一报告限制文案 | 中 | 低 | done |
 | AG-004 | 统一版本来源 | 中 | 低 | done |
-| AG-005 | 统一执行 profile 校验 | 中 | 中 | todo |
-| AG-006 | 对照逻辑归入 execution | 中 | 低 | todo |
-| AG-007 | 报告恢复归入 jobs | 中 | 低 | todo |
-| AG-008 | 索引发布归入 retrieval | 中 | 低 | todo |
-| AG-009 | runner 复用 Git 适配器 | 低 | 低 | todo |
+| AG-005 | 统一执行 profile 校验 | 中 | 中 | done |
+| AG-006 | 对照逻辑归入 execution | 中 | 低 | done |
+| AG-007 | 报告恢复归入 jobs | 中 | 低 | done |
+| AG-008 | 索引发布归入 retrieval | 中 | 低 | done |
+| AG-009 | runner 复用 Git 适配器 | 低 | 低 | done |
 | AG-010 | 收敛持久化查询与私有访问 | 高 | 中 | todo |
 | AG-011 | 提取共享 provider 传输层 | 中 | 中 | todo |
 | AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | todo |
@@ -116,5 +116,17 @@
 - `Snapshot.source_lines` 统一证据/检索的源码行切片；`artifact_context` 复用证据字段集合。
 - 验证：`pytest -q` → 290 passed、1 skipped；`ruff check` 通过。
 - commit：`refactor: establish canonical evidence, lifecycle, version and limitation sources`。
+
+### Round 1b：模块所有权与包级循环（AG-005–AG-009）
+
+- `execution/profile.py`：profile 路径、读取、结构校验统一；`TestRunner.profile` 与 `AgentRuntime.validation_scope` 共用同一读取逻辑，分别保留“执行必须校验”和“授权仅绑定身份”的语义。
+- `execution/comparison.py`：`compare_results` 从 worker 移入执行域，worker、jobs recovery、测试及 5 个 benchmark runner 迁移。
+- `agent/recovery.py` → `jobs/recovery.py`：报告恢复属于应用编排，解除 agent → jobs/reports 依赖。
+- `indexing/publication.py` → `retrieval/publication.py`：索引发布属于检索域，解除 indexing ↔ retrieval 循环。
+- `execution/runner.export_tree` 复用 `repository.git`，删除本地 Git 子进程封装。
+- 删除旧位置文件，不保留转发层。
+- 包级循环：4 组 → 0；`agent` 不再依赖 `jobs/reports/api/cli`，`llm` 不再依赖 `agent`，`indexing` 不再依赖 `retrieval`。
+- 验证：`pytest -q` → 290 passed、1 skipped；`ruff check`/`format` 通过；AST 包依赖扫描 0 循环。
+- commit：`refactor: move publication and recovery to their owning layers`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

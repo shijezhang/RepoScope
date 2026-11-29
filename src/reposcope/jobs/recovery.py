@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from reposcope.agent.state import AgentJournal
 from reposcope.config import RepoScopeError
+from reposcope.execution.comparison import compare_results
 from reposcope.execution.runner import TestRunner
 from reposcope.limitations import (
     PASSING_TESTS_CAVEAT,
@@ -62,8 +63,6 @@ def reconcile_validation(store, run_id, owner):
             or row["status"] != "completed"
         ):
             return False
-    from reposcope.jobs.worker import compare_results
-
     base_collection = records.get("collect-base", {})
     comparison = compare_results(
         records["base"],

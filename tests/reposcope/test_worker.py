@@ -3,9 +3,10 @@ from unittest.mock import patch
 
 from reposcope.config import Settings
 from reposcope.coverage import binding, import_coverage
+from reposcope.execution.comparison import compare_results
 from reposcope.execution.runner import TestRunner
 from reposcope.graph.store import Store
-from reposcope.jobs.worker import Worker, compare_results
+from reposcope.jobs.worker import Worker
 from reposcope.models import Snapshot, Symbol
 
 

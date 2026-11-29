@@ -6,11 +6,11 @@ import typer
 from reposcope.config import RepoScopeError, Settings
 from reposcope.graph.store import Store
 from reposcope.indexing.parser import build_snapshot, semantic_hash
-from reposcope.indexing.publication import publish_index, search_published
 from reposcope.jobs.submission import submit_tests
 from reposcope.models import TestRunInput, digest
 from reposcope.reports.render import export, validate_report
 from reposcope.repository.git import comparison, resolve, validate_repository
+from reposcope.retrieval.publication import publish_index, search_published
 from reposcope.retrieval.search import Search
 
 app = typer.Typer(help="RepoScope: fixed-commit Python change impact and regression evidence")

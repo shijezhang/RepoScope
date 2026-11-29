@@ -2,7 +2,6 @@
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -11,7 +10,9 @@ from pathlib import Path, PurePosixPath
 
 from reposcope.config import RepoScopeError
 from reposcope.coverage import binding, import_coverage
+from reposcope.execution.profile import load_profile
 from reposcope.models import digest
+from reposcope.repository.git import git
 
 
 def parse_results(raw, requested, terminal=None):
@@ -84,85 +85,16 @@ class TestRunner:
         return result
 
     def profile(self, repo):
-        identifier = repo.get("profile_id")
-        if not identifier or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", identifier):
-            raise RepoScopeError("test_environment_unavailable", "Repository has no valid server-managed test profile")
-        path = self.store.settings.home / "profiles" / (identifier + ".json")
-        try:
-            profile = json.loads(path.read_text())
-        except (OSError, ValueError) as exc:
-            raise RepoScopeError("test_environment_unavailable", "Test profile is unavailable") from exc
-        allowed = {
-            "image",
-            "python",
-            "timeout",
-            "memory",
-            "cpus",
-            "pids_limit",
-            "test_paths",
-            "pytest_plugins",
-            "max_checkout_file_bytes",
-        }
-        if set(profile) - allowed or not re.fullmatch(r"(?:[^\s]+@)?sha256:[a-f0-9]{64}", profile.get("image", "")):
-            raise RepoScopeError(
-                "test_environment_unavailable", "Profile requires immutable image digest and supported fields"
-            )
-        if profile.get("python", "python") not in {"python", "python3", "/usr/local/bin/python"}:
-            raise RepoScopeError("test_environment_unavailable", "Unsupported interpreter")
-        plugins = profile.get("pytest_plugins", [])
-        if (
-            not isinstance(plugins, list)
-            or len(plugins) > 16
-            or any(
-                not isinstance(plugin, str)
-                or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*", plugin)
-                or plugin == "reposcope_pytest"
-                for plugin in plugins
-            )
-        ):
-            raise RepoScopeError(
-                "test_environment_unavailable", "Plugins must be explicit Python module names in the server profile"
-            )
-        paths = profile.get("test_paths", ["tests"])
-        if (
-            not isinstance(paths, list)
-            or not paths
-            or any(
-                not isinstance(p, str)
-                or p.startswith("-")
-                or PurePosixPath(p).is_absolute()
-                or ".." in PurePosixPath(p).parts
-                for p in paths
-            )
-        ):
-            raise RepoScopeError("test_environment_unavailable", "Invalid test paths")
-        try:
-            if (
-                not 0 < float(profile.get("timeout", 120)) <= 3600
-                or not 0 < float(profile.get("cpus", 1)) <= 16
-                or not 16 <= int(profile.get("pids_limit", 128)) <= 4096
-                or not 1_000
-                <= int(profile.get("max_checkout_file_bytes", self.store.settings.max_file_bytes))
-                <= 20_000_000
-            ):
-                raise ValueError()
-            if not re.fullmatch(r"[1-9][0-9]*[mg]", profile.get("memory", "512m")):
-                raise ValueError()
-        except (ValueError, TypeError):
-            raise RepoScopeError("test_environment_unavailable", "Invalid resource limits")
-        return profile
+        return load_profile(self.store.settings, repo)
 
     def export_tree(self, snapshot, repo, destination, max_file_bytes=None):
         """Git object reads include assets/configs, independent of the parser file manifest."""
         root = repo.get("path") or repo.get("source")
 
-        def git(*args):
-            return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, timeout=30).stdout
-
-        actual = git("rev-parse", "--verify", snapshot.commit_sha + "^{tree}").decode().strip()
+        actual = git(root, "rev-parse", "--verify", snapshot.commit_sha + "^{tree}")
         if actual != snapshot.tree_hash:
             raise RepoScopeError("snapshot_mismatch", "Commit tree changed or does not match snapshot")
-        entries = git("ls-tree", "-rz", "--full-tree", snapshot.commit_sha).split(b"\0")
+        entries = git(root, "ls-tree", "-rz", "--full-tree", snapshot.commit_sha, binary=True).split(b"\0")
         count, total, manifest = 0, 0, {}
         for entry in entries:
             if not entry:
@@ -175,7 +107,7 @@ class TestRunner:
                     "unsupported_checkout_entry", "Symlinks and submodules are not executable snapshot inputs"
                 )
             count += 1
-            size = int(git("cat-file", "-s", oid))
+            size = int(git(root, "cat-file", "-s", oid))
             total += size
             if (
                 count > self.store.settings.max_files
@@ -185,7 +117,7 @@ class TestRunner:
                 raise RepoScopeError("budget_exceeded", "Execution checkout exceeds file budget")
             target = destination / str(path)
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(git("cat-file", "blob", oid))
+            target.write_bytes(git(root, "cat-file", "blob", oid, binary=True))
             target.chmod(0o755 if mode == "100755" else 0o644)
             manifest[str(path)] = oid
         # Conservatively includes all tracked files: fixtures and helper modules cannot be omitted.

@@ -451,8 +451,8 @@ def test_late_model_receipt_is_consumed_without_abandoning_it(store, investigati
 
 
 def test_missing_report_is_recovered_from_scoped_executor_records(store, investigation, monkeypatch):
-    from reposcope.agent.recovery import reconcile_validation
     from reposcope.execution.runner import TestRunner
+    from reposcope.jobs.recovery import reconcile_validation
 
     runtime = AgentRuntime(store, investigation, ScriptedProvider([]), allow_tests=True)
     scope = runtime.state["manifest"]["validation_scope"]

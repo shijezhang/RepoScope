@@ -12,8 +12,8 @@ import time
 from reposcope.config import RepoScopeError
 from reposcope.evidence import build as build_evidence
 from reposcope.evidence import put as put_evidence
-from reposcope.indexing.publication import search_published
 from reposcope.models import digest
+from reposcope.retrieval.publication import search_published
 from reposcope.retrieval.search import Search
 
 

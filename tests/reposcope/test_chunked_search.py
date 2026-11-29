@@ -428,7 +428,7 @@ def test_cli_strong_search_uses_explicit_manifest_and_does_not_degrade(fake_mode
 def test_strong_publication_keeps_previous_version_when_next_corpus_is_partial(fake_models, tmp_path):
     from reposcope.config import Settings
     from reposcope.graph.store import Store
-    from reposcope.indexing.publication import publish_index, search_published
+    from reposcope.retrieval.publication import publish_index, search_published
 
     models, _ = fake_models
     store = Store(Settings(home=tmp_path / "state"))
@@ -447,7 +447,7 @@ def test_strong_publication_keeps_previous_version_when_next_corpus_is_partial(f
 def test_published_query_rejects_changed_model_without_reembedding(fake_models, tmp_path):
     from reposcope.config import Settings
     from reposcope.graph.store import Store
-    from reposcope.indexing.publication import publish_index, search_published
+    from reposcope.retrieval.publication import publish_index, search_published
 
     models, observed = fake_models
     store = Store(Settings(home=tmp_path / "state"))
@@ -464,7 +464,7 @@ def test_published_query_rejects_changed_model_without_reembedding(fake_models, 
 def test_publication_pointer_compare_and_swap_and_profile_isolation(tmp_path):
     from reposcope.config import Settings
     from reposcope.graph.store import Store
-    from reposcope.indexing.publication import publish_index, search_published
+    from reposcope.retrieval.publication import publish_index, search_published
 
     store = Store(Settings(home=tmp_path / "state"))
     base = make_snapshot({"small.py": 'def small():\n    return "needle"'})

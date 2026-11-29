@@ -9,6 +9,7 @@ from reposcope.analysis.impact import analyze
 from reposcope.analysis.selection import select_tests
 from reposcope.config import RepoScopeError
 from reposcope.coverage import binding, validity
+from reposcope.execution.comparison import compare_results
 from reposcope.indexing.parser import build_snapshot
 from reposcope.limitations import (
     BASE_COVERAGE_INFORMED,
@@ -23,41 +24,6 @@ from reposcope.limitations import (
 )
 from reposcope.reports.render import validate_report
 from reposcope.repository.git import comparison, resolve
-
-
-def compare_results(base, head, base_catalog):
-    comparable = (
-        bool(base.get("comparison_hash"))
-        and base.get("comparison_hash") == head.get("comparison_hash")
-        and bool(base.get("environment_hash"))
-        and base.get("environment_hash") == head.get("environment_hash")
-    )
-    old = {row["nodeid"]: row["status"] for row in base.get("results", [])}
-    rows = []
-    for row in head.get("results", []):
-        nodeid, status = row["nodeid"], row["status"]
-        before = old.get(nodeid, "not_run")
-        finding = "inconclusive"
-        if status in {"failed", "error"}:
-            if base_catalog is not None and nodeid not in base_catalog:
-                finding = "new_test_failure"
-            elif comparable and before == "passed":
-                finding = "suspected_regression" if status == "failed" else "head_execution_error"
-            elif comparable and before in {"failed", "error"}:
-                finding = "existing_failure"
-            else:
-                finding = "head_validation_failure"
-        elif status == "passed":
-            finding = "passed_both" if comparable and before == "passed" else "head_passed"
-        rows.append({"nodeid": nodeid, "base_status": before, "head_status": status, "finding": finding})
-    return {
-        "comparable": comparable,
-        "status": "suspected_regression"
-        if any(r["finding"] == "suspected_regression" for r in rows)
-        else "inconclusive",
-        "tests": rows,
-        "reason": "Single execution cannot exclude flakiness; base/head comparison requires matching test assets, configuration and environment",
-    }
 
 
 class Worker:
@@ -110,7 +76,7 @@ class Worker:
                     resumable = p.get("agent") and p.get("agent_backend", "legacy") != "legacy"
                     existing_state = AgentJournal(self.store).load(jid) if resumable else None
                     if existing_state and job["report"]:
-                        from reposcope.agent.recovery import reconcile_validation
+                        from reposcope.jobs.recovery import reconcile_validation
 
                         reconcile_validation(self.store, jid, self.owner)
                         result = self.store.job(jid)["report"]

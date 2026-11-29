@@ -13,7 +13,7 @@ from reposcope.analysis.impact import analyze
 from reposcope.config import RepoScopeError, Settings
 from reposcope.graph.store import Store
 from reposcope.indexing.parser import build_snapshot
-from reposcope.indexing.publication import publish_index
+from reposcope.retrieval.publication import publish_index
 
 ROOT = Path(__file__).resolve().parents[2]
 
