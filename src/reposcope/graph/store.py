@@ -159,9 +159,7 @@ class Store:
 
     def revision(self, run_id, revision):
         with self.connect() as db:
-            row = db.execute(
-                "SELECT data FROM revisions WHERE run_id=? AND revision=?", (run_id, revision)
-            ).fetchone()
+            row = db.execute("SELECT data FROM revisions WHERE run_id=? AND revision=?", (run_id, revision)).fetchone()
         return json.loads(row[0]) if row else None
 
     def test_jobs(self, run_id):

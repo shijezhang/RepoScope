@@ -84,10 +84,10 @@
 | AG-008 | 索引发布归入 retrieval | 中 | 低 | done |
 | AG-009 | runner 复用 Git 适配器 | 低 | 低 | done |
 | AG-010 | 收敛持久化查询与私有访问 | 高 | 中 | done |
-| AG-011 | 提取共享 provider 传输层 | 中 | 中 | todo |
-| AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | todo |
-| AG-013 | 规范化包入口 | 低 | 低 | todo |
-| AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | todo |
+| AG-011 | 提取共享 provider 传输层 | 中 | 中 | done |
+| AG-012 | 拆分 AgentRuntime 内部接缝 | 高 | 中 | done |
+| AG-013 | 规范化包入口 | 低 | 低 | done |
+| AG-014 | 架构依赖/循环/SSOT 防回归测试 | 高 | 低 | done |
 | AG-015 | 拆分前端工作台 | 中 | 中 | todo |
 | AG-016 | 拆分调查测试 | 中 | 低 | todo |
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | todo |
@@ -137,5 +137,21 @@
 - 结果：`Store`/`AgentJournal`/`TestRunner`/`EmbeddingCache` 之外的 `store.connect()` 与 `db.execute` 为 0。
 - 验证：`pytest -q` → 290 passed、1 skipped；`ruff check` 通过。
 - commit：`refactor: own persistence queries in store and journal`。
+
+### Round 1d：模型传输（AG-011）
+
+- `llm/provider.py` 新增 `post_chat`，统一 endpoint、Authorization、超时与 HTTP dispatch。
+- Legacy 与 investigation adapter 保留各自用量记账、错误码和 receipt 语义；仅删除重复传输代码。
+- 验证：protocol/provider/scope 测试 38 passed；全量测试通过。
+- commit：`refactor: share one chat-completion transport across provider adapters`。
+
+### Round 1e：AgentRuntime 接缝与可执行架构（AG-012–AG-014）
+
+- 提取 `agent/manifest.py`（实现 hash、验证作用域、manifest 构造）、`agent/phases.py`（停止/步骤阶段）、`agent/langgraph_backend.py`（可选控制后端）、`agent/report_projection.py`（报告投影）。`runtime.py` 1016 → 844 行，`run()` 只保留状态机入口。
+- `semantic_review` 不再访问 `_measured_action_seconds`，改用 `record_action_seconds`。
+- 10 个包补齐 `__init__.py`；`implementation_hash`/`validation_scope` 在 runtime 保留 re-export，兼容 benchmark 证据脚本。
+- 新增 `tests/reposcope/test_architecture.py` 8 项约束：包入口、包级无环、分层白名单、持久化所有权、版本字面量、限制文案、任务终态、发布版本一致性（pyproject/package.json/`__version__`）。
+- 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
+- commit：`refactor: split runtime seams and enforce architecture rules`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

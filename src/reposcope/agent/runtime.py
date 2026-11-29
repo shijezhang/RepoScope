@@ -1,11 +1,8 @@
 """Durable evidence investigation with an explicit or LangGraph control backend."""
 
-import hashlib
 import json
 import time
 from copy import deepcopy
-from pathlib import Path
-from typing import TypedDict
 
 from pydantic import Field, ValidationError
 
@@ -19,6 +16,8 @@ from reposcope.agent.contracts import (
     StrictModel,
     ToolResult,
 )
+from reposcope.agent.manifest import build_manifest, implementation_hash, validation_scope
+from reposcope.agent.phases import STOPPED_PHASES
 from reposcope.agent.planner import assess_observation, initial_plan
 from reposcope.agent.references import ReferenceCodec, ReferenceProviderView
 from reposcope.agent.repo_map import repo_map
@@ -29,52 +28,12 @@ from reposcope.agent.tools import ToolExecutor, ToolRegistry
 from reposcope.agent.verifier import counterexample_checks, validate_answer, validate_plan
 from reposcope.agent.working_context import prepare_context
 from reposcope.config import RepoScopeError
-from reposcope.execution.profile import profile_binding
 from reposcope.llm.investigation import InvestigationProvider
 from reposcope.models import digest
-
-STOPPED = {"done", "await_input", "needs_attention", "cancelled", "interrupted"}
 
 
 class ReadResult(StrictModel):
     artifact_id: str = Field(min_length=64, max_length=64)
-
-
-class ControlPointer(TypedDict):
-    run_id: str
-    phase: str
-    version: int
-
-
-def implementation_hash():
-    root = Path(__file__).resolve().parents[1]
-    return digest(
-        {
-            str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in sorted(root.rglob("*.py"))
-        }
-    )
-
-
-def validation_scope(store, report, budget):
-    repo = store.get("repositories", report["repo_id"])
-    profile_id = repo.get("profile_id")
-    # Authorization binds profile identity; the executor validates it before execution.
-    profile = profile_binding(store.settings, repo) if profile_id else None
-    binding = {
-        "run_id": report["run_id"],
-        "repo_id": report["repo_id"],
-        "base": report["base"],
-        "head": report["head"],
-        "plan_id": report["test_plan"]["plan_id"],
-        "profile_id": profile_id,
-        "profile_hash": digest(profile),
-        "budget": budget,
-        "test_seconds": store.settings.test_seconds,
-        "attempt": 1,
-        "test_assets": "Frozen base/head repository trees; runner records collection and selected asset hashes",
-    }
-    return {**binding, "scope_hash": digest(binding)}
 
 
 class AgentRuntime:
@@ -134,23 +93,7 @@ class AgentRuntime:
                     "features": features,
                     "finish_only": features["single_shot"],
                     "retrieval": retrieval,
-                    "manifest": {
-                        "base": report["base"],
-                        "head": report["head"],
-                        "parser": report["metadata"].get("parser"),
-                        "retrieval": retrieval,
-                        "model": self.provider.model,
-                        "destination": getattr(self.provider, "base_url", "test"),
-                        "tool_mode": getattr(self.provider, "mode", "json"),
-                        "request_options": getattr(self.provider, "request_options", {}),
-                        "tokenizer": getattr(getattr(self.provider, "token_budget", None), "binding", {}),
-                        "implementation_hash": implementation_hash(),
-                        "schema_version": SCHEMA_VERSION,
-                        "prompt_version": PROMPT_VERSION,
-                        "budget": budget,
-                        "features": features,
-                        "validation_scope": scope,
-                    },
+                    "manifest": build_manifest(self.provider, report, retrieval, scope, budget, features),
                     "phase_started_at": time.time(),
                     "created_at": time.time(),
                     "model_index": 0,
@@ -224,6 +167,9 @@ class AgentRuntime:
         self.state["overhead_seconds"] = self.overhead_seconds()
         self.state = self.journal.save(self.run_id, self.state, self.state["version"])
 
+    def record_action_seconds(self, elapsed):
+        self._measured_action_seconds += elapsed
+
     def overhead_seconds(self):
         return self._prior_overhead + max(0.0, time.monotonic() - self._segment_started - self._measured_action_seconds)
 
@@ -285,7 +231,7 @@ class AgentRuntime:
     def step(self):
         self.state = self.journal.load(self.run_id)
         phase = self.state["phase"]
-        if phase in STOPPED:
+        if phase in STOPPED_PHASES:
             return
         if self.cancelled():
             reason = self.external_stop_reason() if self.external_stop_reason else "cancelled"
@@ -467,7 +413,7 @@ class AgentRuntime:
                     receipt["wire_decision"] = wire_decision
                     receipt["reference_repair_hints"] = self.reference_codec.repair_hints(wire_decision["arguments"])
             elapsed = time.monotonic() - started
-            self._measured_action_seconds += elapsed
+            self.record_action_seconds(elapsed)
             self.fault("after_model_before_receipt")
             self.journal.settle(action_id, receipt, elapsed, "failed" if receipt.get("error_code") else "completed")
             self.journal.event(
@@ -665,7 +611,7 @@ class AgentRuntime:
                 started = time.monotonic()
                 result = self._invoke(name, arguments, call_id, timeout)
                 elapsed = time.monotonic() - started
-                self._measured_action_seconds += elapsed
+                self.record_action_seconds(elapsed)
                 if action is not None:
                     result.replayed_unknown_attempts = 1
                 self.fault("after_tool_before_receipt")
@@ -877,133 +823,22 @@ class AgentRuntime:
 
     def _run_explicit(self):
         for _ in range(100):
-            if self.state["phase"] in STOPPED:
+            if self.state["phase"] in STOPPED_PHASES:
                 return
             self.step()
         self.save(phase="synthesize", reason="transition_limit")
         self.step()
 
-    def _run_langgraph(self):
-        try:
-            from langgraph.checkpoint.sqlite import SqliteSaver
-            from langgraph.graph import END, START, StateGraph
-            from langgraph.types import Command, interrupt
-            from langsmith import tracing_context
-        except ImportError as exc:
-            raise RepoScopeError("agent_backend_unavailable", "Install the optional agent extra for LangGraph") from exc
-
-        def pointer():
-            state = self.journal.load(self.run_id)
-            self.state = state
-            return {"run_id": self.run_id, "phase": state["phase"], "version": state["version"]}
-
-        def advance(expected_phase):
-            def node(control):
-                # Journal may be ahead of the framework checkpoint after a crash.
-                # Route to its authoritative phase without repeating the old node.
-                if self.journal.load(self.run_id)["phase"] == expected_phase:
-                    self.step()
-                return pointer()
-
-            return node
-
-        def await_input(control):
-            state = self.journal.load(self.run_id)
-            if state["phase"] == "await_input":
-                interrupt({"run_id": self.run_id, "approval": state["approval"], "version": state["version"]})
-            return pointer()
-
-        def route(control):
-            phase = control["phase"]
-            return END if phase in STOPPED - {"await_input"} else phase
-
-        graph = StateGraph(ControlPointer)
-        phases = ("plan", "investigate", "act", "assess", "review", "synthesize")
-        for phase in phases:
-            graph.add_node(phase, advance(phase))
-        graph.add_node("await_input", await_input)
-        routes = {phase: phase for phase in (*phases, "await_input")}
-        routes[END] = END
-        graph.add_conditional_edges(START, route, routes)
-        for phase in (*phases, "await_input"):
-            graph.add_conditional_edges(phase, route, routes)
-        with SqliteSaver.from_conn_string(str(self.store.settings.home / "agent-checkpoints.sqlite3")) as saver:
-            compiled = graph.compile(checkpointer=saver)
-            config = {"configurable": {"thread_id": self.run_id}, "recursion_limit": 100}
-            checkpoint = compiled.get_state(config)
-            if checkpoint.values and checkpoint.next:
-                pending_interrupt = any(task.interrupts for task in checkpoint.tasks)
-                value = (
-                    Command(resume={"version": self.state["version"]})
-                    if pending_interrupt and self.state["phase"] != "await_input"
-                    else None
-                )
-            else:
-                value = pointer()
-            # RepoScope traces are local unless its explicit OTLP export command is used.
-            with tracing_context(enabled=False):
-                compiled.invoke(value, config)
-            pointer()
-
     def run(self):
-        if self.state["phase"] not in STOPPED or self.state["phase"] == "await_input":
+        if self.state["phase"] not in STOPPED_PHASES or self.state["phase"] == "await_input":
             if self.state["backend"] == "langgraph":
-                self._run_langgraph()
+                from reposcope.agent.langgraph_backend import run as run_langgraph
+
+                run_langgraph(self)
             else:
                 self._run_explicit()
         self.refresh_report()
         self.save()
-        report = deepcopy(self.report)
-        report["revision"] += 1
-        if self.state.get("answer"):
-            report["agent_answer"] = self.state["answer"]
-        report["tool_calls"] = [
-            {
-                "id": row["call_id"],
-                "tool": row["tool"],
-                "arguments": row["arguments"],
-                "summary": row["summary"],
-                "result": row["result"],
-            }
-            for row in self.state["history"]
-        ]
-        for limitation in self.state["retrieval"]["limitations"]:
-            if limitation not in report["limitations"]:
-                report["limitations"].append(limitation)
-        if self.state["reason"] and self.state["reason"] != "model_finished":
-            limitation = "Agent investigation incomplete: " + self.state["reason"]
-            if limitation not in report["limitations"]:
-                report["limitations"].append(limitation)
-        report["metadata"]["agent"] = {
-            "backend": self.state["backend"],
-            "model": self.provider.model,
-            "mode": getattr(self.provider, "mode", "json"),
-            "phase": self.state["phase"],
-            "checkpoint_version": self.state["version"],
-            "completion_reason": self.state["reason"],
-            "usage": self.usage(),
-            "manifest_hash": digest(self.state["manifest"]),
-            "manifest": self.state["manifest"],
-            "plan": self.state["plan"],
-            "plan_origin": self.state.get("plan_origin"),
-            "plan_revision_count": self.state.get("plan_revision_count", 0),
-            "assessment": self.state.get("assessment"),
-            "semantic_review": self.state.get("semantic_review", {"status": "not_requested"}),
-            "context_packing": self.state["packing"],
-            "approval": self.state.get("approval"),
-            "prompt_version": PROMPT_VERSION,
-            "parent_run_id": self.state.get("parent_run_id"),
-            "reference_handles": self.state.get("references", {}),
-        }
-        from reposcope.agent.events import configured_prices, estimate_cost
+        from reposcope.agent.report_projection import project
 
-        try:
-            report["metadata"]["agent"]["estimated_cost"] = estimate_cost(
-                self.usage(), self.provider.model, configured_prices(self.store)
-            )
-        except RepoScopeError as exc:
-            report["metadata"]["agent"]["estimated_cost"] = {"amount": None, "reason": exc.code}
-        self.journal.event(
-            self.run_id, self.state["phase"], "run_yielded", reason=self.state["reason"], usage=self.usage()
-        )
-        return report
+        return project(self)

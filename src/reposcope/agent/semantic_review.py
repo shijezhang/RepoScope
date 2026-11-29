@@ -314,7 +314,7 @@ def review_answer(runtime):
         except RepoScopeError as exc:
             receipt = {**(runtime.provider.last_receipt or {}), "error_code": exc.code}
         elapsed = time.monotonic() - started
-        runtime._measured_action_seconds += elapsed
+        runtime.record_action_seconds(elapsed)
         runtime.fault("after_review_model_before_receipt")
         journal.settle(action_id, receipt, elapsed, "failed" if receipt.get("error_code") else "completed")
     runtime.fault("after_review_receipt")
