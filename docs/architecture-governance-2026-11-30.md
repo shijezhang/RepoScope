@@ -187,4 +187,10 @@
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过。
 - commit：`refactor: separate prompt copy from wire assembly`。
 
+### Round 2f：CI 等价环境验证
+
+- 在仅安装 `--extra dev`（无 `langgraph`）的干净同步下运行全量测试，发现 review 的 langgraph 参数分支缺少 `importorskip`；补上后 dev-only 环境 295 passed、4 skipped。
+- 恢复 `--extra dev --extra agent` 后全量 298 passed、1 skipped；Ruff check/format 通过；真实 CLI 登记、分析、`verify` 报告校验通过，临时状态已清理。
+- 说明：CI 当前包含后端测试与前端构建，但未运行 Playwright 契约测试；这是后续可选的 CI 增强，不属于本轮代码契约。
+
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

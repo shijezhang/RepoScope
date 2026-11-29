@@ -15,6 +15,8 @@ from reposcope.models import digest
 
 @pytest.mark.parametrize("backend", ["durable", "langgraph"])
 def test_semantic_review_is_budgeted_and_never_formal_validation(store, investigation, backend):
+    if backend == "langgraph":
+        pytest.importorskip("langgraph")
     store.settings.agent_features = {"planning": False, "semantic_review": True}
     provider = ScriptedProvider([answer(investigation), reviewed_answer])
     result = AgentRuntime(store, investigation, provider, backend=backend).run()
