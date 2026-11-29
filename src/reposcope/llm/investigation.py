@@ -11,7 +11,7 @@ from pydantic import Field, ValidationError
 
 from reposcope.config import RepoScopeError
 from reposcope.llm.messages import compact_json
-from reposcope.llm.provider import Decision, Provider
+from reposcope.llm.provider import Decision, Provider, post_chat
 from reposcope.versions import INVESTIGATION_PROMPT_VERSION as PROMPT_VERSION
 
 
@@ -337,19 +337,17 @@ class InvestigationProvider(Provider):
         self.usage["requests"] += 1
         self.last_receipt = {"usage": None, "diagnostic": diagnostic, "request_dispatched": True}
         try:
-            with httpx.Client(timeout=max(0.1, timeout)) as client:
-                response = client.post(
-                    self.base_url + "/chat/completions",
-                    headers={"Authorization": "Bearer " + self.key},
-                    json={
-                        "model": self.model,
-                        "temperature": 0,
-                        **{key: value for key, value in wire.items() if not key.startswith("_")},
-                        **self.request_options,
-                    },
-                )
-                response.raise_for_status()
-                body = response.json()
+            body = post_chat(
+                self.base_url,
+                self.key,
+                {
+                    "model": self.model,
+                    "temperature": 0,
+                    **{key: value for key, value in wire.items() if not key.startswith("_")},
+                    **self.request_options,
+                },
+                timeout,
+            )
             usage = body.get("usage")
             if not isinstance(usage, dict) or not all(
                 isinstance(usage.get(k), int) and not isinstance(usage[k], bool) and usage[k] >= 0
