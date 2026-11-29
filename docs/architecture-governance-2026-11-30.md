@@ -94,6 +94,7 @@
 | AG-017 | 报告构造与校验权威入口 | 高 | 高 | blocked |
 | AG-018 | 提取调查/复核 prompt 文案 | 中 | 低 | done |
 | AG-019 | 测试计划选择归入 analysis | 中 | 中 | done |
+| AG-020 | 强检索缓存目录绑定 Settings.home | 中 | 低 | done |
 
 ## 4. 待确认 / 不实施
 
@@ -202,5 +203,12 @@
 - `test_worker` 直接测试纯函数；architecture 允许 `analysis → coverage`（coverage 仅依赖 core）。
 - 验证：`pytest -q` → 298 passed、1 skipped；`ruff check`/`format` 通过；worker 369 → 306 行。
 - commit：`refactor: move test-plan selection into analysis`。
+
+### Round 3b：强检索缓存目录（AG-020）
+
+- `Search(snapshot, cache_root=...)` 接受显式缓存根；product 路径（CLI、publication、FrozenRetrieval）传入 `store.settings.home / "vectors"`，不再依赖进程级 `REPOSCOPE_HOME` 读取。
+- 直接构造 `Search` 的测试/证据脚本仍保留默认回退，行为不变。
+- 验证：`test_chunked_search` 28 passed；全量测试通过；`ruff check` 通过。
+- commit：`refactor: bind strong-retrieval cache to store settings`。
 
 （后续轮次在此追加：改动、删除项、验证命令、commit。）

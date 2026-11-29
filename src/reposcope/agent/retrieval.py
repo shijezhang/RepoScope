@@ -62,7 +62,9 @@ class FrozenRetrieval:
         if args.snapshot_id not in self.binding["snapshots"]:
             raise RepoScopeError("invalid_snapshot", "Retrieval requested another snapshot")
         snap = self.store.snapshot(args.snapshot_id)
-        engine = self.engines.setdefault(args.snapshot_id, Search(snap))
+        engine = self.engines.setdefault(
+            args.snapshot_id, Search(snap, cache_root=self.store.settings.home / "vectors")
+        )
         sparse = engine.query(args.query, args.limit)
         exact = [hit for hit in sparse if "identifier" in hit["sources"]]
         bound = self.binding["snapshots"][args.snapshot_id]

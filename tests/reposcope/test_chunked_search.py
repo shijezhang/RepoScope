@@ -407,10 +407,17 @@ def test_cli_strong_search_uses_explicit_manifest_and_does_not_degrade(fake_mode
     from typer.testing import CliRunner
 
     from reposcope.cli import app
+    from reposcope.config import Settings
 
     models, _ = fake_models
     snapshot = make_snapshot({"process.py": long_source()})
-    monkeypatch.setattr("reposcope.cli.store", lambda: SimpleNamespace(snapshot=lambda _: snapshot))
+    monkeypatch.setattr(
+        "reposcope.cli.store",
+        lambda: SimpleNamespace(
+            snapshot=lambda _: snapshot,
+            settings=Settings(home=tmp_path / "state"),
+        ),
+    )
     manifest = tmp_path / "models.json"
     manifest.write_text(json.dumps(models))
     runner = CliRunner()

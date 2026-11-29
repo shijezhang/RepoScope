@@ -62,7 +62,8 @@ def search(
         None, exists=True, dir_okay=False, help="Pinned local model JSON manifest for strong retrieval"
     ),
 ):
-    engine = Search(store().snapshot(snapshot_id))
+    s = store()
+    engine = Search(s.snapshot(snapshot_id), cache_root=s.settings.home / "vectors")
     if models is None:
         result = engine.query(query, limit)
     else:
