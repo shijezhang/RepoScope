@@ -1,0 +1,264 @@
+{
+  "scope": "Selected development regression with explicit AI semantic reviews, not formal accuracy",
+  "configuration": {
+    "tokens": 24000,
+    "decisions": 8,
+    "max_model_tokens": 144000,
+    "prepare_only": false,
+    "test_policy": "read-only; run_tests never offered"
+  },
+  "matched_fields": [
+    "base",
+    "head",
+    "parser",
+    "retrieval",
+    "model",
+    "destination",
+    "tool_mode",
+    "request_options",
+    "tokenizer",
+    "budget",
+    "features",
+    "schema_version"
+  ],
+  "binding_checks": [
+    {
+      "cohort": "previous",
+      "task_id": "click-03",
+      "matched": true
+    },
+    {
+      "cohort": "previous",
+      "task_id": "click-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "previous",
+      "task_id": "click-agent-history-03",
+      "matched": true
+    },
+    {
+      "cohort": "previous",
+      "task_id": "click-agent-history-07",
+      "matched": true
+    },
+    {
+      "cohort": "previous",
+      "task_id": "httpx-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "previous",
+      "task_id": "httpx-agent-history-06",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "click-03",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "click-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "click-agent-history-03",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "click-agent-history-07",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "httpx-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "ranked",
+      "task_id": "httpx-agent-history-06",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "click-03",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "click-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "click-agent-history-03",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "click-agent-history-07",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "httpx-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "graph-bounded",
+      "task_id": "httpx-agent-history-06",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "click-03",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "click-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "click-agent-history-03",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "click-agent-history-07",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "httpx-agent-history-01",
+      "matched": true
+    },
+    {
+      "cohort": "final",
+      "task_id": "httpx-agent-history-06",
+      "matched": true
+    }
+  ],
+  "cohorts": [
+    {
+      "name": "previous",
+      "artifact": "artifacts/agent-upgrade/dataset-a2d8db4d606f4b738cf6eddf82ddf4b8/result.json",
+      "sha256": "ca130ffd9c594a2389056a2b4c87e50843d20f084d64413f9dfdc14fa28b80b3",
+      "review": "benchmarks/results/agent-ai-retained-review-2026-09-21.json",
+      "review_sha256": "60d0d8d62bddb9d099b47266f5daf1a7c5b0eeada833990a94f82743c5d6688a",
+      "implementation_hash": "f72d3814227846eaf12bdd8157f16fe1d5940a49e9a4059f2268589e1d117399",
+      "verdict_counts": {
+        "supported": 3,
+        "partial": 2,
+        "no_answer": 1
+      },
+      "charged_tokens": 101558,
+      "model_finished": 5
+    },
+    {
+      "name": "ranked",
+      "artifact": "artifacts/agent-upgrade/dataset-bbc097f000be4a2286e1c115ba1bbb60/result.json",
+      "sha256": "bd6be6412e110822b66732e35615d7f7165eebb4b35befabf567f893421ca65a",
+      "review": "benchmarks/results/agent-ranking-first-review-2026-09-21.json",
+      "review_sha256": "5f2abecc93e640e2804f45b3e9628fee15df29a75fc54d0fa7849dc1536708da",
+      "implementation_hash": "b57b007d7e1d2bb4416caad6676e147abb85115e9eb2478dcae7cd3e4500171a",
+      "verdict_counts": {
+        "no_answer": 1,
+        "supported": 3,
+        "incorrect": 1,
+        "partial": 1
+      },
+      "charged_tokens": 83403,
+      "model_finished": 5
+    },
+    {
+      "name": "graph-bounded",
+      "artifact": "artifacts/agent-upgrade/dataset-a22f5e1c86894c6aaa1ab2840af2a67b/result.json",
+      "sha256": "1d4aaec7ea0df33a76cc9e7992ab3291de1cf579843cb9759b4ab6b3322e62ff",
+      "review": "benchmarks/results/agent-ranking-graph-review-2026-09-21.json",
+      "review_sha256": "ea5b95a4893dca053918f72cf7fd6b2338d24ede74785661b32b530d9d72d081",
+      "implementation_hash": "9174eb37ea4044b3d5eb762ce5a8343bce9dc4c4b25453aa8a999c92177c6fd1",
+      "verdict_counts": {
+        "no_answer": 1,
+        "supported": 3,
+        "incorrect": 2
+      },
+      "charged_tokens": 84023,
+      "model_finished": 5
+    },
+    {
+      "name": "final",
+      "artifact": "artifacts/agent-upgrade/dataset-b31fb3e182e94aaf8ecd12863775d359/result.json",
+      "sha256": "23e245d0e273028f7dde095b755267ef2e5e98d1e3d73ea0d95a45635356e7ac",
+      "review": "benchmarks/results/agent-ranking-final-review-2026-09-21.json",
+      "review_sha256": "6fd0a7e60bbb3dc5b1d071477a8dce3c69be7fbf7cd9513adcdf0a48a7c65f3f",
+      "implementation_hash": "649933b8eb0562466bca5e0c73dee6f20f626e188d286b485668da195dc26815",
+      "verdict_counts": {
+        "supported": 5,
+        "partial": 1
+      },
+      "charged_tokens": 85991,
+      "model_finished": 6
+    }
+  ],
+  "final_wire_observations": [
+    {
+      "task_id": "click-03",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 2,
+      "headroom_finalizations": 1,
+      "read_result_calls": 0,
+      "paired_window_read_calls": 0
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 0,
+      "headroom_finalizations": 1,
+      "read_result_calls": 1,
+      "paired_window_read_calls": 1
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 0,
+      "headroom_finalizations": 1,
+      "read_result_calls": 1,
+      "paired_window_read_calls": 1
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 0,
+      "headroom_finalizations": 1,
+      "read_result_calls": 1,
+      "paired_window_read_calls": 1
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 0,
+      "headroom_finalizations": 1,
+      "read_result_calls": 2,
+      "paired_window_read_calls": 2
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "source_pointer_observations": 0,
+      "graph_projected_observations": 0,
+      "headroom_finalizations": 1,
+      "read_result_calls": 0,
+      "paired_window_read_calls": 0
+    }
+  ],
+  "limitations": [
+    "One run per version on six selected development cases; iterative tuning and AI reviewer dependence",
+    "Mechanisms changed together; no isolated causal attribution",
+    "Backend tests were concurrent, so wall-time speed is not compared",
+    "Formal human review, new holdout and original B0-B4 quality comparisons remain incomplete"
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "status": "engineering_delivered_with_documented_quality_limits",
+  "acceptance_time": "2026-10-07T10:00:00+08:00",
+  "verified_date_local": "2026-10-06",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "all_T00_T07_complete": false,
+  "implementation_commit_before_format": "87dece9",
+  "model_implementation_hash": "e9bc1f8fedd4f97c105a815b899e94a36b502a9670c1baddaa54737a7dd99e4a",
+  "delivery_implementation_hash": "ba5353413313d7ed978b8d02faca2a3533df6e209731df8a3d1ec0913c4914bb",
+  "format_equivalence": {
+    "model_implementation_hash": "e9bc1f8fedd4f97c105a815b899e94a36b502a9670c1baddaa54737a7dd99e4a",
+    "delivery_implementation_hash": "ba5353413313d7ed978b8d02faca2a3533df6e209731df8a3d1ec0913c4914bb",
+    "scope": "Only Ruff line wrapping in change_evidence.py after model run; every Python AST including type comments equal",
+    "all_python_ast_equal": true
+  },
+  "backend": {
+    "passed": 291,
+    "warnings": 1,
+    "warning_scope": "Starlette TestClient deprecation"
+  },
+  "frontend": {
+    "npm_ci": "passed",
+    "build": "passed",
+    "contract_tests_passed": 9,
+    "contract_tests_use_mocks": true,
+    "real_api_visual_cases": 3,
+    "widths": [
+      1440,
+      640
+    ]
+  },
+  "full30": {
+    "implementation_hash": "e9bc1f8fedd4f97c105a815b899e94a36b502a9670c1baddaa54737a7dd99e4a",
+    "auditor_implementation_hash": "ba5353413313d7ed978b8d02faca2a3533df6e209731df8a3d1ec0913c4914bb",
+    "code_equivalence": {
+      "all_python_ast_equal": true,
+      "changed_files": [
+        "agent/change_evidence.py"
+      ],
+      "files_checked": 55
+    },
+    "formal_scoring_allowed": false,
+    "formal_business_success_rate": null,
+    "tasks": 30,
+    "completion_reasons": {
+      "model_finished": 30
+    },
+    "relation_attempt_tasks": 7,
+    "finish_reference_failure_count": 0,
+    "relation_adoption_tasks": 7,
+    "relation_rejection_count": 0,
+    "observed_call_tasks": 7,
+    "charged_tokens": 450261,
+    "unknown_usage": 0,
+    "review_status_counts": {
+      "completed": 17,
+      "skipped": 11,
+      "failed": 2
+    },
+    "review_model_calls": 19,
+    "review_charged_tokens": 50696,
+    "answer_changes": 0,
+    "review_source_view_checks": 128,
+    "declared_query_checks": 1,
+    "declared_relation_checks": 10,
+    "unresolved_line_checks": 89,
+    "citation_checks": 224,
+    "neighbor_binding_checks": 30,
+    "displayed_named_neighbors": 18
+  },
+  "ai_source_review": {
+    "verdict_counts": {
+      "partial": 14,
+      "supported": 15,
+      "incorrect": 1
+    },
+    "reviewer_kind": "ai",
+    "formal_scoring_allowed": false,
+    "review_report": "benchmarks/results/agent-delivery-v17-final-review-2026-10-07.json",
+    "notes": "benchmarks/agent/delivery-2026-10-07/answer-notes-v17.json",
+    "reference_fixed_source_files": 130
+  },
+  "live_ui": {
+    "checks": {
+      "approval_resumed": true,
+      "validation_once": true,
+      "answer_completed": true,
+      "parent_preserved": true,
+      "followup_isolated": true,
+      "followup_completed": true,
+      "no_page_errors": true,
+      "no_horizontal_overflow": true
+    },
+    "run_id": "86ee930c42b74bba8f1856bb2f02c5c1",
+    "child_run_id": "242c485ddcd243869f8e8cf2ac25b129",
+    "parent_charged_tokens": 13879,
+    "child_charged_tokens": 14779,
+    "offline_replay_external_requests": 0,
+    "semantic_review_enabled": false
+  },
+  "docker": {
+    "registered_pools": {
+      "click": 39,
+      "httpx": 106
+    },
+    "base_head_repetitions": 2,
+    "product_flow_additional_comparison_each": 1,
+    "head_failures": {
+      "click": 4,
+      "httpx": 1
+    },
+    "all_base_passed": true,
+    "flakiness_ruled_out": false,
+    "full_repository_suite": false
+  },
+  "model_budget": {
+    "first_full30": 457235,
+    "probes": 30334,
+    "final_full30": 450261,
+    "live_ui": 28658,
+    "total_charged_tokens": 966488,
+    "total_ceiling": 1300000,
+    "unknown_usage": 0,
+    "automatic_unknown_retries": 0
+  },
+  "probe_results": {
+    "review-probes": {
+      "evidence": {
+        "artifact": "artifacts/agent-delivery-2026-10-07/review-probes.json",
+        "sha256": "c86c25b8705d9c06f4cd26f1417961cb247ce858fc089abb3ed2934174cf05c4"
+      },
+      "charged_tokens": 14871,
+      "rows": [
+        {
+          "task_id": "click-agent-history-01",
+          "status": "rejected",
+          "charged_tokens": 2453,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "click-agent-history-03",
+          "status": "accepted",
+          "charged_tokens": 2834,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "click-agent-history-06",
+          "status": "rejected",
+          "charged_tokens": 3458,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "fixture-05",
+          "status": "rejected",
+          "charged_tokens": 2665,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "httpx-agent-history-04",
+          "status": "accepted",
+          "charged_tokens": 3461,
+          "unknown_usage": 0
+        }
+      ]
+    },
+    "review-catalog": {
+      "evidence": {
+        "artifact": "artifacts/agent-delivery-2026-10-07/review-catalog.json",
+        "sha256": "9b0422b5b116613189a95383b3b1f7208fcfacbf2f01fccf9e5e84c3208d0990"
+      },
+      "charged_tokens": 15463,
+      "rows": [
+        {
+          "task_id": "click-agent-history-01",
+          "status": "accepted",
+          "charged_tokens": 2411,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "click-agent-history-03",
+          "status": "accepted",
+          "charged_tokens": 2920,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "click-agent-history-06",
+          "status": "accepted",
+          "charged_tokens": 3695,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "fixture-05",
+          "status": "rejected",
+          "charged_tokens": 2753,
+          "unknown_usage": 0
+        },
+        {
+          "task_id": "httpx-agent-history-04",
+          "status": "rejected",
+          "charged_tokens": 3684,
+          "unknown_usage": 0
+        }
+      ]
+    }
+  },
+  "runtime_cleanup": {
+    "local_verification_servers": "stopped",
+    "colima_reposcope": "restored_to_stopped",
+    "reminder": "already_paused",
+    "reports_and_execution_artifacts": "retained"
+  },
+  "external_gates": [
+    "independent human/source adjudication",
+    "unseen holdout",
+    "formal B0-B4 and confidence intervals"
+  ],
+  "evidence": [
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/backend-delivery.log",
+      "sha256": "7f2c09f7450d2c0f210515824fab3e790b6cf249ad09958fb124fdae8732ba98"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/lint-final.log",
+      "sha256": "70becd13cb7862887e26e790f9585c8dd99d2dd6ded564fec3152da7bb74303f"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-2026-10-07/frontend-tests-final.log",
+      "sha256": "f59647b903c01a6a60481769f7278bd72c33eeed5c6abaa261bb5a8237bdfb54"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-2026-10-07/frontend-build-verified.log",
+      "sha256": "8b5238ebf20396e518becfdb00c853eccdc12cb4c1175f1408ff86a04b1a8a30"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-2026-10-07/npm-ci.log",
+      "sha256": "c92cb944d3b7b5bc7f19c4ba5e839b8b68185336e724d0b5026ea30621080a21"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/audit.json",
+      "sha256": "d53cd132b4c255c21571972b27005b7fdd1f3cc7d6c83f510af53eb87a68684f"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/integrity.json",
+      "sha256": "46725e701b8e2d8f1391552cfcf08c0dae8c75f1867a0e693d038eff24b61135"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/reference-integrity.json",
+      "sha256": "4941e063ec23870d0ee2f27268e3416f8bf2b8759e7bbf77425174df5788ed74"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/delivery-code.json",
+      "sha256": "49e57a6f533cb8d90f657454d5db214cb9e3fa19dde58b317c8e67959361465e"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/wheel-verification-delivery.json",
+      "sha256": "73b04e3241d5a1809860bdf9cec7b77e58ca4f9a799205a111938cd253d82153"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/docker-demo.json",
+      "sha256": "f653491f8d365ff33b7103584cee4bb633bfaf19eb34b01c305b11b9496022d0"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-2026-10-07/docker-results.json",
+      "sha256": "df0e404c388b59b328119637094466be3b73db0765e7d9b512406afe43890389"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/demo-visual.json",
+      "sha256": "eeac69132c3c8769a447453fb0e8ba3f74d4e282665bce8f37eacd8135146451"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-2026-10-07/live-ui/ui-verification.json",
+      "sha256": "97cbe910b527cd8085cbb5ee6a652df4d585462bd3c853c0337debfbd1335bfb"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/final-result.json",
+      "sha256": "8e11a23ae0818db037cf666d5c2c49336041b67d72b4ecfb8310d555d335b9b4"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/draft-result.json",
+      "sha256": "6357479e014d2c33138e6a58e3b9c184dc012dc6f33bcbb4ea3c2b03edd90cd0"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/pairs.json",
+      "sha256": "91f9cace22a755a38fa8f6d44928fedacad56e81990bf42e5d1327dfff0a4b94"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/dist-delivery/reposcope-0.2.0-py3-none-any.whl",
+      "sha256": "ac6fe94e61c0e4f251806f1cf978c661559ff0e44d383521552a6dd88b92e7e8"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/dist-delivery/reposcope-0.2.0.tar.gz",
+      "sha256": "e6593ca202a8ff69364b86765c6d3b2d7b7b6963c6056734175ebaf12dcfddf8"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/colima-stop.log",
+      "sha256": "53c60c3640e8a50790813d17dd519f171c0dd3acb901d47ec145ce4081227780"
+    },
+    {
+      "artifact": "artifacts/agent-delivery-final-2026-10-07/cleanup.json",
+      "sha256": "26da027301952eba14a4648cf9cef34a57d2080daffa59565416b87bf3ff43d2"
+    }
+  ]
+}

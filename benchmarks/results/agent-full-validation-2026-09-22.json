@@ -1,0 +1,63 @@
+{
+  "scope": "Complete development regression and AI-assisted source review; not formal gold",
+  "runtime_implementation_hash": "53739f9fdec64c42f5b29ebafcc177c88ffb6a867370df99ffc570f5ad78aa9e",
+  "backend": {
+    "command": "uv run --frozen pytest -q",
+    "passed": 214,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 214.67
+  },
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "frontend": "unchanged; not rerun",
+  "parser": "unchanged ast312-resolver-v5",
+  "task_count": 30,
+  "model_finished": 25,
+  "semantic_review": {
+    "incorrect": 4,
+    "partial": 11,
+    "supported": 10,
+    "no_answer": 5
+  },
+  "citation_checks": 116,
+  "all_citations_match_git": true,
+  "review_reproduced": true,
+  "per_task_comparison_bindings_match": true,
+  "unknown_usage_requests": 1,
+  "formal_scoring_allowed": false,
+  "evidence": [
+    {
+      "path": "artifacts/agent-full-regression-2026-09-22/backend-delivery-final.log",
+      "sha256": "e3569b53913dd81e5929e792d4d5ee7e1e9e8cbb59dc032a7a2a3a969c7f4177"
+    },
+    {
+      "path": "artifacts/agent-full-regression-2026-09-22/citation-integrity.json",
+      "sha256": "a2550e0914c167c9b412bf1ef45f69839ae96e378b7cd518db6f21b614e43b74"
+    },
+    {
+      "path": "artifacts/agent-full-regression-2026-09-22/failure-triage.json",
+      "sha256": "83dfe6aa863c7167789b7ff56752bb1201f524550ba843dc7e23e6640f609ba5"
+    },
+    {
+      "path": "artifacts/agent-full-regression-2026-09-22/url-context-audit.json",
+      "sha256": "5fa433454b35fb6bcfbdde06f27ef145301ec7be8eb04d8abddc0cfb42135150"
+    },
+    {
+      "path": "artifacts/agent-full-regression-2026-09-22/review-supplement.json",
+      "sha256": "568a96db1717e50950bf80d8f4dff8910fb2a2b7c0eef8fe53a8812b407af195"
+    },
+    {
+      "path": "benchmarks/results/agent-full-regression-2026-09-22.json",
+      "sha256": "8c35f5cfd2cc7c1dd006698b1b9c22904956e51fcaa0606a49d2ec156f764ac0"
+    },
+    {
+      "path": "benchmarks/results/agent-full-semantic-review-2026-09-22.json",
+      "sha256": "f2e792a88f27dae935e29c06f62c937556ea765cee1a5fa3a7145dbe16175ba8"
+    },
+    {
+      "path": "benchmarks/agent/full-regression-2026-09-22/protocol.json",
+      "sha256": "02cb96254092ea7a6bec58ea03cdac212b84f61a5b70a985fb47d3ffc46ef410"
+    }
+  ]
+}

@@ -1,29 +1,37 @@
 import html
 import json
 
+from pydantic import ValidationError
+
 from reposcope.config import RepoScopeError
-from reposcope.models import digest
+from reposcope.evidence import validate as validate_evidence_record
+from reposcope.models import digest, snapshot_scope
+from reposcope.report_schema import normalize
 
 
 def validate_report(store, report):
     from reposcope.analysis.impact import PROPAGATES, changed_symbols
 
-    allowed = {report["base"]["snapshot_id"], report["head"]["snapshot_id"]}
+    try:
+        report = normalize(report)
+    except ValidationError as exc:
+        raise RepoScopeError("invalid_report", "Report document failed schema validation") from exc
+
+    if report.get("agent_answer") and report["agent_answer"].get("reference_validation") == "passed":
+        from reposcope.agent.contracts import AgentAnswer
+        from reposcope.agent.verifier import validate_answer
+
+        validate_answer(
+            store,
+            report,
+            {key: value for key, value in report["agent_answer"].items() if key in AgentAnswer.model_fields},
+        )
+
+    allowed = snapshot_scope(report)
     snapshots = {sid: store.snapshot(sid) for sid in allowed}
 
     def evidence(eid):
-        e = store.get("evidence", eid)
-        if e["snapshot_id"] not in allowed:
-            raise RepoScopeError("invalid_evidence", "Cross-snapshot reference")
-        snap = snapshots[e["snapshot_id"]]
-        if e["path"] not in snap.files or not (
-            1 <= e["start"] <= e["end"] <= max(1, len(snap.files[e["path"]].splitlines()))
-        ):
-            raise RepoScopeError("invalid_evidence", "Source range mismatch")
-        source = "\n".join(snap.files[e["path"]].splitlines()[e["start"] - 1 : e["end"]])
-        if digest(source) != e["content_hash"] or source != e["source"]:
-            raise RepoScopeError("invalid_evidence", "Source content hash mismatch")
-        return e
+        return validate_evidence_record(store, eid, allowed, snapshots)
 
     for claim in report["claims"]:
         if claim["status"] != "unknown" and not claim["evidence_ids"]:
@@ -66,7 +74,7 @@ def validate_report(store, report):
             current = target
         if current not in seed_sets[side] or impact["distance"] != len(impact["path"]):
             raise RepoScopeError("invalid_evidence", "Impact path does not end at a changed seed")
-    return True
+    return report
 
 
 def markdown(report):
@@ -99,6 +107,35 @@ def markdown(report):
         "",
     ]
     lines += [f"- {item}" for item in report["limitations"]]
+    answer = report.get("agent_answer")
+    if answer:
+        lines += [
+            "",
+            "## Investigation answer",
+            "",
+            answer["summary"],
+            "",
+            f"Completeness: {answer['completeness']} · Semantic review: {answer['semantic_validation']}",
+        ]
+        for claim in answer.get("claims", []):
+            lines += ["", f"- [{claim['status']}] {claim['text']}"]
+            if claim["evidence_ids"]:
+                lines += ["  Evidence: " + ", ".join(f"`{eid}`" for eid in claim["evidence_ids"])]
+            if claim.get("execution_refs"):
+                lines += [
+                    "  Execution: "
+                    + ", ".join(f"`{ref['execution_id']}` ({ref['kind']})" for ref in claim["execution_refs"])
+                ]
+            if claim.get("counterevidence_ids"):
+                lines += ["  Counterevidence: " + ", ".join(f"`{eid}`" for eid in claim["counterevidence_ids"])]
+        lines += ["", "### Unresolved", ""] + [f"- {item}" for item in answer.get("unknowns", [])]
+        if answer.get("execution_refs"):
+            lines += [
+                "",
+                "Execution references: "
+                + ", ".join(f"`{ref['execution_id']}` ({ref['kind']})" for ref in answer["execution_refs"]),
+            ]
+        lines += ["", "### Next steps", ""] + [f"- {item}" for item in answer.get("next_steps", [])]
     return "\n".join(lines)
 
 

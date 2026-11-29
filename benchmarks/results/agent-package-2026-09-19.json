@@ -1,0 +1,52 @@
+{
+  "artifact": "artifacts/agent-upgrade/wheel-final/reposcope-0.2.0-py3-none-any.whl",
+  "sha256": "657b0b99a60c8e5454c94486cbdf6683d2ca536cca6d26f214e09c2ee13d0af9",
+  "required_modules": [
+    "reposcope/agent/runtime.py",
+    "reposcope/agent/recovery.py",
+    "reposcope/agent/references.py",
+    "reposcope/llm/investigation.py",
+    "reposcope/api/app.py"
+  ],
+  "present": true,
+  "scope": "Wheel build and archive-content check; not a fresh-machine deployment test",
+  "isolated_install_smoke": {
+    "scope": "Isolated wheel installation with base dependencies on current host; static public-fixture CLI smoke, no model/test execution",
+    "repo_id": "8a23fcf5198765e119ba",
+    "report_keys": [
+      "base",
+      "changes",
+      "claims",
+      "completeness",
+      "executions",
+      "head",
+      "impacts",
+      "limitations",
+      "metadata",
+      "mode",
+      "patch_hash",
+      "question",
+      "repo_id",
+      "revision",
+      "run_id",
+      "symbol_mappings",
+      "test_plan",
+      "tool_calls"
+    ],
+    "checks": {
+      "register_and_analyze": true,
+      "without_optional_agent_models": true,
+      "executed_outside_checkout": true
+    },
+    "report_artifact": "artifacts/agent-upgrade/wheel-final/report.json",
+    "completeness": "partial",
+    "import_check": {
+      "module_path": "/Users/bytedance/vscode_workspace/graphRAG/artifacts/agent-upgrade/wheel-final/smoke-env/lib/python3.12/site-packages/reposcope/__init__.py",
+      "optional_installed": {
+        "langgraph": false,
+        "sentence_transformers": false
+      }
+    },
+    "report_sha256": "3e258e1dd2cab7a8ae97bc9bdcee99c2e223ec38970a2db5f751344b7638630a"
+  }
+}

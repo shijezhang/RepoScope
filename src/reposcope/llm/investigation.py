@@ -1,0 +1,274 @@
+"""Explicit native-tool/JSON adapters for the investigation runtime.
+
+No provider capability guessing, hidden fallback requests, or reasoning-body logging.
+"""
+
+import json
+import os
+
+import httpx
+from pydantic import Field, ValidationError
+
+from reposcope.config import RepoScopeError
+from reposcope.llm.messages import compact_json
+from reposcope.llm.messages import conservative_tokens as conservative_tokens
+from reposcope.llm.prompts import (
+    ANSWER_SYSTEM,
+    REFERENCE_MIGRATION_SYSTEM,
+    REFERENCE_REPAIR_SUFFIX,
+    REVIEW_TARGET_IDS_SUFFIX,
+    REVIEW_TARGETS_SYSTEM,
+    REVIEW_V2_CLAIM_COVERAGE_SYSTEM,
+    REVIEW_V2_SYSTEM,
+    REVIEW_V3_SYSTEM,
+    REVIEW_V4_FACT_CATALOG_SYSTEM,
+    REVIEW_V4_LINE_RANGES_SYSTEM,
+    SYSTEM,
+    plan_system,
+)
+from reposcope.llm.provider import Decision, Provider, post_chat
+from reposcope.versions import INVESTIGATION_PROMPT_VERSION as PROMPT_VERSION
+
+
+class InvestigationDecision(Decision):
+    # Action narration is optional in the new protocol (as in native calls).
+    # Tool identity, arguments and evidence contracts remain mandatory/validated.
+    summary: str = Field(default="", max_length=500)
+
+
+def compact_schema(value):
+    if isinstance(value, dict):
+        return {key: compact_schema(item) for key, item in value.items() if key not in {"title", "default"}}
+    if isinstance(value, list):
+        return [compact_schema(item) for item in value]
+    return value
+
+
+def wire_request(context, schemas, history, mode, output_tokens):
+    schemas = {name: compact_schema(schema) for name, schema in schemas.items()}
+    system = ANSWER_SYSTEM if set(schemas) == {"finish"} else SYSTEM
+    if context.get("reference_migration"):
+        system = REFERENCE_MIGRATION_SYSTEM
+    if context.get("semantic_review"):
+        system = REVIEW_V2_SYSTEM
+    if context.get("semantic_review") == "source-review-v2-claim-coverage":
+        system = REVIEW_V2_CLAIM_COVERAGE_SYSTEM
+    if context.get("semantic_review") in {
+        "source-review-v3-fact-patches",
+        "source-review-v3.1-exact-targets",
+        "source-review-v3.2-target-readiness",
+        "source-review-v3.3-coverage-gate",
+    }:
+        system = REVIEW_V3_SYSTEM
+    if context.get("review_target_ids"):
+        system += REVIEW_TARGET_IDS_SUFFIX
+    if context.get("review_targets"):
+        system = REVIEW_TARGETS_SYSTEM
+    if context.get("reference_repair_draft_json"):
+        system += REFERENCE_REPAIR_SUFFIX
+    if context.get("semantic_review") == "source-review-v4-line-ranges":
+        system = REVIEW_V4_LINE_RANGES_SYSTEM
+    if context.get("semantic_review") == "source-review-v4.1-fact-catalog":
+        system = REVIEW_V4_FACT_CATALOG_SYSTEM
+    if set(schemas) == {"update_plan"}:
+        system = plan_system(context.get("planning_stage") == "initial")
+    if mode == "native":
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": compact_json(context)}]
+        for row in history:
+            call_id = row.get("provider_call_id") or row["call_id"]
+            messages.extend(
+                [
+                    {
+                        "role": "assistant",
+                        "content": row.get("summary", ""),
+                        "tool_calls": [
+                            {
+                                "id": call_id,
+                                "type": "function",
+                                "function": {
+                                    "name": row["tool"],
+                                    "arguments": compact_json(row["arguments"]),
+                                },
+                            },
+                        ],
+                    },
+                    {"role": "tool", "tool_call_id": call_id, "content": compact_json(row["result"])},
+                ]
+            )
+        return {
+            "messages": messages,
+            "tools": [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": name,
+                        "description": schema.get("description", name),
+                        "parameters": {key: value for key, value in schema.items() if key != "description"},
+                    },
+                }
+                for name, schema in schemas.items()
+            ],
+            "tool_choice": "required",
+            "parallel_tool_calls": False,
+            "max_tokens": output_tokens,
+        }
+    if set(schemas) == {"finish"}:
+        return {
+            "_response_kind": "answer",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system
+                    + "Return one JSON answer matching this schema: "
+                    + compact_json(schemas["finish"]),
+                },
+                {"role": "user", "content": compact_json({**context, "history": history})},
+            ],
+            "response_format": {"type": "json_object"},
+            "max_tokens": output_tokens,
+        }
+    if set(schemas) == {"update_plan"}:
+        return {
+            "_response_kind": "plan",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system
+                    + "Return one JSON plan matching this schema: "
+                    + compact_json(schemas["update_plan"]),
+                },
+                {"role": "user", "content": compact_json(context)},
+            ],
+            "response_format": {"type": "json_object"},
+            "max_tokens": output_tokens,
+        }
+    return {
+        "messages": [
+            {
+                "role": "system",
+                "content": system
+                + 'Return exactly one JSON object: {"tool":"name","arguments":{},"summary":"brief reason"}. '
+                "summary is required, at most 500 characters. Tool argument schemas: " + compact_json(schemas),
+            },
+            {"role": "user", "content": compact_json({**context, "history": history})},
+        ],
+        "response_format": {"type": "json_object"},
+        "max_tokens": output_tokens,
+    }
+
+
+class InvestigationProvider(Provider):
+    def __init__(self, mode=None):
+        super().__init__()
+        from reposcope.llm.token_budget import TokenBudget
+
+        self.token_budget = TokenBudget(self.model)
+        self.mode = mode or os.getenv("REPOSCOPE_LLM_TOOL_MODE", "json")
+        if self.mode not in {"json", "native"}:
+            raise RepoScopeError("model_configuration_error", "Tool mode must be json or native")
+        self.last_receipt = None
+
+    def prepare(self, context, schemas, history, output_tokens):
+        return wire_request(context, schemas, history, self.mode, output_tokens)
+
+    def request_bound(self, wire):
+        return self.token_budget.bound(wire)
+
+    def decide_wire(self, wire, timeout=25):
+        self.last_receipt = {"usage": {"prompt_tokens": 0, "completion_tokens": 0}, "request_dispatched": False}
+        if not self.key or not self.model or not self.base_url:
+            raise RepoScopeError("model_unavailable", "Configure a provider to run an investigation")
+        diagnostic = {
+            "request_number": self.usage["requests"] + 1,
+            "mode": self.mode,
+            "prompt_version": PROMPT_VERSION,
+            "request_upper_bound": self.request_bound(wire),
+            "tokenizer": self.token_budget.binding,
+        }
+        self.diagnostics.append(diagnostic)
+        self.usage["requests"] += 1
+        self.last_receipt = {"usage": None, "diagnostic": diagnostic, "request_dispatched": True}
+        try:
+            body = post_chat(
+                self.base_url,
+                self.key,
+                {
+                    "model": self.model,
+                    "temperature": 0,
+                    **{key: value for key, value in wire.items() if not key.startswith("_")},
+                    **self.request_options,
+                },
+                timeout,
+            )
+            usage = body.get("usage")
+            if not isinstance(usage, dict) or not all(
+                isinstance(usage.get(k), int) and not isinstance(usage[k], bool) and usage[k] >= 0
+                for k in ("prompt_tokens", "completion_tokens")
+            ):
+                usage = None
+                self.usage["unknown_token_usage"] += 1
+            else:
+                usage = {key: usage[key] for key in ("prompt_tokens", "completion_tokens")}
+                self.usage["input_tokens"] += usage["prompt_tokens"]
+                self.usage["output_tokens"] += usage["completion_tokens"]
+            self.last_receipt["usage"] = usage
+            choice = body["choices"][0]
+            diagnostic["finish_reason"] = choice.get("finish_reason")
+            diagnostic["served_model"] = body.get("model")
+            diagnostic["system_fingerprint"] = body.get("system_fingerprint")
+            message = choice["message"]
+            if choice.get("finish_reason") == "length":
+                raise RepoScopeError("model_output_invalid", "Model output reached its generation limit", True)
+            if self.mode == "native":
+                calls = message.get("tool_calls") or []
+                diagnostic["tool_call_count"] = len(calls)
+                if len(calls) != 1 or calls[0].get("type") != "function":
+                    raise RepoScopeError("model_output_invalid", "Exactly one function call is required", True)
+                function = calls[0]["function"]
+                arguments = json.loads(function["arguments"])
+                decision = Decision(
+                    tool=function["name"],
+                    arguments=arguments,
+                    summary=(message.get("content") or "Selected " + function["name"])[:500],
+                )
+                self.last_receipt["provider_call_id"] = calls[0]["id"]
+            elif wire.get("_response_kind") in {"answer", "plan"}:
+                arguments = json.loads(message["content"])
+                if not isinstance(arguments, dict):
+                    raise ValueError("Answer must be an object")
+                decision = Decision(
+                    tool="finish" if wire["_response_kind"] == "answer" else "update_plan",
+                    arguments=arguments,
+                    summary="Final evidence-bound answer"
+                    if wire["_response_kind"] == "answer"
+                    else "Initial investigation plan",
+                )
+            else:
+                parsed = InvestigationDecision.model_validate_json(message["content"])
+                decision = Decision(**{**parsed.model_dump(), "summary": parsed.summary or "Selected " + parsed.tool})
+            # Persist only the structured decision; never reasoning_content or authorization headers.
+            self.last_receipt["decision"] = decision.model_dump()
+            return decision
+        except httpx.HTTPStatusError as exc:
+            diagnostic["http_status"] = exc.response.status_code
+            self.usage["failed_requests"] += 1
+            raise RepoScopeError(
+                "model_error",
+                f"Provider returned HTTP {exc.response.status_code}",
+                exc.response.status_code == 429 or exc.response.status_code >= 500,
+            ) from exc
+        except (ValidationError, ValueError, KeyError, IndexError, TypeError) as exc:
+            diagnostic["error_type"] = type(exc).__name__
+            if isinstance(exc, ValidationError):
+                diagnostic["validation_errors"] = [
+                    {"type": error["type"], "location": list(error["loc"])}
+                    for error in exc.errors(include_input=False, include_context=False, include_url=False)[:10]
+                ]
+            self.usage["failed_requests"] += 1
+            raise RepoScopeError("model_output_invalid", "Model decision failed structured validation", True) from exc
+        except httpx.HTTPError as exc:
+            diagnostic["error_type"] = type(exc).__name__
+            self.usage["failed_requests"] += 1
+            raise RepoScopeError(
+                "model_response_unknown", "Provider response is unknown; reserved budget retained"
+            ) from exc

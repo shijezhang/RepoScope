@@ -1,0 +1,50 @@
+{
+  "scope": "Engineering and AI-reviewed development regression; no formal quality claim",
+  "backend": {
+    "command": "uv run --frozen pytest -q",
+    "passed": 212,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 187.16
+  },
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "frontend": "Unchanged; not rerun",
+  "parser": "unchanged ast312-resolver-v5",
+  "citation_checks": 63,
+  "all_citations_match_git": true,
+  "final_model_finished": 6,
+  "final_ai_verdicts": {
+    "supported": 5,
+    "partial": 1
+  },
+  "formal_scoring_allowed": false,
+  "evidence": [
+    {
+      "path": "artifacts/agent-ranking-2026-09-21/backend-delivery-final.log",
+      "sha256": "48dc2b1541d06e9ff95dbee5c08b29ecb631fa5fc95ea4511e921481053ad7bb"
+    },
+    {
+      "path": "artifacts/agent-ranking-2026-09-21/citation-integrity.json",
+      "sha256": "37137417bb54735787a0f94082c3fdb67130e0fe38f5dc15df84e7c492d695a9"
+    },
+    {
+      "path": "artifacts/agent-ranking-2026-09-21/ranking-audit.json",
+      "sha256": "4b3483916614737dc9a3295d98026238f1fc56f16e65071d23e7705ed6ea7288"
+    },
+    {
+      "path": "benchmarks/results/agent-ranking-comparison-2026-09-21.json",
+      "sha256": "dcc14f7de1554b9437f77fc8c1699fea32b0ef24c1eb7f3c7f9390e0103b296e"
+    },
+    {
+      "path": "benchmarks/results/agent-ranking-final-review-2026-09-21.json",
+      "sha256": "6fd0a7e60bbb3dc5b1d071477a8dce3c69be7fbf7cd9513adcdf0a48a7c65f3f"
+    },
+    {
+      "path": "benchmarks/agent/ranking-2026-09-21/protocol.json",
+      "sha256": "b13d8652fe9700a308076e068859c82a8ea41427abfc6e3fdf80bb2c79383df8"
+    }
+  ],
+  "runtime_implementation_hash": "649933b8eb0562466bca5e0c73dee6f20f626e188d286b485668da195dc26815",
+  "reproduced_ai_review_packages": 3
+}

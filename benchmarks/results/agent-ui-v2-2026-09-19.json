@@ -1,0 +1,23 @@
+{
+  "scope": "Real API, model and Docker UI probe; not independently reviewed semantic quality",
+  "artifact": "artifacts/agent-upgrade/ui-7563e853ef8f4d8ca7642eabb5b70697/ui-verification.json",
+  "artifact_sha256": "3549da9ae2c6d7b4f97ae7a63d43ed738f44e67c05cd6e6baf88626d3d0368c8",
+  "checks": {
+    "approval_resumed": true,
+    "validation_once": true,
+    "answer_completed": true,
+    "parent_preserved": true,
+    "followup_isolated": true,
+    "no_page_errors": true
+  },
+  "run_id": "3761799f76694b998443fee5fd5971c4",
+  "child_run_id": "c6c76cffb15542ed92b5ff617474aa9e",
+  "errors": [],
+  "screenshots": [
+    "artifacts/agent-upgrade/ui-7563e853ef8f4d8ca7642eabb5b70697/awaiting-approval.png",
+    "artifacts/agent-upgrade/ui-7563e853ef8f4d8ca7642eabb5b70697/investigation-answer.png",
+    "artifacts/agent-upgrade/ui-7563e853ef8f4d8ca7642eabb5b70697/source-evidence.png"
+  ],
+  "semantic_quality": "not independently reviewed; execution and reference checks only",
+  "service_status": "stopped after verification"
+}

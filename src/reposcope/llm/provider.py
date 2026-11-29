@@ -11,6 +11,21 @@ from reposcope.llm.config import provider_settings
 from reposcope.llm.messages import OUTPUT_TOKENS, messages, request_upper_bound
 
 
+def post_chat(base_url, key, payload, timeout=25):
+    """POST one OpenAI-compatible chat completion; transport errors stay typed.
+
+    Callers own usage accounting, receipt shape and error-code policy.
+    """
+    with httpx.Client(timeout=max(0.1, timeout)) as client:
+        response = client.post(
+            base_url + "/chat/completions",
+            headers={"Authorization": "Bearer " + key},
+            json=payload,
+        )
+        response.raise_for_status()
+        return response.json()
+
+
 class Decision(BaseModel):
     tool: str
     arguments: dict = Field(default_factory=dict)
@@ -62,21 +77,18 @@ class Provider:
         }
         self.diagnostics.append(diagnostic)
         try:
-            with httpx.Client(timeout=25) as client:
-                response = client.post(
-                    self.base_url + "/chat/completions",
-                    headers={"Authorization": "Bearer " + self.key},
-                    json={
-                        "model": self.model,
-                        "messages": messages(context, tools),
-                        "response_format": {"type": "json_object"},
-                        "max_tokens": OUTPUT_TOKENS,
-                        "temperature": 0,
-                        **self.request_options,
-                    },
-                )
-                response.raise_for_status()
-                body = response.json()
+            body = post_chat(
+                self.base_url,
+                self.key,
+                {
+                    "model": self.model,
+                    "messages": messages(context, tools),
+                    "response_format": {"type": "json_object"},
+                    "max_tokens": OUTPUT_TOKENS,
+                    "temperature": 0,
+                    **self.request_options,
+                },
+            )
             usage = body.get("usage") or {}
             self.usage["input_tokens"] += usage.get("prompt_tokens", 0)
             self.usage["output_tokens"] += usage.get("completion_tokens", 0)

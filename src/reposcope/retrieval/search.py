@@ -37,13 +37,18 @@ def rrf(rankings, k=60):
 
 
 class Search:
-    def __init__(self, snapshot):
+    def __init__(self, snapshot, cache_root=None):
         self.snapshot = snapshot
+        self.cache_root = (
+            Path(cache_root)
+            if cache_root is not None
+            else Path(os.getenv("REPOSCOPE_HOME", "artifacts/state")) / "vectors"
+        )
         self._strong_runtime = None
         self.symbols = snapshot.symbols
         self.texts = [
             f"{s.path} {s.module} {s.qualname} {s.signature}\n"
-            + "\n".join(snapshot.files[s.path].splitlines()[s.start - 1 : s.end])
+            + "\n".join(snapshot.source_lines(s.path)[s.start - 1 : s.end])
             for s in self.symbols
         ]
         self.bm25 = BM25Okapi([tokenize(t) or ["_"] for t in self.texts]) if self.symbols else None
@@ -137,7 +142,7 @@ class Search:
             "device": models.get("device", "cpu"),
             "vector_format": "normalized-float32-chunks-v2",
         }
-        cache = IndexBundle(models.get("cache_dir", Path(os.getenv("REPOSCOPE_HOME", "artifacts/state")) / "vectors"))
+        cache = IndexBundle(models.get("cache_dir", self.cache_root))
         if expected_artifact is not None and cache.path(binding).resolve() != Path(expected_artifact).resolve():
             raise RepoScopeError(
                 "index_profile_mismatch", "Current model/runtime identity differs from published index"

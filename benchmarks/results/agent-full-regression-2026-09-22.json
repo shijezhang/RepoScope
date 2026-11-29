@@ -1,0 +1,426 @@
+{
+  "scope": "Full original 30-task development regression; AI semantic review, not formal accuracy",
+  "tasks": 30,
+  "task_hash": "118c868457f9c6aa9f62f2eb17e8fef2e1f53d67b6f6ab51fccfeeb91564d657",
+  "implementation_hash": "53739f9fdec64c42f5b29ebafcc177c88ffb6a867370df99ffc570f5ad78aa9e",
+  "per_task_binding_checks": [
+    {
+      "task_id": "click-01",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-02",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-03",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-01",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-02",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-03",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-01",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-02",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-03",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-04",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-05",
+      "different_fields": []
+    },
+    {
+      "task_id": "fixture-06",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "different_fields": []
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "different_fields": []
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "different_fields": []
+    }
+  ],
+  "source_shards": [
+    {
+      "shard": 1,
+      "artifact": "artifacts/agent-upgrade/dataset-dd2fb3a7c06e406db94c4951f309bd1e/result.json",
+      "sha256": "a4bc64eb8811cf5b98fb9495900e3e4f16b192b861871c8101517b9de5f3c83a",
+      "task_ids": [
+        "click-01",
+        "httpx-01",
+        "fixture-01",
+        "fixture-04",
+        "click-agent-history-01",
+        "click-agent-history-04",
+        "click-agent-history-07",
+        "httpx-agent-history-01",
+        "httpx-agent-history-04",
+        "httpx-agent-history-07"
+      ],
+      "runner_hash": "e35157c7c6df3f3b47d68db9004cd791ae52783ae4dc1254e70c097d8aeb49ac",
+      "configuration": {
+        "tokens": 24000,
+        "decisions": 8,
+        "max_model_tokens": 240000,
+        "prepare_only": false,
+        "test_policy": "read-only; run_tests never offered"
+      }
+    },
+    {
+      "shard": 2,
+      "artifact": "artifacts/agent-upgrade/dataset-b94cc8b08d9646b8ad71325bacffa831/result.json",
+      "sha256": "6f618984b179b708bf061c9bbf2487b36021de406d4cd6b75e7b40a75fefa601",
+      "task_ids": [
+        "click-02",
+        "httpx-02",
+        "fixture-02",
+        "fixture-05",
+        "click-agent-history-02",
+        "click-agent-history-05",
+        "click-agent-history-08",
+        "httpx-agent-history-02",
+        "httpx-agent-history-05",
+        "httpx-agent-history-08"
+      ],
+      "runner_hash": "e35157c7c6df3f3b47d68db9004cd791ae52783ae4dc1254e70c097d8aeb49ac",
+      "configuration": {
+        "tokens": 24000,
+        "decisions": 8,
+        "max_model_tokens": 240000,
+        "prepare_only": false,
+        "test_policy": "read-only; run_tests never offered"
+      }
+    },
+    {
+      "shard": 3,
+      "artifact": "artifacts/agent-upgrade/dataset-dd85788cc5e4460284203286048c9774/result.json",
+      "sha256": "47532251b5051e5bfd096196d792576dd40a7870485de5d487bad0c6d16dc168",
+      "task_ids": [
+        "click-03",
+        "httpx-03",
+        "fixture-03",
+        "fixture-06",
+        "click-agent-history-03",
+        "click-agent-history-06",
+        "click-agent-history-09",
+        "httpx-agent-history-03",
+        "httpx-agent-history-06",
+        "httpx-agent-history-09"
+      ],
+      "runner_hash": "e35157c7c6df3f3b47d68db9004cd791ae52783ae4dc1254e70c097d8aeb49ac",
+      "configuration": {
+        "tokens": 24000,
+        "decisions": 8,
+        "max_model_tokens": 240000,
+        "prepare_only": false,
+        "test_policy": "read-only; run_tests never offered"
+      }
+    }
+  ],
+  "current": {
+    "artifact": "artifacts/agent-full-regression-2026-09-22/merged-result.json",
+    "sha256": "e77e43d33f959380e34b55cf4957b967eeb3720e7ec10ec0fbb1cd2871e39670",
+    "review": "benchmarks/results/agent-full-semantic-review-2026-09-22.json",
+    "review_sha256": "f2e792a88f27dae935e29c06f62c937556ea765cee1a5fa3a7145dbe16175ba8",
+    "verdict_counts": {
+      "incorrect": 4,
+      "partial": 11,
+      "supported": 10,
+      "no_answer": 5
+    },
+    "completion_reasons": {
+      "model_finished": 25,
+      "budget_exceeded": 4,
+      "model_response_unknown": 1
+    },
+    "charged_tokens": 419339,
+    "unknown_usage_requests": 1
+  },
+  "original": {
+    "artifact": "artifacts/agent-upgrade/dataset-52bff7fa63a14a1085fa6076527f2925/result.json",
+    "sha256": "170e2d3ad92d15748d4976d90c1eb732b1836578e83dbdc9f857becf98ddd5e3",
+    "review": "benchmarks/results/agent-ai-semantic-review-2026-09-21.json",
+    "review_sha256": "2294ceead3d6b504d929905f255b80d107b87cb8de3944b6df9e6a14f2b51528",
+    "verdict_counts": {
+      "no_answer": 18,
+      "partial": 7,
+      "incorrect": 2,
+      "supported": 3
+    },
+    "charged_tokens": 399735
+  },
+  "cases": [
+    {
+      "task_id": "click-01",
+      "original_verdict": "no_answer",
+      "current_verdict": "incorrect",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-02",
+      "original_verdict": "partial",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-03",
+      "original_verdict": "incorrect",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-01",
+      "original_verdict": "supported",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-02",
+      "original_verdict": "supported",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-03",
+      "original_verdict": "no_answer",
+      "current_verdict": "no_answer",
+      "current_reason": "budget_exceeded"
+    },
+    {
+      "task_id": "fixture-01",
+      "original_verdict": "supported",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "fixture-02",
+      "original_verdict": "partial",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "fixture-03",
+      "original_verdict": "partial",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "fixture-04",
+      "original_verdict": "partial",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "fixture-05",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "fixture-06",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "original_verdict": "incorrect",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "original_verdict": "no_answer",
+      "current_verdict": "incorrect",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "original_verdict": "partial",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "original_verdict": "no_answer",
+      "current_verdict": "incorrect",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "original_verdict": "partial",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "original_verdict": "partial",
+      "current_verdict": "no_answer",
+      "current_reason": "budget_exceeded"
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "original_verdict": "no_answer",
+      "current_verdict": "no_answer",
+      "current_reason": "budget_exceeded"
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "original_verdict": "no_answer",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "original_verdict": "no_answer",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "original_verdict": "no_answer",
+      "current_verdict": "incorrect",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "original_verdict": "no_answer",
+      "current_verdict": "no_answer",
+      "current_reason": "model_response_unknown"
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "original_verdict": "no_answer",
+      "current_verdict": "no_answer",
+      "current_reason": "budget_exceeded"
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "original_verdict": "no_answer",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "original_verdict": "no_answer",
+      "current_verdict": "partial",
+      "current_reason": "model_finished"
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "original_verdict": "no_answer",
+      "current_verdict": "supported",
+      "current_reason": "model_finished"
+    }
+  ],
+  "limitations": [
+    "Original baseline predates multiple implementation stages; differences cannot be attributed to this patch alone",
+    "Three shards executed concurrently; no wall-time speed claim",
+    "Current aggregate ceiling is 720000 versus original 480000; per-task token/decision limits remain unchanged",
+    "One model request has unknown usage; charged tokens include a conservative reservation, not a known bill",
+    "Same coding assistant conducted AI reviews; no independent human gold or holdout"
+  ]
+}

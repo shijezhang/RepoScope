@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected query-recovery and retained-observation probes; not full30 or formal quality proof",
+  "baseline_commit": "3054d04",
+  "implementation_hash": "e2dffcd621409baaa06d3dbb4dba4441be9c384a222b08683f763db42c33a5da",
+  "prompt_version": "investigation-v12-query-recovery",
+  "review_version": "source-review-v3.3-coverage-gate",
+  "task_ids": [
+    "click-02",
+    "fixture-06",
+    "fixture-02"
+  ],
+  "tasks_hash": "1c841518729eb4da39e0c8a5b5373164c035b73003003e8e92ff387546f8b96d",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "max_total_reserved_tokens": 72000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "Names must join snapshot-validated CALLS endpoints to existing source references.",
+    "Projected names and indices describe displayed edges only; omitted references remain explicit.",
+    "Search/repo_map/entity_memory are navigation, not caller provenance.",
+    "Keep all three new original results including failures; no retry of unknown requests.",
+    "No target tests or reference answers sent to model.",
+    "Fresh generations are not a controlled causal quality/cost comparison; no splice into old full30.",
+    "Wrong-snapshot queries remain rejected; hints show only existing scope bindings, not assumed counterparts.",
+    "Retained call observations keep original artifact edge indices and explicit omissions; latest errors remain visible."
+  ]
+}

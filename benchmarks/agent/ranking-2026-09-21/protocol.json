@@ -1,0 +1,73 @@
+{
+  "scope": "Selected development regression, AI semantic review; not holdout",
+  "created_at": "2026-09-21T10:04:51.173972+00:00",
+  "previous_dataset": "artifacts/agent-upgrade/dataset-a2d8db4d606f4b738cf6eddf82ddf4b8/result.json",
+  "previous_implementation_hash": "f72d3814227846eaf12bdd8157f16fe1d5940a49e9a4059f2268589e1d117399",
+  "candidate_implementation_hash": "b57b007d7e1d2bb4416caad6676e147abb85115e9eb2478dcae7cd3e4500171a",
+  "tasks_hash": "bd23b24c6480de3c0dceea63b85aedae2b5a84cf5588ea3f1bf4cc3dce2ca7f5",
+  "task_ids": [
+    "click-03",
+    "click-agent-history-01",
+    "click-agent-history-03",
+    "click-agent-history-07",
+    "httpx-agent-history-01",
+    "httpx-agent-history-06"
+  ],
+  "configuration": {
+    "tokens": 24000,
+    "decisions": 8,
+    "max_model_tokens": 144000,
+    "prepare_only": false,
+    "test_policy": "read-only; run_tests never offered"
+  },
+  "changes": [
+    "question and owner based hunk ranking",
+    "bounded unread paired-window catalog via scoped read_result",
+    "run-local cached window preparation",
+    "final-answer headroom forecast before replanning"
+  ],
+  "repeats": 1,
+  "formal_scoring_allowed": false,
+  "limitations": [
+    "historical baseline, one run per version, selected known failures",
+    "same coding assistant supplies AI review",
+    "provider model alias is not an immutable weight version",
+    "runtime mechanisms change together; no individual causal attribution",
+    "full backend tests may run concurrently; no wall-time speed claim"
+  ],
+  "bounded_graph_followup": {
+    "first_dataset": "artifacts/agent-upgrade/dataset-bbc097f000be4a2286e1c115ba1bbb60/result.json",
+    "implementation_hash": "9174eb37ea4044b3d5eb762ce5a8343bce9dc4c4b25453aa8a999c92177c6fd1",
+    "same_tasks": [
+      "click-03",
+      "click-agent-history-01",
+      "click-agent-history-03",
+      "click-agent-history-07",
+      "httpx-agent-history-01",
+      "httpx-agent-history-06"
+    ],
+    "change": "Bounded whole graph records with query/context omission distinction; preserved original artifact",
+    "reason": "click-03 failed when a large get_neighbors observation could not fit the next request",
+    "no_budget_increase": true,
+    "repeats": 1
+  },
+  "source_admission_followup": {
+    "prior_dataset": "artifacts/agent-upgrade/dataset-a22f5e1c86894c6aaa1ab2840af2a67b/result.json",
+    "implementation_hash": "649933b8eb0562466bca5e0c73dee6f20f626e188d286b485668da195dc26815",
+    "same_tasks": [
+      "click-03",
+      "click-agent-history-01",
+      "click-agent-history-03",
+      "click-agent-history-07",
+      "httpx-agent-history-01",
+      "httpx-agent-history-06"
+    ],
+    "changes": [
+      "oversized whole source read delivered as an explicit unread pointer when it cannot fit",
+      "six context lines to include nearby consumers/guards",
+      "explicit warning against inferring old output from a changed literal"
+    ],
+    "repeats": 1,
+    "no_budget_increase": true
+  }
+}

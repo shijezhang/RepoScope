@@ -1,0 +1,48 @@
+{
+  "scope": "One read-only development multihop probe; not semantic gold",
+  "artifact": "artifacts/agent-upgrade/probe-0edd383a58444e1fbe20deb760fdf6e6/result.json",
+  "sha256": "eda411135e450b2d5810cedabe5a58f89d354af184ef482aaed99dda1c02b412",
+  "configuration": {
+    "backend": "langgraph",
+    "mode": "json",
+    "allow_tests": false,
+    "budget": {
+      "tokens": 32000,
+      "decisions": 10,
+      "tools": 12,
+      "active_seconds": 60,
+      "tool_seconds": 30,
+      "output_tokens": 1200,
+      "validations": 1
+    },
+    "question": "Read-only investigation of a deletion. Use find_paths on the Base snapshot to obtain the continuous CALLS path from api.old_order through calc.legacy to calc.total. Look up the actual symbol IDs and inspect neighbors first if needed. Then explain the impact of deleting legacy in Head, with Base-side source evidence and the unresolved limitations. Do not execute tests.",
+    "cases": [
+      "fixture-02"
+    ],
+    "features": {}
+  },
+  "path_lengths": [
+    [
+      2
+    ]
+  ],
+  "plan_revisions": 1,
+  "usage": {
+    "charged_tokens": 25773,
+    "input_tokens": 23398,
+    "output_tokens": 2375,
+    "unknown_usage": 0,
+    "decisions": 9,
+    "tools": 8,
+    "active_seconds": 22.76751695899293,
+    "action_seconds": 20.907699041999876,
+    "overhead_seconds": 1.8598179169930518
+  },
+  "completion_reason": "model_finished",
+  "head_limitations_retained": [
+    "Does api.old_order still reference calc.legacy in Head?",
+    "Is calc.legacy actually deleted in Head?",
+    "What is the runtime behavior of api.old_order in Head?"
+  ],
+  "semantic_success": null
+}

@@ -1,0 +1,187 @@
+{
+  "scope": "AI-reviewed selected development comparison; no formal accuracy or causal effect claim",
+  "configuration": {
+    "tokens": 24000,
+    "decisions": 8,
+    "max_model_tokens": 144000,
+    "prepare_only": false,
+    "test_policy": "read-only; run_tests never offered"
+  },
+  "task_ids": [
+    "click-03",
+    "click-agent-history-01",
+    "click-agent-history-03",
+    "click-agent-history-07",
+    "httpx-agent-history-01",
+    "httpx-agent-history-06"
+  ],
+  "matched_fields": [
+    "base",
+    "head",
+    "parser",
+    "retrieval",
+    "model",
+    "destination",
+    "tool_mode",
+    "request_options",
+    "tokenizer",
+    "budget",
+    "features",
+    "schema_version"
+  ],
+  "checks": [
+    {
+      "arm": "first-treatment",
+      "task_id": "click-03",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "first-treatment",
+      "task_id": "click-agent-history-01",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "first-treatment",
+      "task_id": "click-agent-history-03",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "first-treatment",
+      "task_id": "click-agent-history-07",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "first-treatment",
+      "task_id": "httpx-agent-history-01",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "first-treatment",
+      "task_id": "httpx-agent-history-06",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "click-03",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "click-agent-history-01",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "click-agent-history-03",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "click-agent-history-07",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "httpx-agent-history-01",
+      "same_frozen_inputs_model_budget_features": true
+    },
+    {
+      "arm": "retained",
+      "task_id": "httpx-agent-history-06",
+      "same_frozen_inputs_model_budget_features": true
+    }
+  ],
+  "cohorts": [
+    {
+      "name": "control",
+      "artifact": "artifacts/agent-upgrade/dataset-c79bd88023914ab9a7760662bfc58efa/result.json",
+      "sha256": "551b5be57e8384980128174aff23003a7256b4539a108e7bea964df6771bb0a2",
+      "review_path": "benchmarks/results/agent-ai-control-review-2026-09-21.json",
+      "review_sha256": "dbd8c1151a07aafbee285b5ee432233f45a94f98736d628b34d5adb2a0099a6f",
+      "implementation_hash": "df8f6977baab86ae87b3895610498d2ee4f8a0657913d064c1c2f0732b851879",
+      "prompt_version": "investigation-v2-typed-plan",
+      "verdict_counts": {
+        "no_answer": 3,
+        "incorrect": 1,
+        "partial": 2
+      },
+      "charged_tokens": 91206
+    },
+    {
+      "name": "first-treatment",
+      "artifact": "artifacts/agent-upgrade/dataset-dc1cc5b0baf742a18f0f8d98d519de1a/result.json",
+      "sha256": "56ebd9196da5e13a6dcfc67db12e32cf4810c8e91779894df1ef7172984b872a",
+      "review_path": "benchmarks/results/agent-ai-first-treatment-review-2026-09-21.json",
+      "review_sha256": "f9c123a922706c8e72ee854e1cadc4cd16947bb5e4bf34db0be6c0d12eee472d",
+      "implementation_hash": "3d20105f24a4611da899766959915d4734733a971eefe22cb847bc37d20c956c",
+      "prompt_version": "investigation-v3-diff-windows",
+      "verdict_counts": {
+        "partial": 2,
+        "no_answer": 1,
+        "supported": 1,
+        "incorrect": 2
+      },
+      "charged_tokens": 96957
+    },
+    {
+      "name": "retained",
+      "artifact": "artifacts/agent-upgrade/dataset-a2d8db4d606f4b738cf6eddf82ddf4b8/result.json",
+      "sha256": "ca130ffd9c594a2389056a2b4c87e50843d20f084d64413f9dfdc14fa28b80b3",
+      "review_path": "benchmarks/results/agent-ai-retained-review-2026-09-21.json",
+      "review_sha256": "60d0d8d62bddb9d099b47266f5daf1a7c5b0eeada833990a94f82743c5d6688a",
+      "implementation_hash": "f72d3814227846eaf12bdd8157f16fe1d5940a49e9a4059f2268589e1d117399",
+      "prompt_version": "investigation-v4-retained-diff-windows",
+      "verdict_counts": {
+        "supported": 3,
+        "partial": 2,
+        "no_answer": 1
+      },
+      "charged_tokens": 101558
+    }
+  ],
+  "cases": [
+    {
+      "task_id": "click-03",
+      "control": "no_answer",
+      "first-treatment": "partial",
+      "retained": "supported"
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "control": "incorrect",
+      "first-treatment": "no_answer",
+      "retained": "partial"
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "control": "partial",
+      "first-treatment": "supported",
+      "retained": "supported"
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "control": "partial",
+      "first-treatment": "partial",
+      "retained": "supported"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "control": "no_answer",
+      "first-treatment": "incorrect",
+      "retained": "no_answer"
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "control": "no_answer",
+      "first-treatment": "incorrect",
+      "retained": "partial"
+    }
+  ],
+  "limitations": [
+    "Six selected development cases, one repeat per version, sequential/adaptive iteration; not holdout",
+    "Same assistant authored code and AI review; not independent human gold",
+    "Source-window selection and budget stops remain unresolved",
+    "Full backend tests ran concurrently with treatments; no wall-time speed comparison",
+    "Configured provider model alias matched, but immutable vendor weights are not available"
+  ]
+}

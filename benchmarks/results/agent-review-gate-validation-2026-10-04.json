@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-04",
+  "scope": "Coverage gate and static graph-role presentation; selected development evidence only",
+  "implementation_hash": "ef31ecf68ae41f926fdd9707da519e8c8569680d90a0e53e11cd9e9ccdef2b6a",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 251,
+    "initial_targeted_passed": 30,
+    "ruff_check": "passed",
+    "ruff_format_files": 105,
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed"
+  },
+  "real_model": {
+    "tasks": 3,
+    "review_status_counts": {
+      "skipped": 2,
+      "completed": 1
+    },
+    "review_model_calls": 1,
+    "review_charged_tokens": 2543,
+    "charged_tokens": 46101,
+    "unknown_usage": 0,
+    "answer_changes": 0,
+    "citation_checks": 36,
+    "graph_role_checks": 4,
+    "prepared_review_view_checks": 21
+  },
+  "retrospective": {
+    "scope": "Counterfactual gate on recorded prior contexts; not measured new-run savings",
+    "external_requests": 0,
+    "original_stores_modified": false,
+    "would_skip_count": 2,
+    "historical_review_tokens_in_skipped_calls": 4012
+  },
+  "limitations": [
+    "No model action/reservation exists for two skipped reviews, but local packing still costs time.",
+    "Counts derive from returned/displayed static edges, not complete runtime reachability.",
+    "Different fresh initial generations; no overall causal cost or quality claim.",
+    "One caller example improved observation, while fixture still has incorrect caller inference.",
+    "Review remains default off; P1 semantic reliability and P2 human/holdout/B0-B4 gates remain open."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/backend.log",
+      "sha256": "57058db425bdf830d76eb2997f97bc71104392150c3ec2a5352946f4fe2c5a43"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/targeted.log",
+      "sha256": "0ecd3e5090b83a3c6decde09d9a152edd3fd1b6f00ac1057b9da223b88a2deb5"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/ruff-format.log",
+      "sha256": "1b2a949c4425b6097242b1e28a12a597d352c04edc11185a9a3012a5f542e9d6"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/run.py",
+      "sha256": "b8091aec0c077e53474377ec3a53c8e0112855dea4d9d31167e65a05be777524"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/audit.py",
+      "sha256": "843f3787babdb1464326988b18f00e330e836c038d3d58f48491404423dcb9a6"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/retrospective.py",
+      "sha256": "3d95c1e49b01b67827cffe2d3db9f681a295f14b845601a4cb56fecb5af7c9aa"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/retrospective.json",
+      "sha256": "82cf49159d20f7b19ec6348e6edaab35d1d53d146d2475961a5c909816a77998"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/audit.json",
+      "sha256": "8e4c81ae832069de737d646e1fc37ff59337be2474f60bf4aae707f902cfdfe1"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/integrity.json",
+      "sha256": "5f37e3cd76b4bbfa1bf777d3e7fc828c3f224b56434d9650e1fe7e8a256ed18b"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/case-0.log",
+      "sha256": "7342dca1d4d5440a762b456e86af002a4bbc80010a1c5fa34fceb616b2113e36"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/case-1.log",
+      "sha256": "ef5bf7ce12fe72afdbd0c4095276b1c8825902be7082c7d4c6ac53d12f7d8527"
+    },
+    {
+      "path": "artifacts/agent-review-gate-2026-10-04/case-2.log",
+      "sha256": "7722b5bf6a078b61f82e57e01d8c4fe516df57327be9078ddecfe7b65e5b9cc9"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-e68b8a4f99cf4cbb980183d38d39a3f7/result.json",
+      "sha256": "7395db5a511b5806f31c21c4628c353a8b7e7ff475582cebfe2c5cd1f986bd3b"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-871b39b64d01486c8a214208e4f494b2/result.json",
+      "sha256": "da0c997c4616360fbb4c494e377636ae0b1f601e4723c995ce0d81799e4d8f1a"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-6b89726dd53040a38363893a423d258f/result.json",
+      "sha256": "c2f43bed764c586a7cbfd9cd4260e758a47f82b8a35a20d2f6fb3b410a723b67"
+    },
+    {
+      "path": "benchmarks/agent/review-gate-2026-10-04/protocol.json",
+      "sha256": "ecac189fda3031ba1d3913d801ecfd7b03526f20b7758c57fb2df760e790e132"
+    },
+    {
+      "path": "benchmarks/results/agent-review-gate-2026-10-04.json",
+      "sha256": "3992202d0b0b2ce05963bd3926809971ab6fef04223576a402d75e102033519b"
+    }
+  ]
+}

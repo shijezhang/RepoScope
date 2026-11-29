@@ -1,0 +1,18 @@
+{
+  "scope": "Final code UI workflow checks, separate from model task success",
+  "artifact": "artifacts/agent-upgrade/ui-b448eb64fce14231b8e396354aa52105/ui-verification.json",
+  "sha256": "0b7b218b161b8021d126baf8155e837fa1cab34101046e111be660b80f012b58",
+  "checks": {
+    "approval_resumed": true,
+    "validation_once": true,
+    "answer_completed": true,
+    "parent_preserved": true,
+    "followup_isolated": true,
+    "no_page_errors": true
+  },
+  "parent_completion_reason": "model_finished",
+  "followup_completion_reason": "budget_exceeded",
+  "limitation": "Child creation/isolation passed, but this follow-up model response hit its budget; not counted as semantic success",
+  "page_errors": [],
+  "service_status": "stopped"
+}

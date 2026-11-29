@@ -1,0 +1,310 @@
+{
+  "scope": "Three selected query-recovery and retained-observation probes; not full30 or formal quality proof",
+  "implementation_hash": "e2dffcd621409baaa06d3dbb4dba4441be9c384a222b08683f763db42c33a5da",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 3,
+  "charged_tokens": 50525,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "completed": 3
+  },
+  "review_model_calls": 3,
+  "review_charged_tokens": 7557,
+  "answer_changes": 0,
+  "citation_checks": 28,
+  "neighbor_binding_checks": 13,
+  "displayed_named_neighbors": 4,
+  "rows": [
+    {
+      "task_id": "click-02",
+      "run_id": "76c41414e24e478cad2df340a9a4ad18",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16627,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2473,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "9d0891c149754cd8b2be4cd9572314e355ae7b16cfb771a7e02382dd596205dc"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "454b361f6db84a499bdd098e0654a882",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16917,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2475,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "1fbe80731dbcfb207a40bbede9199425c96ef91855e7e1c338ae370aed50123a"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "2f58399db773401b9be0dd50e6d4962e",
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16981,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2609,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "6d44cce259d1ae0692f14b1965c788e5073059ed12aa09d69be0ccaf1e65bd19"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-e994e6b858724aa8a31dcfa272c8cf47/result.json",
+      "sha256": "278bc8b4f2a5cdaed15ac70eb5bcbe5bc81018cab505b621d9c99ba0c6cd4ee9"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a926f21552444496acb3c4892589470a/result.json",
+      "sha256": "d88c9564621d7d36f05954dc402484ada5476cf6d6f68f8d0851bfbd9d032aa3"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d03032c9510744d8874e4bb7e48c4e0f/result.json",
+      "sha256": "6ce3ca01c7523433d85581b40e15e385eedfb1f9af4cb71689ffb96f41cab193"
+    }
+  ],
+  "semantic_review_kind": "AI-assisted source inspection; not independent human gold",
+  "semantic_observations": [
+    {
+      "task_id": "click-02",
+      "observation": "Final context retains successful empty static query and search matches for Parameter/Option.value_from_envvar; fixed source does contain calls.",
+      "remaining_issues": [
+        "Caller bodies were not read during investigation; consumption behavior not explained.",
+        "Search metadata is not itself a call-site observation."
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "observation": "Retained Base old_order -> legacy in final context; incorrect order/plugin list no longer appears.",
+      "remaining_issues": [
+        "Only Base legacy and Head Special.price were queried. Claim about no Base.price static callers in BOTH snapshots exceeds query scope."
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "observation": "Correct Base old_order -> deleted legacy relation.",
+      "remaining_issues": [
+        "getattr(calc, \"total\") does not establish a target of legacy.",
+        "Retained import can fail module loading; this risk is not fully explained."
+      ]
+    }
+  ],
+  "invalid_symbol_count": 0,
+  "live_error_recovery_verified": false,
+  "retained_observation_checks": 2,
+  "final_contexts": [
+    {
+      "task_id": "click-02",
+      "wire_artifact_id": "9448af1237e4faf8f0f360eae9b7f5c28b89ad0f31f001639b8d6791320a488f",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "ok",
+          "call_neighbors": []
+        },
+        {
+          "tool": "search_code",
+          "status": "ok",
+          "call_neighbors": null
+        }
+      ],
+      "omitted_results_count": 0
+    },
+    {
+      "task_id": "fixture-06",
+      "wire_artifact_id": "336bd3c77f8bec1060421bc35f927cc0ec27c0f7443e1017cf85ffdfc97278fb",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "ok",
+          "call_neighbors": [
+            {
+              "symbol_id": "85f36489b1bcfd9fbe6b15b21f48166428a80a56ace1a882cafa6ab350828cfb",
+              "resolution": "resolved",
+              "edge_index": 2,
+              "label": "api.py:old_order",
+              "evidence_id": "0d0dcea530830f10b89653ce22cfc150b5321380f453003b4b0c1b9fb75cf7f0"
+            }
+          ]
+        },
+        {
+          "tool": "get_neighbors",
+          "status": "ok",
+          "call_neighbors": []
+        }
+      ],
+      "omitted_results_count": 0
+    },
+    {
+      "task_id": "fixture-02",
+      "wire_artifact_id": "63f42deebaaedf5e4165deeb40560b37f931a8c6da6bf64bbcda2409a6766289",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "ok",
+          "call_neighbors": [
+            {
+              "symbol_id": "dc48d041203aa575efa2004b007ec182a095c333bf23bb2219ad85c9f50b6382",
+              "resolution": "resolved",
+              "edge_index": 0,
+              "label": "api.py:old_order",
+              "evidence_id": "6430e3324f3ea05a574ef0f762d599714f9dbbe4296789091ed3483f68613cb2"
+            }
+          ]
+        },
+        {
+          "tool": "read_evidence",
+          "status": "ok",
+          "call_neighbors": null
+        }
+      ],
+      "omitted_results_count": 0
+    }
+  ],
+  "source_observation_anchors": [
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d"
+    },
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/types.py",
+      "sha256": "162ffb706e6f1bd1621e77184b8e727b8cc329d358f60157ebd0b18a177167ab"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "calc.py",
+      "sha256": "f4e2e9ce06e2445e0955257df5ceb79c1c3572ccd10b28e4288d2f476770dbc2"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "calc.py",
+      "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    }
+  ],
+  "actual_neighbor_queries": [
+    {
+      "task_id": "click-02",
+      "snapshot_id": "4bba67602948e292380c169a84a8f0b37dab32e15d29455a8d539b062081233c",
+      "side": "base",
+      "symbol_id": "44fe1d5a72b3268b621d69b36cd6a3e4a5e3b68fe220dd2daa3d3d5a9dac05f6",
+      "path": "src/click/types.py",
+      "qualname": "ParamType.split_envvar_value",
+      "direction": "incoming"
+    },
+    {
+      "task_id": "fixture-06",
+      "snapshot_id": "53e7dde5766f563c9cc1d518ced8c59c8d98eadc0ba5ecb3841c6f5bb8f7acb7",
+      "side": "base",
+      "symbol_id": "de1d148893ad83a11233e8a5565db4ab4557ff23c2825798585547432f9ec790",
+      "path": "calc.py",
+      "qualname": "legacy",
+      "direction": "incoming"
+    },
+    {
+      "task_id": "fixture-06",
+      "snapshot_id": "1813cbaeb44904369472aa1cc5065443957b6a8e8e1057474444131a6a79b1bc",
+      "side": "head",
+      "symbol_id": "33811ecde2ba9957167d9bb085e61829b9ac34efbc6fd48f3a163bb76b0171ec",
+      "path": "api.py",
+      "qualname": "Special.price",
+      "direction": "incoming"
+    },
+    {
+      "task_id": "fixture-02",
+      "snapshot_id": "2042ded48b08b200804a470adb58d351fb3111ce648d680aeb2509bbc7239fb3",
+      "side": "base",
+      "symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+      "path": "calc.py",
+      "qualname": "legacy",
+      "direction": "incoming"
+    }
+  ]
+}

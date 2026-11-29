@@ -1,0 +1,152 @@
+{
+  "scope": "Completed original v3 full30 attempts and historical preservation audit; corrected 2026-10-03",
+  "implementation_hash": "0422cd817dc580a2ee12f625652780dab29b2ddd3e87facd863874b74eeffd6f",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "backend_passed": 243,
+    "frontend": "unchanged; not rerun"
+  },
+  "real_model": {
+    "review_status_counts": {
+      "failed": 25,
+      "not_requested": 4,
+      "completed": 1
+    },
+    "completion_reasons": {
+      "model_finished": 26,
+      "model_response_unknown": 3,
+      "budget_exceeded": 1
+    },
+    "charged_tokens": 492466,
+    "review_charged_tokens": 61275,
+    "unknown_usage": 3,
+    "citations_by_stage": {
+      "draft": 106,
+      "final": 106
+    }
+  },
+  "patch_validation": {
+    "counts": {
+      "rejected": 25,
+      "not_requested": 4,
+      "accepted": 1
+    },
+    "rejection_reasons": {
+      "review_incomplete_target": 1,
+      "review_target_mismatch": 16,
+      "invalid_answer": 6,
+      "review_version_loss": 1,
+      "review_incomplete_patch": 1
+    },
+    "validated_quotes": 7
+  },
+  "verdict_counts": {
+    "draft": {
+      "partial": 9,
+      "incorrect": 7,
+      "no_answer": 4,
+      "supported": 10
+    },
+    "final": {
+      "partial": 9,
+      "incorrect": 7,
+      "no_answer": 4,
+      "supported": 10
+    }
+  },
+  "transitions": {
+    "no_answer -> no_answer": 4,
+    "supported -> supported": 10,
+    "partial -> partial": 9,
+    "incorrect -> incorrect": 7
+  },
+  "limitations": [
+    "First unknown response retained; continuation dispatched only previously unsent tasks.",
+    "30 original task IDs each appear once; later selected probes do not replace them.",
+    "Only one patch accepted, with unchanged answer; no observed semantic improvement.",
+    "AI development judgments, not independent human or formal quality."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/backend-final.log",
+      "sha256": "91ce05880488a7027c54fe8b5f052159cca26bfdd5c1d5e62ad2dfacd1352f2e"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/final-result.json",
+      "sha256": "3740e07ab45f53b0432ae7568d880ef1fc8bb02d94b3265d146b3734fd57c1d0"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/draft-result.json",
+      "sha256": "de6bcc7842e53ed3e77899e72aaefd43eb1a6aff874c8095192f21bd452e1b38"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/execution-audit.json",
+      "sha256": "41f04824aee719279f3fffe23d289c3e5ea003e3f8264df05d1d1a47943cc1f7"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/patch-integrity.json",
+      "sha256": "4534c15a510cc50fdc736a22110c18cb077457c1a674766ffc074c137760cb74"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/wire-source-integrity.json",
+      "sha256": "1fdc61a87449e91407b0c3d301d0d6f9db84b2fd719b01bc87f5dacb47dee090"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/citation-integrity.json",
+      "sha256": "6618e843bca285db31da0aa47d0bf757d21bbb86c7674b064d7adba565882d45"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/retention-audit.json",
+      "sha256": "413095f2219ee556e36395c2cd1b6cba54ba3b827e1714271587fdbe24d4c5cd"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/dispatch-status.json",
+      "sha256": "f21fa9a99368b9461c7ef23696b053236b8f6269d4cb2b36207b1ef2e50875d6"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/continuation-plan.json",
+      "sha256": "c6212439d496eb6c31b003bf190b1571bbbf34dc77f01696d22d864192d7e21c"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/shard-0.log",
+      "sha256": "945ea158ac3b08239061e65d087dca882d7b57f1e43327e52cd1a2a08b840fa7"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/continuation-0.log",
+      "sha256": "693a9c67d5efb4f42cf7f2b5fe12ee4df0661c94d48bdbc5c2e5b508d14d8cca"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/continuation-1.log",
+      "sha256": "67af07b1f9d0353aa37b011eec0028c1642887e7120e5276e4936fea9e60f2a7"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/continuation-2.log",
+      "sha256": "6f180a2c8d6220e477eb8f18af8c0b4e413e3a358b6838260997a5af5c2e91ea"
+    },
+    {
+      "path": "artifacts/agent-fact-patches-2026-09-23/continuation-3.log",
+      "sha256": "f2cf63dbc4ab410f7bf5f6c0de7ab811baa9d772be5f5d43a5a76066ef098e66"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-82d7918f493b42c98e022aa373b2272f/result.json",
+      "sha256": "111c02a5d6bcea9884591862c257c6f63e6fce649c176710b0a8db04f93f9869"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-58ff4839c3ba43cc8b421b795344fe0f/result.json",
+      "sha256": "746fd66a1b18f99666e05eacabe378b3bba9fcf7182b55ec77666349e0435417"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-6a7091c75ffd49cabf4c7443b3c102fc/result.json",
+      "sha256": "4df950f5ab45f60b35ed99692eba0338bcbc3d6a1779089cda6ddc6b2ddb7b8a"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-2ebb7774f82a4f71af06c50037361ff0/result.json",
+      "sha256": "ca4ba47c74885e43752910559babd86ca5a0cb44b93d805eb600ab615f266e8b"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-522d48a0d17c49febf136798707057c3/result.json",
+      "sha256": "b40cf39c694af1ec7b442aacc1311a16f1cca8612feeb24fc7f2e16abedc72bf"
+    }
+  ]
+}

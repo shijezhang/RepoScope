@@ -9,10 +9,10 @@ from pathlib import Path
 
 from reposcope.config import Settings
 from reposcope.coverage import binding, validity
+from reposcope.execution.comparison import compare_results
 from reposcope.execution.runner import TestRunner
 from reposcope.graph.store import Store
 from reposcope.indexing.parser import build_snapshot
-from reposcope.jobs.worker import compare_results
 
 try:
     from .case_locator import locate_case

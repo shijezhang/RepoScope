@@ -1,0 +1,270 @@
+{
+  "scope": "Three selected named-call-neighbor development probes; not full30 or formal quality proof",
+  "implementation_hash": "a80f8517c15b613db3504294f8c9c79b2b8b561c4391613f09dc61b4c7a30a25",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 3,
+  "charged_tokens": 50738,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "failed": 1,
+    "completed": 2
+  },
+  "review_model_calls": 3,
+  "review_charged_tokens": 7554,
+  "answer_changes": 0,
+  "citation_checks": 36,
+  "neighbor_binding_checks": 7,
+  "displayed_named_neighbors": 3,
+  "rows": [
+    {
+      "task_id": "click-02",
+      "run_id": "dec34762666f465ea72aaa285b2709fb",
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 16611,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2407,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "8d63cffb3f7959965fe31307e3ba7ea41fa3ee69ac7225be9b9e4eff1226467e"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "93728849427344e1bbb1063093b36ec8",
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17186,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2435,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "e0432d7cdf68d3b085e7808524e204397fc92a9595a612bf2133ca099e744e91"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "bcadb5fdf66a4462aad980350ce16625",
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16941,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2712,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "678c2cf46b52edbaf689dd5782dd5664acfeb91006954edabf21bfb05e64bcca"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-4c939654f1d24e7eb1057dcc4fa1f536/result.json",
+      "sha256": "a4788b3dd815d6c0990da16e76d561ec65c0649a0f995c03ac57a58b843f1e22"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-f52c1bc367a146d4a201142a275e585b/result.json",
+      "sha256": "22d7d91c7c44ad02e88056563cda08f2a19be1fc849f882c0bc91eb0cc211ce5"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-faa57d8e19e64505867eb8b60dbe09ff/result.json",
+      "sha256": "6c3ac3805f435678c067cd9475b28d0075ab29fe6733a175c4e575efa7a07640"
+    }
+  ],
+  "semantic_review_kind": "AI-assisted source inspection; not independent human gold",
+  "semantic_observations": [
+    {
+      "task_id": "click-02",
+      "observed": "Changed token splitting described; caller discovery incomplete.",
+      "issues": [
+        "Base get_neighbors succeeded with zero parsed CALLS. Reusing its symbol in Head returned invalid_symbol.",
+        "Finish context retained only last error; answer incorrectly generalized both snapshot queries as errors.",
+        "Review patch rejected: two fact quotes exceeded 240 characters. Original draft preserved."
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "observed": "Base CALLS returned api.py:old_order and appeared in next model request.",
+      "issues": [
+        "Head query reused Base symbol and failed. Finish context omitted prior successful relation result.",
+        "Answer still listed order/plugin as potential legacy/Base.price callers based on navigation. Their source instead calls total.",
+        "Review accepted keep/unreviewed without changing answer."
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "observed": "Base CALLS and source reread support old_order -> legacy after deletion.",
+      "issues": [
+        "plugin getattr targets total; it does not establish a dynamic call to legacy.",
+        "Retained import of deleted legacy can affect api module loading; this was not fully explained.",
+        "Review accepted unchanged. No target tests executed."
+      ]
+    }
+  ],
+  "request_context_diagnosis": [
+    {
+      "task_id": "click-02",
+      "wire_artifact_id": "13a119b482dba618ee324b469c227420cb03db89419ea3c4054c1a83da72729d",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "error",
+          "call_neighbors": null
+        }
+      ],
+      "omitted_result_count": 1
+    },
+    {
+      "task_id": "fixture-06",
+      "wire_artifact_id": "41c05943b76a7f3a596317d6d9291ebe09a517b53cde3ed38cdc562691636fc8",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "error",
+          "call_neighbors": null
+        }
+      ],
+      "omitted_result_count": 1
+    },
+    {
+      "task_id": "fixture-02",
+      "wire_artifact_id": "dbaaf9dccf89dbbc973226931a7027963067702d9967e7f91dac57a190b1c706",
+      "history": [
+        {
+          "tool": "get_neighbors",
+          "status": "ok",
+          "call_neighbors": [
+            {
+              "symbol_id": "dc48d041203aa575efa2004b007ec182a095c333bf23bb2219ad85c9f50b6382",
+              "resolution": "resolved",
+              "edge_index": 0,
+              "label": "api.py:old_order",
+              "evidence_id": "6430e3324f3ea05a574ef0f762d599714f9dbbe4296789091ed3483f68613cb2"
+            }
+          ]
+        },
+        {
+          "tool": "read_evidence",
+          "status": "ok",
+          "call_neighbors": null
+        }
+      ],
+      "omitted_result_count": 0
+    }
+  ],
+  "patch_replay": [
+    {
+      "task_id": "click-02",
+      "accepted": false,
+      "error": "2 validation errors for ReviewPatch\nchecks.0.facts.0.quote\n  String should have at most 240 characters [type=string_too_long, input_value='    def split_envvar_val...f.envvar_list_splitter)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_long\nchecks.0.facts.1.quote\n  String should have at most 240 characters [type=string_too_long, input_value='    def split_envvar_val...      return [rv or \"\"]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_long"
+    },
+    {
+      "task_id": "fixture-06",
+      "accepted": true,
+      "changed": false
+    },
+    {
+      "task_id": "fixture-02",
+      "accepted": true,
+      "changed": false
+    }
+  ],
+  "source_observation_anchors": [
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "path": "src/click/types.py",
+      "sha256": "043e50aaae21fbc91ac0198e2332659aae31cd38407f8c02bda38b652043371d"
+    },
+    {
+      "task_id": "click-02",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "commit_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "path": "src/click/types.py",
+      "sha256": "162ffb706e6f1bd1621e77184b8e727b8cc329d358f60157ebd0b18a177167ab"
+    },
+    {
+      "task_id": "click-02",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/click-02/repository",
+      "commit_sha": "9cd90885b1a00c36d6e3957e5e9cb888de325e9e",
+      "path": "src/click/core.py",
+      "sha256": "4359c455d72d670bc83ce96de2f7c7928d136271c2784e3450412e97c5a9cafb"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "path": "calc.py",
+      "sha256": "f4e2e9ce06e2445e0955257df5ceb79c1c3572ccd10b28e4288d2f476770dbc2"
+    },
+    {
+      "task_id": "fixture-06",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-06/repository",
+      "commit_sha": "7a63b7879ad729b8d64148b58b7aed212e1a8843",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "path": "calc.py",
+      "sha256": "e5e0021cd238e1b593365e6ab671f7916c20c2985741612bc79c8a95c7aaeb4e"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "base",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "commit_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "path": "calc.py",
+      "sha256": "01b70a1c9f9d38c7f4686f66ea4fca35b5725f1974d40d568751a302430adc4d"
+    },
+    {
+      "task_id": "fixture-02",
+      "side": "head",
+      "repository": "artifacts/benchmark-replay/run-77d8dcd97b5f465083e2c4a43b7cd8fd/fixture-02/repository",
+      "commit_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "path": "api.py",
+      "sha256": "b211ab51924e52b5f0f26ebfa94f4dc8f1a63753b0c3ca37680e6929b42bf489"
+    }
+  ]
+}

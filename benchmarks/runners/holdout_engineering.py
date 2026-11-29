@@ -12,10 +12,11 @@ os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARAL
 
 from reposcope.analysis.impact import analyze  # noqa: E402
 from reposcope.config import Settings  # noqa: E402
+from reposcope.execution.comparison import compare_results  # noqa: E402
 from reposcope.execution.runner import TestRunner  # noqa: E402
 from reposcope.graph.store import Store  # noqa: E402
 from reposcope.indexing.parser import build_snapshot, semantic_hash  # noqa: E402
-from reposcope.jobs.worker import Worker, compare_results  # noqa: E402
+from reposcope.jobs.worker import Worker  # noqa: E402
 from reposcope.retrieval.search import Search  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]

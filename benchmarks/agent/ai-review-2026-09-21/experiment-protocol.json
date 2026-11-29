@@ -1,0 +1,60 @@
+{
+  "scope": "Selected development failure diagnosis, not holdout or causal quality benchmark",
+  "frozen_at": "2026-09-21T09:18:47.938855+00:00",
+  "control_dataset": "artifacts/agent-upgrade/dataset-c79bd88023914ab9a7760662bfc58efa/result.json",
+  "control_implementation_hash": "df8f6977baab86ae87b3895610498d2ee4f8a0657913d064c1c2f0732b851879",
+  "task_ids": [
+    "click-03",
+    "click-agent-history-01",
+    "click-agent-history-03",
+    "click-agent-history-07",
+    "httpx-agent-history-01",
+    "httpx-agent-history-06"
+  ],
+  "tasks_hash": "bd23b24c6480de3c0dceea63b85aedae2b5a84cf5588ea3f1bf4cc3dce2ca7f5",
+  "configuration": {
+    "tokens": 24000,
+    "decisions": 8,
+    "max_model_tokens": 144000,
+    "prepare_only": false,
+    "test_policy": "read-only; run_tests never offered"
+  },
+  "planned_treatment": "Snapshot-bound paired diff windows before broad impact seeds; explicit excerpt/omission markers; prompt distinguishing actual changed lines from relevant candidates",
+  "repeats_per_arm": 1,
+  "order": "control then treatment; not randomized",
+  "reviewer_kind": "ai",
+  "formal_scoring_allowed": false,
+  "target_tests": "not executed; read-only source investigation",
+  "selection_reason": "Known module/comment/template changes, unrelated small-symbol context and mismatched before-after evidence in original semantic review",
+  "followup_treatment": {
+    "frozen_at": "2026-09-21T09:36:40.310386+00:00",
+    "reason": "First treatment exposed loss of previously seen diff when tool-schema floor or older history occupied the packing target; reproduce and repair retention before evaluating again",
+    "same_task_ids": [
+      "click-03",
+      "click-agent-history-01",
+      "click-agent-history-03",
+      "click-agent-history-07",
+      "httpx-agent-history-01",
+      "httpx-agent-history-06"
+    ],
+    "same_configuration": {
+      "tokens": 24000,
+      "decisions": 8,
+      "max_model_tokens": 144000,
+      "prepare_only": false,
+      "test_policy": "read-only; run_tests never offered"
+    },
+    "changes": [
+      "admit paired diff evidence before older history",
+      "allow a bounded evidence reserve above the schema floor within remaining budget",
+      "keep latest observation mandatory; omit later pairs if needed"
+    ],
+    "prompt_version": "investigation-v4-retained-diff-windows",
+    "repeats": 1,
+    "limitations": [
+      "Adaptive development iteration after inspecting first-treatment failures",
+      "Full backend tests ran concurrently with treatments; wall-time comparisons are confounded",
+      "No formal quality score or confidence interval"
+    ]
+  }
+}

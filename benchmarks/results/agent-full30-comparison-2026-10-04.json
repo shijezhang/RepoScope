@@ -1,0 +1,177 @@
+{
+  "scope": "Within-run paired AI source review; not independent human quality",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "verdict_counts": {
+    "draft": {
+      "incorrect": 8,
+      "partial": 11,
+      "supported": 9,
+      "no_answer": 2
+    },
+    "final": {
+      "incorrect": 8,
+      "partial": 11,
+      "supported": 9,
+      "no_answer": 2
+    }
+  },
+  "transitions": {
+    "incorrect -> incorrect": 8,
+    "partial -> partial": 11,
+    "supported -> supported": 9,
+    "no_answer -> no_answer": 2
+  },
+  "rows": [
+    {
+      "task_id": "click-01",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "click-02",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-03",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "httpx-01",
+      "draft": "no_answer",
+      "final": "no_answer"
+    },
+    {
+      "task_id": "httpx-02",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "httpx-03",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "fixture-01",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "fixture-02",
+      "draft": "no_answer",
+      "final": "no_answer"
+    },
+    {
+      "task_id": "fixture-03",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "fixture-04",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "fixture-05",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "fixture-06",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "draft": "supported",
+      "final": "supported"
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "draft": "incorrect",
+      "final": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "draft": "partial",
+      "final": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "draft": "supported",
+      "final": "supported"
+    }
+  ]
+}

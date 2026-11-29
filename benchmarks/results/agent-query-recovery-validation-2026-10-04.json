@@ -1,0 +1,199 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected query-recovery and retained-observation probes; not full30 or formal quality proof",
+  "implementation_hash": "e2dffcd621409baaa06d3dbb4dba4441be9c384a222b08683f763db42c33a5da",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "targeted_passed": 5,
+    "backend_passed": 259,
+    "ruff_check": "passed",
+    "ruff_format_files": 131,
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed"
+  },
+  "offline_replay": {
+    "external_requests": 0,
+    "original_stores_modified": false,
+    "tasks": 2,
+    "rows": [
+      {
+        "task_id": "click-02",
+        "variant": "old_packing",
+        "remaining_tokens": 13054,
+        "request_upper_bound": 11041,
+        "omitted_results": 1
+      },
+      {
+        "task_id": "click-02",
+        "variant": "retention_only",
+        "remaining_tokens": 13054,
+        "request_upper_bound": 11040,
+        "omitted_results": 0
+      },
+      {
+        "task_id": "click-02",
+        "variant": "retention_and_diagnostic",
+        "remaining_tokens": 13054,
+        "request_upper_bound": 11014,
+        "omitted_results": 0
+      },
+      {
+        "task_id": "fixture-06",
+        "variant": "old_packing",
+        "remaining_tokens": 12546,
+        "request_upper_bound": 10724,
+        "omitted_results": 1
+      },
+      {
+        "task_id": "fixture-06",
+        "variant": "retention_only",
+        "remaining_tokens": 12546,
+        "request_upper_bound": 10684,
+        "omitted_results": 0
+      },
+      {
+        "task_id": "fixture-06",
+        "variant": "retention_and_diagnostic",
+        "remaining_tokens": 12546,
+        "request_upper_bound": 10654,
+        "omitted_results": 0
+      }
+    ]
+  },
+  "real_model": {
+    "tasks": 3,
+    "charged_tokens": 50525,
+    "unknown_usage": 0,
+    "review_status_counts": {
+      "completed": 3
+    },
+    "review_charged_tokens": 7557,
+    "answer_changes": 0,
+    "citation_checks": 28,
+    "neighbor_binding_checks": 13,
+    "retained_observation_checks": 2,
+    "invalid_symbol_count": 0,
+    "live_error_recovery_verified": false
+  },
+  "limitations": [
+    "Offline reconstruction is a packing probe, not resumed model execution or measured semantic improvement.",
+    "No live invalid_symbol occurred; recovery guidance is only unit/offline verified.",
+    "Three unchanged review answers; query scope overclaim and incorrect dynamic target remain.",
+    "No full30 rerun, no human gold, no holdout/B0-B4 quality proof; semantic review default off."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/audit.json",
+      "sha256": "5ce2a48e3ba145208dad0dc1db5835a5822506da17cebe6d33b692d20447f868"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/audit.log",
+      "sha256": "5ce2a48e3ba145208dad0dc1db5835a5822506da17cebe6d33b692d20447f868"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/audit.py",
+      "sha256": "3423b009e1a6b08ab3abb55f33e1022ffa9a234d46badf8ae18a29d8407db056"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/backend.log",
+      "sha256": "e7cbebc9905cef78f21e2031006506a6e8945ee40f9f59f7102befb9f7bbf4f0"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/case-0.log",
+      "sha256": "17fdd8f597dab483f5cc59d4b3b8ceed3b8bde62828fb9a036a4c0306ac3b069"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/case-1.log",
+      "sha256": "cb9fb27bb68e7dc4c48bbc95549bfa50b11519b9dbb8e22391dc37188d2eb7ba"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/case-2.log",
+      "sha256": "d79e5976a5f8c5b65fc82506e04b19d97cf4fe72bb43d2e3359db23ad19502b2"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/click-02-old_packing-wire.json",
+      "sha256": "34dcd2a9f0f25c6b922f94f12f72c59b593a9c3895df4664603876ac903eb5c7"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/click-02-retention_and_diagnostic-wire.json",
+      "sha256": "ac9a15aad9914512d5687dd7a8523f52bcaedaac56d77caf66a969ff65ccb194"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/click-02-retention_only-wire.json",
+      "sha256": "c539392d0644ff5eb9bb71a41eaef4655c571aa86e4693a7a7ebec5b31973ba9"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/fixture-06-old_packing-wire.json",
+      "sha256": "c96bf59599cf58106aca7bbe86b98a8bbf7a9076daf181200ccc9e9e980d2a2c"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/fixture-06-retention_and_diagnostic-wire.json",
+      "sha256": "84c353e95bd422ad0b16759c9a61810c63aad2c9bc2a94d35289be74899ece14"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/fixture-06-retention_only-wire.json",
+      "sha256": "cd592396993b9333bb7ff59cb5160e87679ca704f6332f5b14a14d63f0d3ce8c"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/format.log",
+      "sha256": "863c297bf054f58e00355843f605bc7e6517d6ba4b2f5165ddba7de9b3a60bb4"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/integrity.json",
+      "sha256": "a3e0058cdf062565ac634f82a82a74e8261316d9567f46a678d99591b8c71a0e"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/replay.json",
+      "sha256": "cb2f76466b6616abf28321bb9e3050efd69712796d51574b7bf4b9a573e1d35d"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/replay.py",
+      "sha256": "219a9025f0eaeac44459f82684bd0f6e24998be9643224269778da95b1437dae"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/request-traces.json",
+      "sha256": "cbbb4c94ab2c6f695778557adf090c107d2af47d566c59165214581b32dea920"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/ruff-format.log",
+      "sha256": "8f54ec861a76fc44aebfec6bc4ffd4a23bf75dceacc9ae5028bb9d634db66a53"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/run.py",
+      "sha256": "0e60d6218079c93bb67c7c447c82636afdec64c514937a35240d3f0083652cf3"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/started.json",
+      "sha256": "d29a1fcd117b97b72f22cb524b00838ef79edce4017dbb702b756d8cb52a6b27"
+    },
+    {
+      "path": "artifacts/agent-query-recovery-2026-10-04/targeted.log",
+      "sha256": "95769fc189eccd62c825a5f0a35b96ec4d1ef7f17683013e89e5546b5a1658f0"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-e994e6b858724aa8a31dcfa272c8cf47/result.json",
+      "sha256": "278bc8b4f2a5cdaed15ac70eb5bcbe5bc81018cab505b621d9c99ba0c6cd4ee9"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a926f21552444496acb3c4892589470a/result.json",
+      "sha256": "d88c9564621d7d36f05954dc402484ada5476cf6d6f68f8d0851bfbd9d032aa3"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d03032c9510744d8874e4bb7e48c4e0f/result.json",
+      "sha256": "6ce3ca01c7523433d85581b40e15e385eedfb1f9af4cb71689ffb96f41cab193"
+    },
+    {
+      "path": "benchmarks/agent/query-recovery-2026-10-04/protocol.json",
+      "sha256": "b23f17f41f3ba0cda691b03a1249d2bee27626596473645e31e9809eddd916d1"
+    },
+    {
+      "path": "benchmarks/results/agent-query-recovery-2026-10-04.json",
+      "sha256": "96ee3ee0e1d8f9e33ce75e831003442e63ada611f7ac2a2a8aee498cb034fb68"
+    }
+  ]
+}

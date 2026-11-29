@@ -1,0 +1,122 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected query-scope and unresolved-source probes; not full30 or formal quality proof",
+  "implementation_hash": "27efb6c4aa6d6348eb82e128e4fa56fc3077b9c85e827b458157c380bb29a304",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "targeted_passed": 6,
+    "backend_passed": 263,
+    "ruff_check": "passed",
+    "ruff_format_files": 131,
+    "frontend": "unchanged; not rerun",
+    "target_tests": "not executed",
+    "parser": "unchanged v5; original snapshot/graph unchanged in new test"
+  },
+  "real_model": {
+    "tasks": 3,
+    "charged_tokens": 50910,
+    "review_status_counts": {
+      "completed": 3
+    },
+    "review_charged_tokens": 7627,
+    "unknown_usage": 0,
+    "answer_changes": 0,
+    "citation_checks": 28,
+    "neighbor_binding_checks": 12,
+    "unresolved_line_checks": 34,
+    "retained_observation_checks": 3,
+    "invalid_symbol_count": 2,
+    "successful_live_error_recoveries": 0
+  },
+  "limitations": [
+    "Literal source names are not resolved runtime targets.",
+    "Single source line may omit the rest of a multiline expression; compact projection omits whole diagnostics under byte cap.",
+    "Two error diagnostics visible, but answer-reserve guard finalized before explicit recovery lookup.",
+    "One literal-target improvement, other semantic errors and reduced caller discovery retained.",
+    "All three reviews unchanged. No formal quality/cost gain or independent human gold.",
+    "Full30 not rerun; P1 reliability and P2 human/holdout/B0-B4 incomplete; review default off."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/audit.json",
+      "sha256": "a252f4e4f92e2eab0829db4aba593c0b2cf359683f390627402c125f9c7231b7"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/audit.log",
+      "sha256": "a252f4e4f92e2eab0829db4aba593c0b2cf359683f390627402c125f9c7231b7"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/audit.py",
+      "sha256": "75b6ed4bc74fd67726e42b0fa8fe418a6fcf7ad4d9bc2bc6cee791181ad1dadd"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/backend.log",
+      "sha256": "a4f21c2e3382e32ae3a6c7c368552ec7cd775fbf09bbcf71c2bee0f14e624aa8"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/case-0.log",
+      "sha256": "3334928d2fb52537e47ca90223d7baa083c5052846e464032dc5fd70206e836f"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/case-1.log",
+      "sha256": "0b934368cef1f374160883425427d638e303515d84028eb2ba5fe99d705595ec"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/case-2.log",
+      "sha256": "c1980fca7b97b73840dad49b88c9ac8e23310641f6a9872e02b30aef8404ea93"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/format.log",
+      "sha256": "8738ed88e3a8e3a7c4cfa4b82bcef5f6145926e2ae536d7c490dc514c54dda12"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/integrity.json",
+      "sha256": "5edbd87faad547252daa7e0f55f197fba278795c69038b0691f075952beba814"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/request-traces.json",
+      "sha256": "3d12f771b981c600ab54c5ba5dff4c1e036824922a504d5c49ae7c21b60188d7"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/ruff-format.log",
+      "sha256": "8f54ec861a76fc44aebfec6bc4ffd4a23bf75dceacc9ae5028bb9d634db66a53"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/run.py",
+      "sha256": "fea45131cd7546f55292ef86a622dfc0b789ef057841eb3befac5851eda909af"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/started.json",
+      "sha256": "ce4aea76f5591b883c1dfc8a34f50af10d71875fb54686aba1b768623328256e"
+    },
+    {
+      "path": "artifacts/agent-relation-scope-2026-10-04/targeted.log",
+      "sha256": "732d15c0bd95770a074b9868b6db6dbf124d2e7209809bfeb6195c3722e003ba"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a2a653e796a546d9ae3afa5efc63f59f/result.json",
+      "sha256": "6f04d2f26cec4222ee8a671cc2f43b76f7ccdb1d3f2a44f64584eeda10d70c04"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-9f9616507f984c789c9ef41c5da35697/result.json",
+      "sha256": "4921ec8b24608c315aac0debc34ffaa635b7678175bb3c4c072437e05276df95"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-2f3f43f969a94014b463db13d682791c/result.json",
+      "sha256": "5f687b67bca96757048c59126b5d5452212041494ba56fab44298ecc281a5af4"
+    },
+    {
+      "path": "benchmarks/agent/relation-scope-2026-10-04/protocol.json",
+      "sha256": "24875eb2bdfd940648aa3184bfa6ca27505aab879da6043899693b24521030ec"
+    },
+    {
+      "path": "benchmarks/results/agent-relation-scope-2026-10-04.json",
+      "sha256": "b4a70d0b77f11e81ee83b8a23b0267b75d5d0e27f6a05261e22a6b04162c3383"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ def publish_index(store, snapshot, profile="default", models=None):
         raise RepoScopeError("snapshot_not_ready", "Cannot publish an incomplete parsed snapshot")
     if models is not None and not snapshot.symbols:
         raise RepoScopeError("retrieval_corpus_unavailable", "An empty snapshot has no strong-index corpus")
-    search = Search(snapshot)
+    search = Search(snapshot, cache_root=store.settings.home / "vectors")
     record = {
         "repo_id": snapshot.repo_id,
         "profile": profile,
@@ -63,10 +63,15 @@ def publish_index(store, snapshot, profile="default", models=None):
     }
 
 
-def search_published(store, repo_id, query, profile="default", models=None, limit=20):
+def search_published(store, repo_id, query, profile="default", models=None, limit=20, *, publication_id=None):
     # Read pointer+record in one SQLite statement; retain this record throughout
     # the query even when another build publishes a newer version.
-    record = store.active_index(repo_id, profile)
+    if publication_id is None:
+        record = store.active_index(repo_id, profile)
+    else:
+        record = store.publication(publication_id)
+        if record and (record["repo_id"] != repo_id or record["profile"] != profile):
+            raise RepoScopeError("index_profile_mismatch", "Frozen publication belongs to another repository/profile")
     if record is None:
         raise RepoScopeError("index_not_published", "No complete index is published for this repository/profile")
     if record["publication_id"] != digest({k: v for k, v in record.items() if k != "publication_id"}):
@@ -74,7 +79,7 @@ def search_published(store, repo_id, query, profile="default", models=None, limi
     if record["model_configuration_hash"] != (digest(models) if models is not None else None):
         raise RepoScopeError("index_profile_mismatch", "Query models differ from the published index configuration")
     snapshot = Snapshot.model_validate(record["snapshot"])
-    search = Search(snapshot)
+    search = Search(snapshot, cache_root=store.settings.home / "vectors")
     if [tokenize(text) or ["_"] for text in search.texts] != record["sparse_terms"]:
         raise RepoScopeError("index_publication_invalid", "Sparse index differs from its published snapshot")
     if record["mode"] == "strong":

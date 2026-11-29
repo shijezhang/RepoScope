@@ -1,0 +1,184 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected structured relation-reference development probes; not full30 or formal quality proof",
+  "implementation_hash": "c5e22eddaa3771fcac6fd9d305c1cf8df06d2e6898c734df8186a74420e107db",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "checks": {
+    "initial_targeted": {
+      "passed": 5,
+      "failed": 1,
+      "cause": "Scripted provider fixture omitted existing required summary; fixed test input"
+    },
+    "targeted_passed": 7,
+    "backend_passed": 268,
+    "ruff_check": "passed",
+    "ruff_format_files": 132,
+    "frontend": "unchanged; no dedicated relation panel added; not rerun",
+    "target_tests": "not executed"
+  },
+  "real_model": {
+    "tasks": 3,
+    "charged_tokens": 49088,
+    "review_status_counts": {
+      "skipped": 1,
+      "completed": 2
+    },
+    "review_model_calls": 2,
+    "review_charged_tokens": 4960,
+    "unknown_usage": 0,
+    "answer_changes": 0,
+    "declared_relation_checks": 2,
+    "citation_checks": 26,
+    "neighbor_binding_checks": 8,
+    "unresolved_line_checks": 20
+  },
+  "recovery_budget": {
+    "scope": "Copied historical pre-finish input; existing wire protocol and 256 output tokens; no new observation cost included",
+    "external_requests": 0,
+    "original_stores_modified": false,
+    "rows": [
+      {
+        "task_id": "click-02",
+        "remaining_tokens": 12894,
+        "current_answer_upper_bound": 11015,
+        "minimal_lookup_request_upper_bound": 4500,
+        "combined_upper_bound": 15515,
+        "fits_preserving_answer_reserve": false
+      },
+      {
+        "task_id": "fixture-06",
+        "remaining_tokens": 12469,
+        "current_answer_upper_bound": 11262,
+        "minimal_lookup_request_upper_bound": 4445,
+        "combined_upper_bound": 15707,
+        "fits_preserving_answer_reserve": false
+      }
+    ]
+  },
+  "limitations": [
+    "Validation covers declared observed CALLS only; unreferenced prose, absence and behavioral implications are not validated.",
+    "Candidate resolution derived from snapshot, never promoted by the model.",
+    "Two relation refs adopted and retained by review, but semantic problems persist.",
+    "No new recovery dispatch: compact lookup plus answering reserve does not fit historical remaining budget.",
+    "Full30 not rerun; P1 semantic reliability and P2 human/holdout/B0-B4 incomplete; source review default off."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/audit.json",
+      "sha256": "cfcf503cb7aee01e844312dba5b7fa34d4d8a3908f6513e8e51b6db4c9b6ced7"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/audit.log",
+      "sha256": "cfcf503cb7aee01e844312dba5b7fa34d4d8a3908f6513e8e51b6db4c9b6ced7"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/audit.py",
+      "sha256": "13ecdc161425fe9d7c509b5d19f46889d0c410580d2989b1e456384a387bb4e0"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/backend.log",
+      "sha256": "347d79d1d57b58cbf0057244eac5ec3683965b8a4deca03867f12ab17eceb803"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/case-0.log",
+      "sha256": "8b761f194cd3dbbb2a64dbebfadb0d83e0fbb7ce8c9f069279d036c51c0f75b1"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/case-1.log",
+      "sha256": "9eab8b463516006f0e50455358d73777886f856e7a8914c6ff0ae78f8c3d3942"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/case-2.log",
+      "sha256": "ce41a554f516c69a2e664281732018d90a38edf41d0356e0166c4c8f3ba5e1ab"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/click-02-answer-wire.json",
+      "sha256": "f5f216e5a70f388cf79a043e6dd04ea828a0345eb58f0c789a0517f37689ec17"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/click-02-lookup-wire.json",
+      "sha256": "a58782c59090229f7730882a4efeb669af3418e0e1e87e8999c11edda47efab2"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/fixture-06-answer-wire.json",
+      "sha256": "fc1f1cd6536f05cd3b766c8f2bac3a0db9593823e38db4fd7b28b4d0a5ed041c"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/fixture-06-lookup-wire.json",
+      "sha256": "89d89f0a4b9b6d0fd8218256dda75762165aaad8acfd7177622ee9aa6b51be91"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/format.log",
+      "sha256": "67e53d6943041b5b53d20bbfa3ad67283ce29387a4d8efecfb6d9c328972de2a"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/integrity.json",
+      "sha256": "6f8dd2c8a0d09e3796d5279eb900667579d9edd6bfa8935d1fe7e9e189f7cc15"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/recovery-budget.json",
+      "sha256": "5a481521bfec067b4b782edaf735d374395f2decfd89dfaba1fafb89712e6dc6"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/recovery-budget.py",
+      "sha256": "4ca58a572d92e3f92280d43e2694de11b309562a82dc3b3726a59467b58aeaf3"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/request-traces.json",
+      "sha256": "0c50658474da73bc7f0e31f1b6a12c709418e6db87d5b11c8cbb0e66b1c908dc"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/roundtrip-debug.log",
+      "sha256": "8201f426744e1871d4da40e94975ac82d7e868cb56026f9b8eccf38f291c7699"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/ruff-fix.log",
+      "sha256": "ddaf178635935ae1223f3221c95e2c4415a070341bdc6d79d472cc8f887d8303"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/ruff-format.log",
+      "sha256": "5b8e82f27798cc2eff06701078bbd450d009abc1203470c6e1797343e9fe23fc"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/run.py",
+      "sha256": "1cc6f15ebadb7661aa9b8ae606aaff4c1759b1a90db3ccd5b771efd7b0851399"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/started.json",
+      "sha256": "f35bc9dceaba036b28236e0497671648634461e60823c1e00c6c64886a801064"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/targeted-final.log",
+      "sha256": "9c4993cac3b5e112228561d02c3dd32a7eb18b06ff88af3ba371fa11f074140a"
+    },
+    {
+      "path": "artifacts/agent-relation-refs-2026-10-04/targeted.log",
+      "sha256": "15c6983a58aae88162bdcd215d871675bb7f5ecfd7c767ccfce0fab293cf2899"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-5870aca40f7641388ca51363a6f05f10/result.json",
+      "sha256": "f894e79c1f0bafeb9721c3b5230ff8a59a73bc744535c8bc75951a0ee4905d9d"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-ca272d6250b04ff9a59e31b5b5f59fae/result.json",
+      "sha256": "299271ac1ea100987894bf20c3328b1acdb3b0f9f3e9645929bed8a0f406be98"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-2dadf0456b99483e90b30531ff4fe048/result.json",
+      "sha256": "db31376e727e53b3322cd840cb8601d942ae5ace8fc0ea3bf1f7141332cddd2c"
+    },
+    {
+      "path": "benchmarks/agent/relation-refs-2026-10-04/protocol.json",
+      "sha256": "0f215a1336bcb551f82e2297e48822a74827e27c99bd4cda78263774e0d5b52c"
+    },
+    {
+      "path": "benchmarks/results/agent-relation-refs-2026-10-04.json",
+      "sha256": "c78d67cc05869d0bb6cdecdb13488d98d9eee4d41c560f4b90df9472b9507d15"
+    }
+  ]
+}

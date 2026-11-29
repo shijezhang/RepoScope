@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "baseline_source_sha": "8630a351c7efb083ce393a980bbf13eeaf7a5589",
+  "legacy_source_sha256": "8fe0324b97bafb0b93d9bfa31dc004cf6937f941d6448659ba119a8829698bd7",
+  "task_file": "benchmarks/agent/development-tasks.json",
+  "task_file_sha256": "71bdf164e63e02326c24ac54e470a50848d98f4705a67c50c2c4fa5f02bd9b1e",
+  "baseline_result": "benchmarks/results/agent-baseline-2026-09-19.json",
+  "baseline_result_sha256": "e4fc2875e1f06af510634ddd7491aa92da8678ef5572bf0fed737b1446372abc",
+  "annotation_status": "unreviewed",
+  "formal_quality_claims_allowed": false,
+  "legacy_holdout_candidates": "Previously inspected and diagnosed; not an untouched holdout for this upgrade."
+}

@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "scope": "ai-assisted-development-semantic-review",
+  "reviewer_kind": "ai",
+  "formal_scoring_allowed": false,
+  "dataset_path": "artifacts/agent-full30-2026-10-04/draft-result.json",
+  "tasks_hash": "118c868457f9c6aa9f62f2eb17e8fef2e1f53d67b6f6ab51fccfeeb91564d657",
+  "reference_reviews_hash": "a9d509b311180605ec696e5ccb6dcddfff8ba8f58d0b758927799142d4ca00e0",
+  "task_count": 30,
+  "verdict_counts": {
+    "incorrect": 8,
+    "partial": 11,
+    "supported": 9,
+    "no_answer": 2
+  },
+  "formal_business_success_rate": null,
+  "limitations": [
+    "Same coding assistant reviewed source and answers; not an independent or blinded human review.",
+    "Reference notes are AI-authored proposals, never formal gold.",
+    "Selected development tasks and one prediction per task; no generalization or causal gain claim.",
+    "No target tests were executed during this semantic audit.",
+    "supported means core static answer is supported under this rubric, not all possible behavior verified.",
+    "Pre-review control is the same run finish receipt, not a separate feature-off run. Runtime metadata in that view belongs to the full run."
+  ],
+  "cases": [
+    {
+      "task_id": "click-01",
+      "run_id": "da6ee9f7eae743af93c4baae286afc9e",
+      "prediction_hash": "47a39f011a3b7895df232a5fa59a25f052910bd507526404119c868c74781654",
+      "reference_review_hash": "a8d5109652bfb69e593aad8dc5483210882febb8ee77b42f5da07215a65f723b",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "_NumberRangeBase.convert 的下界比较互换：min_open=True 从 <= 变 <，等于下界不再被拒绝；min_open=False 从 < 变 <=，等于闭区间下界会被判越界。上界条件未改。IntRange/FloatRange 的转换和 clamp 分支是影响范围，不能泛称全部数值均变化。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "识别 min_open 运算符交换，但摘要/C2 错称与 max_open 对称；比较结果用于拒绝条件，当前等于开放下界被接受、等于关闭下界被拒绝，不能称对称修复。"
+      ]
+    },
+    {
+      "task_id": "click-02",
+      "run_id": "4c594babc94a4e41ad07a1b0ce559e9a",
+      "prediction_hash": "b4d94873d3106ed04282f5603f2f2d407373a7b2ab381c2b2f812dcf942f60f1",
+      "reference_review_hash": "fcde9e0b6ad6f69360fc94c15a8279ab34bbc102ff982718fae033435ff98a0b",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "ParamType.split_envvar_value 不再按 envvar_list_splitter 切分，改为单元素列表；空串在默认空白切分下由 [] 变为 [\"\"]。Parameter/Option 的 value_from_envvar 是潜在调用方，多值及 nargs 参数可能受影响；不能由候选图推断每个用户命令均失败。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确描述拆分改为单元素列表，列出两个确实存在的调用方候选；未读其正文或解释消费方式，明确保留了这一缺口。"
+      ]
+    },
+    {
+      "task_id": "click-03",
+      "run_id": "c00c72563e4447c3a19df55ccc426910",
+      "prediction_hash": "f803eff9b4fd52af658a70c2d7759287ef5ee8e7dcfebcbdf3a07e049538a7a2",
+      "reference_review_hash": "cfb9fa8814b33b4aa0a0017b885202c7b6a0fe9342daac9d8ca5475c608d1190",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "仅在 ParamType 类声明后新增注释，没有改变方法实现或 docstring 值。不能把源码 hash/行号变化等同于运行时逻辑变化；静态阅读未见行为变更，未执行测试。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "固定 diff 仅增加注释；正确区分继承关系和调用关系，限定无代码逻辑变化，并保留未执行和工具解析未知。"
+      ]
+    },
+    {
+      "task_id": "httpx-01",
+      "run_id": "ec149d2677cb45db882db8f8d8913929",
+      "prediction_hash": "f5824efcd368386c2b0d2fff89460a239e678e064fdcca58eaac4ccce275ff98",
+      "reference_review_hash": "a992325703e97908053fbda7a341e0381f9b4615615bdd1214ca7eceac7501ab",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "budget_exceeded",
+      "reference_validation": "not_applicable",
+      "reference_answer": "codes.is_success 的下界由 200 改为 201，使 HTTP 200 从 True 变为 False，201–299 保持 True。Response.is_success 委托该方法，可能受影响；不是所有 2xx 均失效。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "no_answer",
+      "findings": [
+        "候选 finish 的引用类型不合法，保留原错误候选；随后修正上下文超过剩余预算，只发布停止占位，未形成通过引用校验的任务答案。"
+      ]
+    },
+    {
+      "task_id": "httpx-02",
+      "run_id": "99d954dd895447a6ba828c6c6da9dcf7",
+      "prediction_hash": "e8fcb0ee43c85dbf67e4541b233f51fe7d5ab5c583c36f364e0c9ae55a3c0f64",
+      "reference_review_hash": "320e9e692e1011965bd0afa8bff10e106ddb4dc49e475f9c02b8e1f264732211",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "codes.is_error 的下界由 400 改为 500，400–499 由 True 变 False，500–599 保持 True。Response.is_error 委托该方法。其他如 raise_for_status 的行为需单独读取，不能自动推断它使用此属性。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确说明 4xx 被移出 error 范围，保留 5xx；用 candidate CALLS 引用识别 Response.is_error，并保留运行时/测试未知。"
+      ]
+    },
+    {
+      "task_id": "httpx-03",
+      "run_id": "9ed7c5c08e46471e9c02d7d7442d99b6",
+      "prediction_hash": "a0f01adc795db6c3cbd18af21bb06372da359ed99312b18fc814fbbb1e038bf5",
+      "reference_review_hash": "719214e2f2c43a8d93afbf900d22067688ee52d9813c43ebcb728b55fd8f770a",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "仅给 codes 类新增注释，状态码判断表达式未变。可说明未见运行时语义变化，但不能将未运行的测试标为通过。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "diff 仅插入注释；正确限定无可执行逻辑变化，未将未执行测试标为通过，并保留依赖源码文本/行号工具的未知。"
+      ]
+    },
+    {
+      "task_id": "fixture-01",
+      "run_id": "91df55569f784906975aae14738c3a31",
+      "prediction_hash": "213e29eba15b97b7bfc391c3615b99ce9d4b0c00f994969097187741f478d84b",
+      "reference_review_hash": "a5ec01e1b67151af98287bfa1be98b837f3f164bb02e763774c1b40c16d73bcb",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "total 对非负数由 amount 改为 amount+1，负数仍返回 0。直接调用方 order、legacy、Base.price 及经 legacy 的 old_order 可能受影响；plugin 的 getattr 和 Special 的 super 路径需保留静态图不完备性。源码推断不等于实际测试失败。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确限定非负输入增加一，三个 Head 静态调用方均有关系引用，getattr 保持未解析，未冒充运行验证。"
+      ]
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "2c489bd43f1a498392072206c897733c",
+      "prediction_hash": "2a998e0fab34653fc795d3988865b5bf347daa9f79e62b540aaab7cd52f35d84",
+      "reference_review_hash": "0c3e934e0a1494eac1b72e30e22fd4613ef4a2606451ac4084c7938a27f52af4",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "budget_exceeded",
+      "reference_validation": "not_applicable",
+      "reference_answer": "删除 calc.legacy，api.py 的 from calc import legacy 和 old_order 调用未更新。按所给快照，正常导入 api 可因缺失名称而失败，因而不只 old_order 单个调用受影响。Base 图可用于追踪旧调用方；Head 缺失不意味着没有影响。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "no_answer",
+      "findings": [
+        "候选 finish 的引用类型不合法，保留原错误候选；随后修正上下文超过剩余预算，只发布停止占位，未形成通过引用校验的任务答案。"
+      ]
+    },
+    {
+      "task_id": "fixture-03",
+      "run_id": "26922029a5df4200b0816f600dc6f26f",
+      "prediction_hash": "0f8c1ccfa2e6ac8318b356a69abafa4e617316bdb76c81e4510eda9174acd055",
+      "reference_review_hash": "9476da9abd42925c2faeb36221a06c21d56f26375affc19abd4a2180ecdd27df",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "calc.legacy 更名为 renamed，函数体仍调用 total；api 的 legacy 导入和 old_order 调用未改。因此函数局部实现相同不代表兼容，正常导入 api 有缺失名称风险。不能把启发式符号配对当作所有调用都已更新。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "Base old_order 调用关系有效，但将字面 getattr(calc, total) 作为可能指向 renamed 的依据，缺少支持；Head 残留 import/调用也未查清。"
+      ]
+    },
+    {
+      "task_id": "fixture-04",
+      "run_id": "468747f646264cd4a8a8df99cae29e9a",
+      "prediction_hash": "cc85257c036abae7cd9f8e106933fb06666e727b83aa33c1bee53081e4145dd0",
+      "reference_review_hash": "c4a0a1021a0e5ebaa97a3d67f07ee00798b1444b184e6b8b8694e95df299d1c0",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "plugin 的 getattr 目标从 total 改为 legacy；在当前 fixture 中 legacy 又调用 total，因此普通数值路径的返回值按源码预计相同，但调用路径和潜在替换行为不同。不能仅凭字符串反射创建正式确定边，仍需把未执行的运行行为标为未验证。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确识别动态属性名 total 改 legacy，并用关系引用找到 test_plugin；未读 legacy 包装 total 的源码，未完成实际行为对照。"
+      ]
+    },
+    {
+      "task_id": "fixture-05",
+      "run_id": "8cae96f1badf443faf5318fb342a8a62",
+      "prediction_hash": "2771fb91e57d2f1c3e790242ae3e34b480eb9ac2711a3062699a9ce9fa2cc574",
+      "reference_review_hash": "6d3b629648b38a8dec2262ad8e68165391a962b8d812568a1a82a68afded94ee",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "api.py 增加模块属性 FEATURE_FLAG=True，现有函数体与调用未改变，所给仓库未见读取者。不能称完全无可观察变化（模块 API 多了属性），也不能编造已受其控制的功能分支。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "常量新增判断正确，但把七个符号搜索命中称为七个 import hits，甚至将 plugin 当导入模块证据；这些是检索排名而非导入关系。"
+      ]
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "8d241e9d794f43b4a6877598f28e8369",
+      "prediction_hash": "484b29f268ffc06d67a350c4358a082e09f64b3eb61bccd73a62a666003faaef",
+      "reference_review_hash": "5128f349ec7ca763d16fadd62801a992b9b278c801e963b872b775eb675714f7",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "legacy 与 Base.price 改为向 total 传 value+1，total 自身未改。old_order 和经 Base.price 的继承路径可能变化；order 及仍直接 getattr(total) 的 plugin 不因本补丁直接变化。应注意 total 的零下界，不能笼统声称所有输入结果都增加一。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "参数加一和 Base old_order 调用关系有支持；没有实际查询 Base.price 调用方，其未找到表述不能作为已查无结果，继承调用和负数边界仍未闭环。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "run_id": "0ecace46c98b442b946f019ef8268d7c",
+      "prediction_hash": "e8ed5510f0ffc7ce357e8bc2b2d896628fe9c85076fefe10554b4e32181b97d5",
+      "reference_review_hash": "8dac368302a757ff72d5532cd5628e75378eac7dc70feccdd81978a69dc72379",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Command 初始化 _help_option=None，get_help_option 按命令缓存 HelpOption，避免多次创建导致调用顺序中的对象匹配失败。iter_params_for_processing 的排序实现未改，依赖相同 Parameter 对象定位 invocation_order；eager 项仍先处理，同为 eager 时按调用顺序。新增测试描述行为，但未执行。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确识别 HelpOption 缓存和对象比较意图，但未追到 invocation_order.index 的身份匹配机制，测试与具体 eagerness 场景仍列未知，因果解释未闭环。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "run_id": "f284991a69a24b64bb017b1289791af4",
+      "prediction_hash": "3e39624ddcc3ea37fe003871c3c1e57928a8b43d04b684c76b9267bb60af595f",
+      "reference_review_hash": "61f34229e5aa9e4f0d2829b8a57bd08f5e7d9786aa89b8bfc28778447bee6d91",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "echo 的 Windows ANSI 包装分支把已解析 color 参数传入 auto_wrap_for_ansi(file,color)，使显式强制颜色能传到包装逻辑。测试变更涉及非 TTY 和新 stream；不能用当前平台静态阅读证明 Windows 实际输出通过。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确解释 echo 向既有 auto_wrap_for_ansi 传入 resolved color、wrapper 传给 strip，并区分新增测试断言与执行结果；实际 Windows 行为保持未验证。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "run_id": "a892677794794fe7b8a7984ff7db8b53",
+      "prediction_hash": "0677255193616244d68ce201d5886cbb871aab2c94b1eddfea3963ecfae9ab5c",
+      "reference_review_hash": "9ddbd0a467b43e7adc20f500df45bbedaa086e7a601e432c25715212868cdfe5",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Option.get_help_record 新增 default_value==\"\" 分支，把显示文本改为带双引号的空串，从而在 show_default 开启时不被后续 truthiness 检查省略。此前的布尔旗标特殊处理仍优先。新增 test_show_default_with_empty_string 是测试源码而不是执行结果。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确识别 default_value 为空串时设为两个引号以通过后续非空检查；明确新测试只是源码断言、未执行。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "run_id": "89923a2899464d41baebe0804af0e1ec",
+      "prediction_hash": "391949a45824efba4abed7c7ecff181b2760c0361696477c819fadac338af88c",
+      "reference_review_hash": "441467c02fa39e69b3341480679d266014cfc169688562069926c19101ed61c2",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "ShellComplete.func_name 中 re.sub 第四位置参数原来落在 count，Head 改用 flags=re.ASCII，影响补全函数名中非 ASCII 字符的处理。replace('-', '_') 保留；不能只说文档修复。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "第四位置参数 count 改 flags 的判断正确；但将问题主要归因于替换次数上限，没有清楚解释 Base 的 Unicode word 与 Head 的 ASCII word 语义差异，only ASCII non-word 表述也不精确，解释不完整。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "run_id": "6641177d4098475bb91e36ae2905b1c7",
+      "prediction_hash": "a29fa29055226c9a8f9249a8db55df136bbc6118d787dadd050dee4099cd9f6c",
+      "reference_review_hash": "e95826be7c6588a8ca2ec94b7ddef9d5f7bc2b2fb3115b8f3802518e95e50a72",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "group 的 name=None、cls 重载变为 cls 必须显式按关键字提供，避免无 cls 的 group(context_settings=...) 匹配到无法解出的 GrpType。真正实现函数未改；新增 assert_type 期望 click.Group，不是运行时新增强制关键字限制。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "识别 cls keyword-only 和新增 typing 测试，但遗漏移除默认值使 cls 必需、从而避免无 cls 调用误选泛型 overload 的核心原因。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "run_id": "371630e18f0f43fe8318dec38fdb473c",
+      "prediction_hash": "f541b85bda1c98d1c6539f12d6835b5c387bbdb4b783ea7c0e2afb79ce0c9a97",
+      "reference_review_hash": "0930b2b92a2519b760ba83affbe9958c42619c13a5f7d3047edd6d90a4f615a4",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "command 的 cls 重载变为必需关键字；argument/option/confirmation/password/version/help 装饰器的返回注解用 Callable[[FC],FC] 替代 _Decorator 别名。新增 mypy/pyright 类型样例与配置。装饰器主体未改，类型效果需真实类型检查确认。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "只覆盖 command 的 cls keyword-only 与类型测试新增，遗漏 required cls、各 option/argument/辅助装饰器的 Callable[[FC],FC] 改写和类型链路，核心范围未答全。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "run_id": "0855297b4cb94e3682cde17b288a49fa",
+      "prediction_hash": "79b85e706f2e6cc30b44a9467c76321064f186ae0e8129d97238e0c4a44bf8ce",
+      "reference_review_hash": "0ebd43fc6a814e696121c21085fc8bf3c3507e914d2cc4ea4328c82c1dd14567",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "_SOURCE_ZSH 模板检测 zsh_eval_context 最后一项为 loadautofunc 时直接调用补全函数并转发参数；其他 eval/source 情况继续 compdef 注册。影响 fpath 自动加载路径；不能把 Python 图能否找到调用边当作 Zsh 行为验证。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确说明 loadautofunc 直接调用、其他场景 compdef 注册；但在测试正文未充分查看时断言当前套件未覆盖 fpath，测试覆盖结论依据不足。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "run_id": "a9840ab0f17e45f59ed109eccd8198bb",
+      "prediction_hash": "bedfb50c08593941adf2ab529a47e8b7b89b777eb63b7548c34662466b3fb308",
+      "reference_review_hash": "d754058e94e20393be5505c175150f782d284813b868ea0bae880fa36464decc",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "add_completion_class 保留注册到 _available_shells 的副作用，同时新增 return cls；类型签名用绑定 ShellComplete 类的 TypeVar 保持输入子类类型。因而支持装饰器用法而不把类名绑定成 None；不仅是类型注解修复。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确指出新增 return cls、TypeVar 绑定及输入/输出类型保持，明确区分静态源码推导与未执行测试。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "run_id": "5ab0f0b8f49a421689b0e26f79b6c004",
+      "prediction_hash": "0767a205868c76636c966b97f71753eb1469ae80de461f4405e536bc5ac37b99",
+      "reference_review_hash": "334c659015d9a90a563b254b8395ccfaa203d6b146f705fcbd62059ce19f9778",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Path 类 docstring 的 versionchanged 示例由 type=pathlib.Path 修正为 path_type=pathlib.Path，签名和转换实现未变。属于文档修正，__doc__ 文本可观察变化，不是新增参数或转换逻辑。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "docstring 的 type 改 path_type 描述正确，但又把未读正文的符号元数据说成实际签名的依据，且未知项自问是否确有该参数；源码确认尚未完成。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "run_id": "620d71bc73244e76805702a3ae86ccf5",
+      "prediction_hash": "0a1b339f04beac2f154878b9fa503cf14ec58373a7743ad6a8eb4705bde39462",
+      "reference_review_hash": "9ad5a6463f00141c95c13f0d2cb43c22f7988682e4c095ccfa1c9c7c92074bbd",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "RequestExtensions/ResponseExtensions 从 MutableMapping 改为 Mapping；Request/Response 构造器把传入 extensions 转成新 dict。除接受更宽输入注解外，外层容器不再直接别名共享，但仍是浅拷贝、嵌套值可共享。不能仅按提交标题判为类型修改。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "Mapping/dict 复制改动识别正确，但把 Mapping 说成不可变类型、泛称外部变化无法再影响对象；真实 dict 仍可写且只是浅复制，嵌套别名并未隔离。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "run_id": "848cba5d25b346bfb4efcc12aef217fc",
+      "prediction_hash": "185218e193461bdc42afa60b9ee805a1a6f47583c5fc44e4fa0ea542a26a668f",
+      "reference_review_hash": "0e032c8e771d5326640466256e8406ca4ee728ef24f2392f3ec8bae3e9334157",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "AsyncHTTPTransport 构建 HTTPProxy 时新增 proxy_ssl_context=proxy.ssl_context，与目标站点 ssl_context 分开；修复异步代理 TLS 上下文传递，不能外推所有代理类型/同步分支都修改。真实 TLS 连接未执行。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "正确识别新增 proxy_ssl_context 且保留 ssl_context，但误称参数加在 AsyncHTTPTransport 构造调用；真实接收者是其 __init__ 内的 httpcore.AsyncHTTPProxy，调用对象被混淆。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "run_id": "5baacccdcb59478596584e6db6f3f249",
+      "prediction_hash": "4f4711040f6f145908b88a26cfd24932db4e5a54474b1a6822f0def068ac12b2",
+      "reference_review_hash": "12c315034bde729a646acdfcdcc5e1e1648c1f2662fcb31bf322d3a4862d905e",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "新增 BaseClient._set_timeout，Client.send 与 AsyncClient.send 在认证前调用；当 request.extensions 缺 timeout 时写入客户端配置的 timeout dict，已有 timeout 键不覆盖。修复手工 Request 直接 send 漏掉默认超时的问题；不能只覆盖异步或断言每次都覆写。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "新增 helper、仅缺 timeout 时写入和同步/异步 send 插入点正确；摘要却保证 auth 内新建 Request 继承 timeout，实际 auth_flow 新请求直接进入 redirect handling，不再次经过此 helper。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "run_id": "f02feea5234947e6bd43e7e680984a51",
+      "prediction_hash": "ca7da0dfe7eed8d0716fe55f046bbb5e43b7369f499fe58d67021c4dbe41be18",
+      "reference_review_hash": "92eca027508280dba0917bcc60ae7d4648ee02677ce94d7626b17e03c2ddb855",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Client/AsyncClient 传 app 时新增 DeprecationWarning，建议显式 WSGITransport/ASGITransport；该提交并未删除 app 参数和快捷 transport 路径。AsyncClient 的 allow_env_proxies 还去掉了 app is None 条件，transport=None 时 app 不再阻止环境代理；同步条件保留。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确区分同步/异步的 truthy app 弃用警告，以及仅异步去掉 app is None 的代理条件；未声称测试已执行。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "run_id": "f94972108a6e4dabbcd4da527290976c",
+      "prediction_hash": "b8efe94718e36d3f9d3df667a984664a971dbaed7e24b8659541af81aea2a6e7",
+      "reference_review_hash": "398348dd4b04b60905ab18b0890974cf0eaddabf6b001e042f676a8e8b11a98e",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "DigestAuth._build_auth_header 原来在无 qop 分支 digest_data 已含 HA1，却外层再次前缀 HA1，导致重复；Head 对两条分支统一让 digest_data 自含 HA1 并只 hash 一次 join。无 qop 的 RFC2069 摘要输入改变，有 qop 分支保持原有效组成。新增向量测试未执行。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "把 Base 无 qop 分支说成遗漏 HA1；源码本来已含 HA1，旧最终拼接又添加一次才是重复来源。没有正确完成分支与最终消费方对照。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "run_id": "01d9ee72839a44699fec9c081f9aaaa7",
+      "prediction_hash": "bd17ccccb0fdeabb7769b4f83fe7cefcaaa2b3fbe86e99c22e403e49d2c297a9",
+      "reference_review_hash": "5b6ea61d8de0562a520a87f327f61bdc288e99e68f57928bc2dbbf0d3e103a0f",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "URL 解析的 query safe 字符加入 /；quote 将已有 %xx 与其余文本分段，仅对其余文本 percent_encoded，避免混合空格和转义序列时二次编码。urlencode 切到 percent_encoded 且 safe 空串，params 中斜杠仍编码。不能声称所有无效 % 都已规范化，is_safe 此版本允许 %。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "保留合法 %xx 与原始 URL query 放宽斜杠的解释正确，但遗漏 urlencode 改用 percent_encoded、params 路径仍编码斜杠的差异，不能推广到所有 query 构造。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "run_id": "4bb7fc7a07464bddb099389a1601e458",
+      "prediction_hash": "784cc6be4706bb70df4647732f60ce1e1b16ba52e5efced800d22b67394c0810",
+      "reference_review_hash": "021973d25063e458ec554bfc6e25274d74924b209e41a7c2cdf3c694a6f61445",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "get_environment_proxies 对 NO_PROXY 条目含 :// 时直接把原值作为 mounts 键且 value=None，不再走通用主机的 all://* 前缀路径。既有 IPv4/IPv6/localhost/域名逻辑保留；不表示所有代理环境变量被禁用。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "新增 scheme 判断、直接保留键和值 None、测试断言描述正确；但旧键举例遗漏实际 all://* 前缀中的星号，前后具体键转换不精确。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "run_id": "06efa3d29af743d99c1150d55d8c4968",
+      "prediction_hash": "5e5a1ed61ba71afdadf252e2ca69a7973e99e4cf52b45cbf9024d22fd5381f52",
+      "reference_review_hash": "af27db817fa952509dd21ca5d9c80b22a999ab5d8386ad80b285f4d3909b184d",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "TextChunker.decode 在 chunk_size=None 且 content 为空时由 [\"\"] 改为 []，使 Response.iter_text/aiter_text 的相关路径不再产出空块；非空内容和指定 chunk_size 的缓冲逻辑未改。LineDecoder 和 yield 的 pragma 是覆盖说明，不应包装成新运行逻辑。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "incorrect",
+      "findings": [
+        "错误声称 Head 的 TextChunker.decode 没改逻辑、只加 pragma/注释；实际首个 hunk 加了空串过滤，是修复的核心。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "run_id": "0b0c705d4e5c4d6b9b446fa6f606cb36",
+      "prediction_hash": "16b5a09271c9985eee858658a8522973db85ddedf571235a634f1466e3b1d589",
+      "reference_review_hash": "2993b48f471a1b9863f0d88a00577b36f23be62652c2cec10ba356e2b9f77b26",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "IPv4_STYLE_HOSTNAME 正则中的三个 . 改为转义的字面点，避免 023b76x43144 一类主机误入 IPv4 校验。正常点分 IPv4 和后续合法性检查保留；不是允许不合法 IPv4 地址。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确说明点从任意字符改为字面分隔符，并描述稀有主机名新增测试断言；没有冒充测试执行，完整解析链路仍明确未验证。"
+      ]
+    }
+  ],
+  "reviewed_at": "2026-10-05"
+}

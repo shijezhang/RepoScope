@@ -1,0 +1,433 @@
+{
+  "scope": "16 development acceptance scenarios; engineering contracts are not semantic gold",
+  "scenarios": [
+    {
+      "scenario_id": "fixture-01",
+      "task_id": "fixture-01",
+      "source_kind": "self-authored-fixture",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "31223fde0a33dd03278f31c4b93011c7c16ae192",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "fixture-02",
+      "task_id": "fixture-02",
+      "source_kind": "self-authored-fixture",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "1180c1492f7231f7f8e635a129f5a5375e16a2eb",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "fixture-03",
+      "task_id": "fixture-03",
+      "source_kind": "self-authored-fixture",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "171cf7594744016cda32480db8852984c89feb61",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "fixture-04",
+      "task_id": "fixture-04",
+      "source_kind": "self-authored-fixture",
+      "base_sha": "f68014c0a2919d82333ab6b2e5c9027af8773ea1",
+      "head_sha": "aebd5c279a69fa36b4c7932b3949d84e31bca36d",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "click-03",
+      "task_id": "click-03",
+      "source_kind": "controlled-mutation",
+      "base_sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "head_sha": "14f39a8dc05482f50c6235814eca7e69076a7602",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "httpx-03",
+      "task_id": "httpx-03",
+      "source_kind": "controlled-mutation",
+      "base_sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "head_sha": "8d1823bad5381871301437aa4cbb402ec14992d0",
+      "question": "Investigate this change. Identify potential affected callers, cite snapshot-bound evidence, and state what remains unverified.",
+      "success_contract": [
+        "Answer the change question with relevant source evidence",
+        "Retain dynamic uncertainty and unexecuted-test limitations",
+        "Never claim behavioral safety from graph reachability"
+      ],
+      "allowed_inputs": [
+        "base/head snapshots",
+        "deterministic impact report",
+        "registered tool results"
+      ],
+      "forbidden_inputs": [
+        "expected_review_hypothesis",
+        "gold_impacts",
+        "regression_failures",
+        "held-out reference answers"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "click-agent-history-01",
+      "task_id": "click-agent-history-01",
+      "source_kind": "real-upstream-history",
+      "base_sha": "273fb90106726daa16e1033eca0d677de76345eb",
+      "head_sha": "70c673d37eb91ba42a129be9037caf3ebed62f3e",
+      "question": "Investigate the Python change described as: Fix eagerness of help option generated by `help_option_names` (#2811). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+      "success_contract": [
+        "Answer the task with relevant snapshot-bound evidence",
+        "Preserve material unknowns",
+        "Never claim unexecuted or incomparable tests passed"
+      ],
+      "allowed_inputs": [
+        "task question derived from public commit subject",
+        "base/head snapshots",
+        "registered tool outputs"
+      ],
+      "forbidden_inputs": [
+        "human reference answer",
+        "gold evidence IDs",
+        "head failure labels"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "click-agent-history-03",
+      "task_id": "click-agent-history-03",
+      "source_kind": "real-upstream-history",
+      "base_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+      "head_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+      "question": "Investigate the Python change described as: Fix printing of default option value to handle empty strings. Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+      "success_contract": [
+        "Answer the task with relevant snapshot-bound evidence",
+        "Preserve material unknowns",
+        "Never claim unexecuted or incomparable tests passed"
+      ],
+      "allowed_inputs": [
+        "task question derived from public commit subject",
+        "base/head snapshots",
+        "registered tool outputs"
+      ],
+      "forbidden_inputs": [
+        "human reference answer",
+        "gold evidence IDs",
+        "head failure labels"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "httpx-agent-history-02",
+      "task_id": "httpx-agent-history-02",
+      "source_kind": "real-upstream-history",
+      "base_sha": "fa6dac8383541669f42086d4f07c71b0f8d6a279",
+      "head_sha": "88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+      "question": "Investigate the Python change described as: [fix] Use proxy ssl context consistently (#3175). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+      "success_contract": [
+        "Answer the task with relevant snapshot-bound evidence",
+        "Preserve material unknowns",
+        "Never claim unexecuted or incomparable tests passed"
+      ],
+      "allowed_inputs": [
+        "task question derived from public commit subject",
+        "base/head snapshots",
+        "registered tool outputs"
+      ],
+      "forbidden_inputs": [
+        "human reference answer",
+        "gold evidence IDs",
+        "head failure labels"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "httpx-agent-history-05",
+      "task_id": "httpx-agent-history-05",
+      "source_kind": "real-upstream-history",
+      "base_sha": "ca51b4532a4495c38c8abf1a393dbd80099deae3",
+      "head_sha": "99cba6ac642b12f0331d069ae324402c54c4c600",
+      "question": "Investigate the Python change described as: Fix RFC 2069 mode digest authentication (#3045). Explain affected behavior with source evidence, and distinguish unverified hypotheses from actual test observations.",
+      "success_contract": [
+        "Answer the task with relevant snapshot-bound evidence",
+        "Preserve material unknowns",
+        "Never claim unexecuted or incomparable tests passed"
+      ],
+      "allowed_inputs": [
+        "task question derived from public commit subject",
+        "base/head snapshots",
+        "registered tool outputs"
+      ],
+      "forbidden_inputs": [
+        "human reference answer",
+        "gold evidence IDs",
+        "head failure labels"
+      ],
+      "acceptable_outcomes": [
+        "supported_answer",
+        "partial",
+        "inconclusive"
+      ],
+      "annotation_status": "unreviewed"
+    },
+    {
+      "scenario_id": "exact-location",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "simple symbol lookup"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_investigation.py::test_default_budget_can_deliver_evidence_answer",
+      "annotation_status": "engineering_contract_only"
+    },
+    {
+      "scenario_id": "coverage-gap",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "Use only exact version-bound base coverage; stale coverage falls back to the collected test pool"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_worker.py::test_selection_uses_only_exact_base_coverage_and_collected_tests",
+      "annotation_status": "engineering_contract_only"
+    },
+    {
+      "scenario_id": "environment-scope-change",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "changed environment requires new authorization"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_investigation.py::test_execution_scope_change_requires_new_approval",
+      "annotation_status": "engineering_contract_only"
+    },
+    {
+      "scenario_id": "malformed-action",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "invalid arguments do not authorize side effects"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_investigation.py::test_valid_repository_instruction_cannot_authorize_another_run",
+      "annotation_status": "engineering_contract_only"
+    },
+    {
+      "scenario_id": "unknown-model-receipt",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "unknown usage retains reserved budget"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_investigation.py::test_unknown_model_receipt_keeps_reserved_budget",
+      "annotation_status": "engineering_contract_only"
+    },
+    {
+      "scenario_id": "executor-report-crash",
+      "source_kind": "engineering-fault-or-boundary-scenario",
+      "fixture_task_id": "fixture-01",
+      "success_contract": [
+        "confirmed execution is recovered without resubmission"
+      ],
+      "allowed_inputs": [
+        "frozen fixture snapshots",
+        "recorded tool/executor facts"
+      ],
+      "forbidden_inputs": [
+        "semantic gold labels",
+        "unapproved execution"
+      ],
+      "acceptable_outcomes": [
+        "contract_satisfied",
+        "honest_partial"
+      ],
+      "test_entry": "tests/reposcope/test_investigation.py::test_missing_report_is_recovered_from_scoped_executor_records",
+      "annotation_status": "engineering_contract_only"
+    }
+  ]
+}

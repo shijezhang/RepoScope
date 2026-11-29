@@ -1,0 +1,94 @@
+{
+  "scope": "AI-assisted semantic development review and engineering verification, not formal gold",
+  "date": "2026-09-21",
+  "backend": {
+    "command": "uv run --frozen pytest -q",
+    "passed": 203,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 177.57
+  },
+  "lint": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "files": 98
+  },
+  "frontend": "Unchanged; no frontend checks rerun in this phase",
+  "parser": "unchanged ast312-resolver-v5; no parser rule modification",
+  "ai_reference_tasks": 30,
+  "original_prediction_verdicts": {
+    "supported": 3,
+    "partial": 7,
+    "incorrect": 2,
+    "no_answer": 18
+  },
+  "citation_integrity": {
+    "checked": 74,
+    "all_valid": true,
+    "does_not_imply_semantic_support": true
+  },
+  "source_and_diff_integrity": {
+    "checked": 160,
+    "all_valid": true
+  },
+  "evidence": [
+    {
+      "path": "artifacts/agent-review-2026-09-21/retention-red.log",
+      "sha256": "4ac5924109bf9513f95b8dd10414ee36754ccadc3591d461d1f03a66d8affb0d"
+    },
+    {
+      "path": "artifacts/agent-review-2026-09-21/retention-green.log",
+      "sha256": "5b6486a66babe63b3a63d60489f8bb1da285be0962a11be287e8b31d7996e834"
+    },
+    {
+      "path": "artifacts/agent-review-2026-09-21/reference-integrity.json",
+      "sha256": "964f54986cbcbe1f167bc0842e5163abf2357ecfa9ba31a5b98604da5a27b377"
+    },
+    {
+      "path": "artifacts/agent-review-2026-09-21/citation-integrity.json",
+      "sha256": "2510ce5aed1e2d12b4ecc96dea9f0decfe320a4a404e68ccdf7295dad7745050"
+    },
+    {
+      "path": "benchmarks/agent/ai-review-2026-09-21/reference-review.json",
+      "sha256": "b15896722b39ee0765a5347b487a3b969265f5efb2382220952e0561976e6a86"
+    },
+    {
+      "path": "benchmarks/results/agent-ai-semantic-review-2026-09-21.json",
+      "sha256": "2294ceead3d6b504d929905f255b80d107b87cb8de3944b6df9e6a14f2b51528"
+    },
+    {
+      "path": "benchmarks/results/agent-ai-postrepair-review-2026-09-21.json",
+      "sha256": "b77ecc8c0875499a618fdbf560a354346c1d6de75fdb13af5cf11bd216a57a4b"
+    },
+    {
+      "path": "artifacts/agent-review-2026-09-21/backend-delivery-final.log",
+      "sha256": "33b091b577520b190e584990df3d3a10761fa133d21d6a83d95c8629274968be"
+    },
+    {
+      "path": "artifacts/agent-review-2026-09-21/comparison-citation-integrity.json",
+      "sha256": "96d8a94993cc0a1722d5b688685546a3a13e75dd22448ddf3be35ed2a585732f"
+    },
+    {
+      "path": "benchmarks/results/agent-context-comparison-2026-09-21.json",
+      "sha256": "8c611fe033bae575f9915c037e4e4bef471fe09c3b7c1eae829e99e1e6f9e8da"
+    },
+    {
+      "path": "benchmarks/results/agent-ai-retained-review-2026-09-21.json",
+      "sha256": "60d0d8d62bddb9d099b47266f5daf1a7c5b0eeada833990a94f82743c5d6688a"
+    }
+  ],
+  "formal_scoring_allowed": false,
+  "remaining": [
+    "independent human review and source-group confirmation",
+    "new untouched holdout after development freeze",
+    "formal B0-B4 comparison",
+    "multi-hunk prioritization and residual semantic errors"
+  ],
+  "runtime_implementation_hash": "f72d3814227846eaf12bdd8157f16fe1d5940a49e9a4059f2268589e1d117399",
+  "review_packages_reproduced": 5,
+  "comparison_citation_integrity": {
+    "checked": 32,
+    "all_valid": true,
+    "does_not_imply_semantic_support": true
+  }
+}

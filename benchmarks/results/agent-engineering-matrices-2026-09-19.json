@@ -1,0 +1,198 @@
+{
+  "scope": "Engineering development observations, not semantic accuracy or formal B0-B4",
+  "matrices": [
+    {
+      "artifact": "artifacts/agent-upgrade/matrix-0763b99cb01e42a7985c91fd8e39c91a/matrix.json",
+      "sha256": "03fcc7e87deda9f637ef052633617af5bf7742f3a33154f26dd1a86ac642e346",
+      "source_hash": "994a3110d0791958f23b919e4b9625c0718c779ee6f717a788fc1a840b8aa161",
+      "conditions": {
+        "tokens_per_case": 12000,
+        "decisions": 6,
+        "output_tokens": 1200,
+        "agent_seconds": 60,
+        "tests_per_case": "one base/head validation",
+        "allow_tests": true,
+        "state_isolation": "independent Store per arm/case/repeat",
+        "cache_condition": "fresh RepoScope state, shared prebuilt Docker images and OS caches; order randomized",
+        "timing": "worker wall time, excluding interpreter startup",
+        "legacy_adapter": "generation cap normalized to 1200; historical 600-cap baseline retained separately"
+      },
+      "arms": [
+        {
+          "arm": "investigation",
+          "runs": 6,
+          "comparable_validations": 6,
+          "model_finished": 6,
+          "reference_validated_answers": 6,
+          "mean_seconds": 13.352791708176179,
+          "mean_tokens": 6557.5,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 13.260199187498074,
+          "p95_seconds": 15.435034020541934
+        },
+        {
+          "arm": "single-shot",
+          "runs": 6,
+          "comparable_validations": 6,
+          "model_finished": 6,
+          "reference_validated_answers": 6,
+          "mean_seconds": 8.21695272900009,
+          "mean_tokens": 2679.3333333333335,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 8.320925854030065,
+          "p95_seconds": 9.044210291700438
+        },
+        {
+          "arm": "product-fixed",
+          "runs": 6,
+          "comparable_validations": 6,
+          "model_finished": null,
+          "reference_validated_answers": null,
+          "mean_seconds": 3.1153800971612022,
+          "mean_tokens": 0,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 3.037858541472815,
+          "p95_seconds": 3.473527801746968
+        },
+        {
+          "arm": "legacy-normalized",
+          "runs": 6,
+          "comparable_validations": 5,
+          "model_finished": 5,
+          "reference_validated_answers": null,
+          "mean_seconds": 6.536757368167552,
+          "mean_tokens": 4340.333333333333,
+          "failures": [
+            {
+              "case_id": "fixture-04",
+              "reason": "invalid_run"
+            }
+          ],
+          "semantic_success": null,
+          "p50_seconds": 6.866522229509428,
+          "p95_seconds": 8.28858550003497
+        }
+      ],
+      "binding_audit": {
+        "source_hash_count": 1,
+        "budget_configuration_count": 1,
+        "per_case_sha_pair_count": 1,
+        "per_case_execution_profile_count": 1,
+        "per_case_test_pool_count": 1,
+        "scope": "Verified across stored trials; no semantic quality claim"
+      }
+    },
+    {
+      "artifact": "artifacts/agent-upgrade/matrix-e76d6bf99f8e41658711726b5e672312/matrix.json",
+      "sha256": "9ff6807eeef53bdeff028b1396828b1f7f962360f376e3f90f87308ad64dfb68",
+      "source_hash": "994a3110d0791958f23b919e4b9625c0718c779ee6f717a788fc1a840b8aa161",
+      "conditions": {
+        "tokens_per_case": 12000,
+        "decisions": 6,
+        "output_tokens": 1200,
+        "agent_seconds": 60,
+        "tests_per_case": "one base/head validation",
+        "allow_tests": true,
+        "state_isolation": "independent Store per arm/case/repeat",
+        "cache_condition": "fresh RepoScope state, shared prebuilt Docker images and OS caches; order randomized",
+        "timing": "worker wall time, excluding interpreter startup",
+        "legacy_adapter": "generation cap normalized to 1200; historical 600-cap baseline retained separately"
+      },
+      "arms": [
+        {
+          "arm": "investigation",
+          "runs": 4,
+          "comparable_validations": 4,
+          "model_finished": 4,
+          "reference_validated_answers": 4,
+          "mean_seconds": 13.810601125238463,
+          "mean_tokens": 6588.25,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 13.039318124996498,
+          "p95_seconds": 17.041091292002235
+        },
+        {
+          "arm": "no-context",
+          "runs": 4,
+          "comparable_validations": 0,
+          "model_finished": 0,
+          "reference_validated_answers": 0,
+          "mean_seconds": 4.96463241672609,
+          "mean_tokens": 2732.5,
+          "failures": [
+            {
+              "case_id": "fixture-01",
+              "reason": "budget_exceeded"
+            },
+            {
+              "case_id": "fixture-04",
+              "reason": "budget_exceeded"
+            },
+            {
+              "case_id": "fixture-01",
+              "reason": "budget_exceeded"
+            },
+            {
+              "case_id": "fixture-04",
+              "reason": "budget_exceeded"
+            }
+          ],
+          "semantic_success": null,
+          "p50_seconds": 4.987565833493136,
+          "p95_seconds": 5.721195715136127
+        },
+        {
+          "arm": "no-adaptive",
+          "runs": 4,
+          "comparable_validations": 1,
+          "model_finished": 4,
+          "reference_validated_answers": 4,
+          "mean_seconds": 10.727994489541743,
+          "mean_tokens": 6454.75,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 10.71807072951924,
+          "p95_seconds": 11.705251701915403
+        },
+        {
+          "arm": "no-graph",
+          "runs": 4,
+          "comparable_validations": 2,
+          "model_finished": 4,
+          "reference_validated_answers": 4,
+          "mean_seconds": 11.626813645474613,
+          "mean_tokens": 6471.75,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 11.673142666462809,
+          "p95_seconds": 12.189561066031455
+        },
+        {
+          "arm": "no-planning",
+          "runs": 4,
+          "comparable_validations": 4,
+          "model_finished": 4,
+          "reference_validated_answers": 4,
+          "mean_seconds": 11.42845802102238,
+          "mean_tokens": 6152,
+          "failures": [],
+          "semantic_success": null,
+          "p50_seconds": 11.24044781253906,
+          "p95_seconds": 13.701853581296746
+        }
+      ],
+      "binding_audit": {
+        "source_hash_count": 1,
+        "budget_configuration_count": 1,
+        "per_case_sha_pair_count": 1,
+        "per_case_execution_profile_count": 1,
+        "per_case_test_pool_count": 1,
+        "scope": "Verified across stored trials; no semantic quality claim"
+      }
+    }
+  ]
+}

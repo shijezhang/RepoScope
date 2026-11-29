@@ -1,11 +1,13 @@
 import time
 from unittest.mock import patch
 
+from reposcope.analysis.planning import select_test_plan
 from reposcope.config import Settings
 from reposcope.coverage import binding, import_coverage
+from reposcope.execution.comparison import compare_results
 from reposcope.execution.runner import TestRunner
 from reposcope.graph.store import Store
-from reposcope.jobs.worker import Worker, compare_results
+from reposcope.jobs.worker import Worker
 from reposcope.models import Snapshot, Symbol
 
 
@@ -108,14 +110,27 @@ def test_selection_uses_only_exact_base_coverage_and_collected_tests(tmp_path):
         expected,
         "baseline",
     )
-    selected = Worker(store).select_plan(report, base, head, collection, collection)
+
+    def select(head_collection, base_collection):
+        return select_test_plan(
+            report,
+            base,
+            head,
+            head_collection,
+            base_collection,
+            store.list("coverage"),
+            store.settings.test_seconds,
+        )
+
+    selected = select(collection, collection)
+    assert Worker(store).select_plan(report, base, head, collection, collection) == selected
     assert selected["nodeids"] == ["test_a"]
     assert selected["strategy"] == "weighted-coverage"
     assert selected["coverage_source_snapshot"] == "base"
     stale = {**collection, "test_suite_hash": "stale"}
-    assert Worker(store).select_plan(report, base, head, collection, stale)["nodeids"] == ["test_a", "test_b"]
+    assert select(collection, stale)["nodeids"] == ["test_a", "test_b"]
     empty = {**collection, "nodeids": ["test_b"]}
-    assert Worker(store).select_plan(report, base, head, empty, collection)["nodeids"] == ["test_b"]
+    assert select(empty, collection)["nodeids"] == ["test_b"]
 
 
 def test_worker_budget_exhaustion_is_failed_and_user_cancel_is_cancelled(tmp_path):
@@ -188,7 +203,7 @@ def test_completed_execution_replaces_obsolete_limitations(tmp_path):
     with (
         patch.object(TestRunner, "collect", return_value=collection),
         patch.object(TestRunner, "run", return_value=outcome),
-        patch("reposcope.jobs.worker.validate_report"),
+        patch("reposcope.jobs.worker.validate_report", side_effect=lambda _store, value: value),
     ):
         Worker(store).once()
     updated = store.job(analysis)["report"]

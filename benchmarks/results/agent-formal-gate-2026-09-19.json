@@ -1,0 +1,7 @@
+{
+  "formal_scoring_rejected": true,
+  "reason": "Formal scoring requires independent human semantic and origin-group review",
+  "task_count": 30,
+  "prediction_count": 30,
+  "semantic_metrics_generated": false
+}

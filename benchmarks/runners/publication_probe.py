@@ -12,7 +12,7 @@ os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARAL
 from reposcope.config import Settings  # noqa: E402
 from reposcope.graph.store import Store  # noqa: E402
 from reposcope.indexing.parser import build_snapshot  # noqa: E402
-from reposcope.indexing.publication import publish_index, search_published  # noqa: E402
+from reposcope.retrieval.publication import publish_index, search_published  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 

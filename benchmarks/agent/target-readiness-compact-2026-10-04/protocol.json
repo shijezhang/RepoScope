@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-04",
+  "scope": "Three selected compact-readiness contract probes following measured packing regression; not full30",
+  "baseline_commit": "f23871b",
+  "implementation_hash": "c4876867ef6aa3cee51f3cd3f306558bf54c4b41f26f3bd74acdc9de221d2c84",
+  "review_version": "source-review-v3.2-target-readiness",
+  "task_ids": [
+    "click-02",
+    "fixture-06",
+    "httpx-agent-history-01"
+  ],
+  "tasks_hash": "6fd49ebb407e50bc8503bd891f4714d7dacd62b3110b2a4250c0711851b9ac71",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "max_total_reserved_tokens": 72000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "New independent runs with changed coverage contract; never resume unknown old calls.",
+    "Keep every result including unavailable decisions, unknown responses and unchanged answers.",
+    "No target tests or model-visible reference labels.",
+    "Coverage readiness is structural only, never semantic support.",
+    "Same coding assistant reviews; labels are not independent human gold.",
+    "Do not splice these selected cases into prior full30 results.",
+    "First three full-prompt outcomes retained separately; these fresh candidates do not establish causal semantic gains."
+  ]
+}

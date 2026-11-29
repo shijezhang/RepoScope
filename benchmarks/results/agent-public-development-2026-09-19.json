@@ -1,0 +1,24 @@
+{
+  "scope": "Unreviewed public development predictions for human review; not a formal quality benchmark",
+  "artifact": "artifacts/agent-upgrade/dataset-52bff7fa63a14a1085fa6076527f2925/result.json",
+  "sha256": "170e2d3ad92d15748d4976d90c1eb732b1836578e83dbdc9f857becf98ddd5e3",
+  "tasks_hash": "118c868457f9c6aa9f62f2eb17e8fef2e1f53d67b6f6ab51fccfeeb91564d657",
+  "implementation_hash": "dc6221c73af79374266c919837775503cead49403f6581d3757093cb021877c6",
+  "configuration": {
+    "tokens": 24000,
+    "decisions": 8,
+    "max_model_tokens": 480000,
+    "prepare_only": false,
+    "test_policy": "read-only; run_tests never offered"
+  },
+  "predictions": 30,
+  "completion_reasons": {
+    "invalid_tool": 11,
+    "model_finished": 12,
+    "budget_exceeded": 7
+  },
+  "charged_tokens": 399735,
+  "semantic_success": null,
+  "annotation_status": "unreviewed",
+  "interpretation": "model_finished is not semantic correctness; original 30 predictions remain unchanged"
+}

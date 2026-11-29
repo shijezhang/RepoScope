@@ -1,23 +1,12 @@
 """Shared API/CLI test submission with explicit, bounded retry attempts."""
 
-import json
-
 from reposcope.config import RepoScopeError
+from reposcope.lifecycle import is_terminal_job
 from reposcope.models import TestRunInput, digest
-
-TERMINAL = {"completed", "failed", "cancelled", "interrupted"}
 
 
 def test_attempts(store, run_id):
-    with store.connect() as db:
-        rows = db.execute(
-            "SELECT id,state,payload FROM jobs WHERE kind='test' AND json_extract(payload,'$.run_id')=? ORDER BY created",
-            (run_id,),
-        ).fetchall()
-    return [
-        {"execution_id": row["id"], "status": row["state"], "attempt": json.loads(row["payload"]).get("attempt", 1)}
-        for row in rows
-    ]
+    return store.test_jobs(run_id)
 
 
 def submit_tests(store, run_id, request: TestRunInput):
@@ -32,7 +21,7 @@ def submit_tests(store, run_id, request: TestRunInput):
         if not request.reason or not request.reason.strip():
             raise RepoScopeError("retry_reason_required", "An explicit retry reason is required")
         prior = next((row for row in test_attempts(store, run_id) if row["attempt"] == request.attempt - 1), None)
-        if not prior or prior["status"] not in TERMINAL:
+        if not prior or not is_terminal_job(prior["status"]):
             raise RepoScopeError(
                 "previous_attempt_not_finished", "Previous attempt must reach a terminal state before retry"
             )

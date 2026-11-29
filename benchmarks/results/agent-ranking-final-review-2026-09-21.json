@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "scope": "ai-assisted-development-semantic-review",
+  "reviewer_kind": "ai",
+  "formal_scoring_allowed": false,
+  "dataset_path": "artifacts/agent-upgrade/dataset-b31fb3e182e94aaf8ecd12863775d359/result.json",
+  "tasks_hash": "bd23b24c6480de3c0dceea63b85aedae2b5a84cf5588ea3f1bf4cc3dce2ca7f5",
+  "reference_reviews_hash": "fed28079134529b213822d0f0da43ee650a221541b3209d8cdecfb7e0c1b7ec6",
+  "task_count": 6,
+  "verdict_counts": {
+    "supported": 5,
+    "partial": 1
+  },
+  "formal_business_success_rate": null,
+  "limitations": [
+    "Same coding assistant reviewed source and answers; not an independent or blinded human review.",
+    "Reference notes are AI-authored proposals, never formal gold.",
+    "Selected development tasks and one prediction per task; no generalization or causal gain claim.",
+    "No target tests were executed during this semantic audit.",
+    "supported means core static answer is supported under this rubric, not all possible behavior verified."
+  ],
+  "cases": [
+    {
+      "task_id": "click-03",
+      "run_id": "c89e923f133d49e4b561af8176514e78",
+      "prediction_hash": "60d6235ee185a7410b2d1441a8662087520ed3396a30d113e86abda46ea209da",
+      "reference_review_hash": "cfb9fa8814b33b4aa0a0017b885202c7b6a0fe9342daac9d8ca5475c608d1190",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "仅在 ParamType 类声明后新增注释，没有改变方法实现或 docstring 值。不能把源码 hash/行号变化等同于运行时逻辑变化；静态阅读未见行为变更，未执行测试。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确识别单行注释变更，未虚构可执行逻辑变化，且明确未执行测试。",
+        "普通 Python 执行层面的解释有支持，不能据此保证文本读取工具或调试行号等外部行为完全不变。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "run_id": "8e1031cc96b44fa1975695370c354c37",
+      "prediction_hash": "30c2837e3e2504d4f52b229f98f4de2a08a7b178960e8fc4ccb36837c766ce33",
+      "reference_review_hash": "8dac368302a757ff72d5532cd5628e75378eac7dc70feccdd81978a69dc72379",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Command 初始化 _help_option=None，get_help_option 按命令缓存 HelpOption，避免多次创建导致调用顺序中的对象匹配失败。iter_params_for_processing 的排序实现未改，依赖相同 Parameter 对象定位 invocation_order；eager 项仍先处理，同为 eager 时按调用顺序。新增测试描述行为，但未执行。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确对照每次新建与缓存同一 HelpOption，并解释对象比较和回调顺序关联；不再把修复误写成新增 eager 开关。",
+        "区分源码推断与未执行的运行验证。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "run_id": "b89b92bf329a4f148c0e867e893614d0",
+      "prediction_hash": "5f01ddc3bd140760d4662718fe2c876365983376eef3567f3ae9c200cb2c1af2",
+      "reference_review_hash": "9ddbd0a467b43e7adc20f500df45bbedaa086e7a601e432c25715212868cdfe5",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "Option.get_help_record 新增 default_value==\"\" 分支，把显示文本改为带双引号的空串，从而在 show_default 开启时不被后续 truthiness 检查省略。此前的布尔旗标特殊处理仍优先。新增 test_show_default_with_empty_string 是测试源码而不是执行结果。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "准确解释空串从被省略改为显示双引号，已避免前两轮虚构旧输出 [default: ] 的错误。",
+        "新增测试仅作为源码意图，未标成执行通过。"
+      ]
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "run_id": "2c891a9821df485fbee6b0ff2ab2a208",
+      "prediction_hash": "2efeead12fa974067299910fb9d0811261575fa6a4c17261dbb6b9819871e816",
+      "reference_review_hash": "0ebd43fc6a814e696121c21085fc8bf3c3507e914d2cc4ea4328c82c1dd14567",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "_SOURCE_ZSH 模板检测 zsh_eval_context 最后一项为 loadautofunc 时直接调用补全函数并转发参数；其他 eval/source 情况继续 compdef 注册。影响 fpath 自动加载路径；不能把 Python 图能否找到调用边当作 Zsh 行为验证。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "正确说明 Zsh 自动加载时直接调用补全函数、其他情况下仍 compdef 注册，并明确真实运行效果未验证。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "run_id": "b58604febede45a5bb816a723b16e2dd",
+      "prediction_hash": "4b42f57a4bd0f7cbb47d98a0f9380ce2069b74d93c65d7bacabf4e73b3acdb0f",
+      "reference_review_hash": "9ad5a6463f00141c95c13f0d2cb43c22f7988682e4c095ccfa1c9c7c92074bbd",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "RequestExtensions/ResponseExtensions 从 MutableMapping 改为 Mapping；Request/Response 构造器把传入 extensions 转成新 dict。除接受更宽输入注解外，外层容器不再直接别名共享，但仍是浅拷贝、嵌套值可共享。不能仅按提交标题判为类型修改。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "supported",
+      "findings": [
+        "同时识别 Mapping 接口与两个构造器 dict(extensions) 的外层复制，正确区分外部 mapping 输入和内部 mutable dict。",
+        "没有宣称深拷贝、输入对象不可变或测试通过。"
+      ]
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "run_id": "3cb1c132c35e41ec82761fdb5f188d0a",
+      "prediction_hash": "fc2061d712cd33eb7123a8b1d781a73f66d4b23383eb1d53aace844da782e4b2",
+      "reference_review_hash": "5b6ea61d8de0562a520a87f327f61bdc288e99e68f57928bc2dbbf0d3e103a0f",
+      "reviewer_kind": "ai",
+      "reviewer_id": "codex-source-audit",
+      "annotation_status": "ai_reviewed",
+      "formal_scoring_allowed": false,
+      "completion_reason": "model_finished",
+      "reference_validation": "passed",
+      "reference_answer": "URL 解析的 query safe 字符加入 /；quote 将已有 %xx 与其余文本分段，仅对其余文本 percent_encoded，避免混合空格和转义序列时二次编码。urlencode 切到 percent_encoded 且 safe 空串，params 中斜杠仍编码。不能声称所有无效 % 都已规范化，is_safe 此版本允许 %。",
+      "requires_validation": false,
+      "critical_errors": [],
+      "verdict": "partial",
+      "findings": [
+        "正确识别旧 quote 实现移名 percent_encoded、urlencode 改用它，以及原有百分号检查差异。",
+        "仍遗漏新增 quote 分段保留已有 %xx 的机制和完整的 raw URL/params 区别，未完成整个行为解释。"
+      ]
+    }
+  ]
+}

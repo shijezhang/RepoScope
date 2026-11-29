@@ -40,7 +40,7 @@ class IndexBundle(VectorCache):
                     # model tokenizers or line-packing loop.
                     contexts[parent.symbol_id] = chunk_symbol(parent, snapshot.files[parent.path], lambda _: 0, 1)[0]
                 expected = contexts[parent.symbol_id]
-                source = "\n".join(snapshot.files[chunk.path].splitlines()[chunk.start - 1 : chunk.end])
+                source = "\n".join(snapshot.source_lines(chunk.path)[chunk.start - 1 : chunk.end])
                 identity = {
                     "version": CHUNK_VERSION,
                     "snapshot_id": chunk.snapshot_id,

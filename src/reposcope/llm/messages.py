@@ -32,3 +32,15 @@ def request_upper_bound(context, tools):
         + OUTPUT_TOKENS
         + MESSAGE_FRAMING_RESERVE
     )
+
+
+def conservative_tokens(wire):
+    # Unknown tokenizer: keep the existing conservative UTF-8 upper bound.
+    # Count the message text, not HTTP JSON's second escaping of the same text.
+    # Native schemas/call arguments are counted separately; framing has a reserve.
+    size = sum(len((message.get("content") or "").encode()) for message in wire["messages"])
+    size += sum(
+        len(compact_json(message["tool_calls"]).encode()) for message in wire["messages"] if message.get("tool_calls")
+    )
+    size += len(compact_json(wire.get("tools", [])).encode())
+    return size + wire["max_tokens"] + 512 + 32 * len(wire["messages"])

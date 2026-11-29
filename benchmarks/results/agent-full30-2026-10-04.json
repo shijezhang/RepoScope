@@ -1,0 +1,999 @@
+{
+  "scope": "Complete original 30-task development regression; AI-assisted semantic review, not formal gold or holdout",
+  "implementation_hash": "c5e22eddaa3771fcac6fd9d305c1cf8df06d2e6898c734df8186a74420e107db",
+  "formal_scoring_allowed": false,
+  "formal_business_success_rate": null,
+  "tasks": 30,
+  "completion_reasons": {
+    "model_finished": 28,
+    "budget_exceeded": 2
+  },
+  "relation_attempt_tasks": 7,
+  "finish_reference_failure_count": 2,
+  "relation_adoption_tasks": 5,
+  "relation_rejection_count": 0,
+  "observed_call_tasks": 7,
+  "charged_tokens": 468373,
+  "unknown_usage": 0,
+  "review_status_counts": {
+    "completed": 12,
+    "not_requested": 2,
+    "failed": 5,
+    "skipped": 11
+  },
+  "review_model_calls": 17,
+  "review_charged_tokens": 44913,
+  "answer_changes": 0,
+  "review_source_view_checks": 133,
+  "declared_relation_checks": 7,
+  "unresolved_line_checks": 112,
+  "citation_checks": 226,
+  "neighbor_binding_checks": 36,
+  "displayed_named_neighbors": 18,
+  "rows": [
+    {
+      "task_id": "click-01",
+      "run_id": "da6ee9f7eae743af93c4baae286afc9e",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17150,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2440,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "04c2ba0a815582ab013579db06c1eb3d474bfca279049862d734b31f08bd9f78",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "httpx-01",
+      "run_id": "ec149d2677cb45db882db8f8d8913929",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [
+        {
+          "error_code": "invalid_reference_type",
+          "hints": [
+            {
+              "field": "evidence_ids",
+              "supplied_handle": "A1",
+              "required_prefix": "E"
+            }
+          ],
+          "candidate_retained": true
+        }
+      ],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "budget_exceeded",
+      "review_status": "not_requested",
+      "review_reason": null,
+      "charged_tokens": 14885,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "f5824efcd368386c2b0d2fff89460a239e678e064fdcca58eaac4ccce275ff98",
+      "ai_verdict": "no_answer"
+    },
+    {
+      "task_id": "fixture-01",
+      "run_id": "91df55569f784906975aae14738c3a31",
+      "relation_ref_attempts": 3,
+      "finish_reference_failures": [],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 3,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17504,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2588,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "dcb6d7db084fae12438009397f6808ca34716382d259a64fdd0aed5084f2e358",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "fixture-04",
+      "run_id": "468747f646264cd4a8a8df99cae29e9a",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 1,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16991,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2403,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "373c4b08d0abd8f84113d3444700208dd194ea45f4481dfdfe14a01d008f9f5f",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "run_id": "0ecace46c98b442b946f019ef8268d7c",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 16874,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2558,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "259dc48f9b47c38a209b3627bc0a653a9a28d105437ce31c4688260a04a21779",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "run_id": "89923a2899464d41baebe0804af0e1ec",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17018,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2483,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "f25cdf0a14683c53ee352ae4cdd1af6919714d48a4a029dbd881116a7cf52fe3",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "run_id": "0855297b4cb94e3682cde17b288a49fa",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14654,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "23fb53c65aa9af6f4d2fea32bbbef65debb99c6953be537cf24b12d643ca78f1",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "run_id": "620d71bc73244e76805702a3ae86ccf5",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14640,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "a1a6e44e5c44ffe86ea08b40c8796068c2cd006cab5188c738848122b19f833d",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "run_id": "f02feea5234947e6bd43e7e680984a51",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 14681,
+      "review_model_calls": 1,
+      "review_charged_tokens": 3351,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "600c881dac380f03447c531720168d1bca93f5fb29d3418c132fd1e52558d583",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "run_id": "4bb7fc7a07464bddb099389a1601e458",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 14941,
+      "review_model_calls": 1,
+      "review_charged_tokens": 3514,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "bcfa988fc416dfc920cf3a5edcf14228fc7242072635242fca04664ed3d20b36",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-02",
+      "run_id": "4c594babc94a4e41ad07a1b0ce559e9a",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14307,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "1896f80fa1930edfea70395e6061ddfc447032f695329d8e2a50a09213efa79f",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "httpx-02",
+      "run_id": "99d954dd895447a6ba828c6c6da9dcf7",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 1,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17029,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2367,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "58d81b814d8ca3acc299c192876bc6a25b500ee6d53c0bcfa86afd55c6f45688",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "fixture-02",
+      "run_id": "2c489bd43f1a498392072206c897733c",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [
+        {
+          "error_code": "invalid_reference_type",
+          "hints": [
+            {
+              "field": "evidence_ids",
+              "supplied_handle": "A1",
+              "required_prefix": "E"
+            }
+          ],
+          "candidate_retained": true
+        }
+      ],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "budget_exceeded",
+      "review_status": "not_requested",
+      "review_reason": null,
+      "charged_tokens": 14532,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "2a998e0fab34653fc795d3988865b5bf347daa9f79e62b540aaab7cd52f35d84",
+      "ai_verdict": "no_answer"
+    },
+    {
+      "task_id": "fixture-05",
+      "run_id": "8cae96f1badf443faf5318fb342a8a62",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 16913,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2454,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "232148199ff61d7489ccbf20f580e904374c751d1354937da3aad6c0dd3f3455",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "run_id": "f284991a69a24b64bb017b1289791af4",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 15069,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "f9ee30267d1564125760cd2c307de325cb7b0846c0ac49bffc9149ab7052d145",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "run_id": "6641177d4098475bb91e36ae2905b1c7",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 15360,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "dbf5ecc779296da696a2479ccaf1317361123bea240df08954725e08a8af44fc",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "run_id": "a9840ab0f17e45f59ed109eccd8198bb",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16913,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2360,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "833317d8846fe4125ff284d1668b5d83d6ff79871dad2e9ca54e4fede3a2b16f",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "run_id": "848cba5d25b346bfb4efcc12aef217fc",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16124,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2225,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "0da2a1c6525c279e7805507c3b39ecae625306eae804447db0b856043740f76f",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "run_id": "f94972108a6e4dabbcd4da527290976c",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14833,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "2943011cfb15e1936c1fd180059b78835fe9357a1c13230c3123d35c4407e634",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "run_id": "06efa3d29af743d99c1150d55d8c4968",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14428,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "58b6cdee7d7536de543590b0e0db2639f045ba229c3711c95ab743dfde3564ea",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "click-03",
+      "run_id": "c00c72563e4447c3a19df55ccc426910",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17256,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2663,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "a92503b566318dc052423e4b2735ef18fa0f6470e39c92677394a3b07327a926",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "httpx-03",
+      "run_id": "9ed7c5c08e46471e9c02d7d7442d99b6",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 16159,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2108,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "93e35fe2cdf05ea4152808911ba8aabbce314ef47ec365696096c892c65f9e00",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "fixture-03",
+      "run_id": "26922029a5df4200b0816f600dc6f26f",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 1,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17230,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2510,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "30e4c02a1643634b76dc7ffca4557de2e44445ad68734aa599652b81e1cf0822",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "fixture-06",
+      "run_id": "8d241e9d794f43b4a6877598f28e8369",
+      "relation_ref_attempts": 1,
+      "finish_reference_failures": [],
+      "observed_calls_available": true,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 1,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "completed",
+      "review_reason": null,
+      "charged_tokens": 17282,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2455,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "6555dcc5a2b5d0e8ecf9e67eb9c3c7f8cae39e6a36b092a7555a9e76403cbaef",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "run_id": "a892677794794fe7b8a7984ff7db8b53",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 13595,
+      "review_model_calls": 1,
+      "review_charged_tokens": 2749,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "ff97372f5e0fefeff2038f2fbbeaba10e3644145e1d35f1428d139624b7ee859",
+      "ai_verdict": "supported"
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "run_id": "371630e18f0f43fe8318dec38fdb473c",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "failed",
+      "review_reason": "invalid_answer",
+      "charged_tokens": 15793,
+      "review_model_calls": 1,
+      "review_charged_tokens": 3685,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "e30873d74a72966e1a24956440f638c0d811e0984379158c63e8ccee135f2894",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "run_id": "5ab0f0b8f49a421689b0e26f79b6c004",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14422,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "d5eb0a6ddeb58556752191273f81b19ff05eeb388b64fe9ba3e405ff11315c8c",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "run_id": "5baacccdcb59478596584e6db6f3f249",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 14637,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "ca13c89c842fc8027def5aa24547b89b2dbe63a3f4a460ebdf7741ddb9e49581",
+      "ai_verdict": "incorrect"
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "run_id": "01d9ee72839a44699fec9c081f9aaaa7",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 11939,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "f104546aca7c4b5cf46050899b1d8969a72b680537de8c93fd278f9545f913f8",
+      "ai_verdict": "partial"
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "run_id": "0b0c705d4e5c4d6b9b446fa6f606cb36",
+      "relation_ref_attempts": 0,
+      "finish_reference_failures": [],
+      "observed_calls_available": false,
+      "relation_reference_rejections": 0,
+      "declared_relation_count": 0,
+      "symbol_error_diagnostics": [],
+      "completion_reason": "model_finished",
+      "review_status": "skipped",
+      "review_reason": "source_coverage_blocks_revision",
+      "charged_tokens": 15214,
+      "review_model_calls": 0,
+      "review_charged_tokens": 0,
+      "unknown_usage": 0,
+      "answer_changed": false,
+      "report_hash": "4323b02a4db6711bedf61638457782d5ab73806f47b69b6f16d664c4e5626768",
+      "ai_verdict": "supported"
+    }
+  ],
+  "source_shards": [
+    {
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/result.json",
+      "sha256": "f3d43e1d1e4a54ab990e7bc17aef1013cc9ece7ea962a2939738105722816eea"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/result.json",
+      "sha256": "491613c79d0a0aec6f077e21f2418c4862b58f6aa88eb5b60ff0f39fceae0217"
+    },
+    {
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/result.json",
+      "sha256": "e118b7461337fb5f7a6432c220b7531c1744b02e6d80ea863e01b253c4e23c0f"
+    }
+  ],
+  "semantic_review": {
+    "reviewer_kind": "ai",
+    "independent": false,
+    "task_count": 30,
+    "verdict_counts": {
+      "incorrect": 8,
+      "partial": 11,
+      "supported": 9,
+      "no_answer": 2
+    },
+    "review_path": "benchmarks/results/agent-full30-final-review-2026-10-04.json",
+    "formal_scoring_allowed": false,
+    "formal_business_success_rate": null
+  },
+  "relation_adoption_semantics": {
+    "supported": 2,
+    "partial": 2,
+    "incorrect": 1
+  },
+  "rejected_candidate_diagnostics": {
+    "scope": "Rejected candidate diagnostics, not accepted answers or semantic success",
+    "external_requests": 0,
+    "rows": [
+      {
+        "task_id": "httpx-01",
+        "invalid_candidate_not_published": true,
+        "completion_reason": "budget_exceeded",
+        "wire_artifact_id": "189193edc137585d14cdb791f414bf125b330eb6a87a565d1ce411758f201690",
+        "repair_hints": [
+          {
+            "field": "evidence_ids",
+            "supplied_handle": "A1",
+            "required_prefix": "E"
+          }
+        ],
+        "candidate_relations_validated_separately": [
+          {
+            "claim_id": "C2",
+            "artifact_id": "6b00d9a4fa7ffff71415a8c91336036e830d6bf98b76819c71c54c49a4fcf8ea",
+            "edge_index": 1,
+            "snapshot_id": "34edc062c3517ceace743fd80cc06885d8228697a6b78166d4754054cc579b70",
+            "sides": [
+              "base"
+            ],
+            "query_symbol_id": "591df53cf6573705e14591098e2b8deb7822f57ab3fe5e4f7bb3683dff8a83a6",
+            "direction": "incoming",
+            "caller": {
+              "symbol_id": "05b510e8db00423b38d8cee5707164df24fb535e6be6e49d531fd9210b0317be",
+              "label": "httpx/_models.py:Response.is_success"
+            },
+            "callee": {
+              "symbol_id": "591df53cf6573705e14591098e2b8deb7822f57ab3fe5e4f7bb3683dff8a83a6",
+              "label": "httpx/_status_codes.py:codes.is_success"
+            },
+            "resolution": "candidate",
+            "meaning": "Observed static CALLS only; does not validate claim text, runtime behavior or absence of other callers."
+          }
+        ],
+        "remaining_after_attempt": 9115,
+        "last_successful_packing": {
+          "request_upper_bound": 11385,
+          "counting_mode": "utf8-conservative-upper-bound",
+          "included_results": 2,
+          "omitted_results": 0,
+          "included_repo_symbols": 0,
+          "omitted_repo_symbols": 16,
+          "included_source_units": 0,
+          "included_change_hunks": 1,
+          "included_change_windows": 1,
+          "omitted_change_hunks": 0,
+          "change_catalog_entries": 0,
+          "change_catalog_limit": 64,
+          "omitted_hypotheses": 3,
+          "hypothesis_details_omitted": 3,
+          "remaining_tokens": 12524,
+          "reference_repair_context": false,
+          "omitted_source_bodies": 0,
+          "pointer_only_results": 0,
+          "available_tools": [
+            "finish"
+          ],
+          "budget_omitted_tools": [],
+          "answer_reserve_bound": 11385,
+          "next_model_charge_estimate": 3826,
+          "headroom_finalization": true
+        }
+      },
+      {
+        "task_id": "fixture-02",
+        "invalid_candidate_not_published": true,
+        "completion_reason": "budget_exceeded",
+        "wire_artifact_id": "807c007847bdfb7150b820c6d701359f7895863c5d223e8aade432e49431b458",
+        "repair_hints": [
+          {
+            "field": "evidence_ids",
+            "supplied_handle": "A1",
+            "required_prefix": "E"
+          }
+        ],
+        "candidate_relations_validated_separately": [
+          {
+            "claim_id": "C1",
+            "artifact_id": "34e390a0cf135c50ffc59d2e6466bcf87d272414ba9ada050691f47ba9e613b1",
+            "edge_index": 2,
+            "snapshot_id": "2042ded48b08b200804a470adb58d351fb3111ce648d680aeb2509bbc7239fb3",
+            "sides": [
+              "base"
+            ],
+            "query_symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+            "direction": "incoming",
+            "caller": {
+              "symbol_id": "dc48d041203aa575efa2004b007ec182a095c333bf23bb2219ad85c9f50b6382",
+              "label": "api.py:old_order"
+            },
+            "callee": {
+              "symbol_id": "7c031dd535dd8d3f1c0863fbb470ffe199aaa1e3139ebe9296cb60ed35b5f828",
+              "label": "calc.py:legacy"
+            },
+            "resolution": "resolved",
+            "meaning": "Observed static CALLS only; does not validate claim text, runtime behavior or absence of other callers."
+          }
+        ],
+        "remaining_after_attempt": 9468,
+        "last_successful_packing": {
+          "request_upper_bound": 11035,
+          "counting_mode": "utf8-conservative-upper-bound",
+          "included_results": 2,
+          "omitted_results": 0,
+          "included_repo_symbols": 3,
+          "omitted_repo_symbols": 13,
+          "included_source_units": 1,
+          "included_change_hunks": 1,
+          "included_change_windows": 1,
+          "omitted_change_hunks": 0,
+          "change_catalog_entries": 0,
+          "change_catalog_limit": 64,
+          "omitted_hypotheses": 2,
+          "hypothesis_details_omitted": 2,
+          "remaining_tokens": 12803,
+          "reference_repair_context": false,
+          "omitted_source_bodies": 0,
+          "pointer_only_results": 0,
+          "available_tools": [
+            "finish"
+          ],
+          "budget_omitted_tools": [],
+          "answer_reserve_bound": 11035,
+          "next_model_charge_estimate": 3733,
+          "headroom_finalization": true
+        }
+      }
+    ]
+  },
+  "reference_source_files_checked": 130,
+  "supplemental_source_files_checked": 8,
+  "production_code_changed": false,
+  "comparison_to_previous_full30": {
+    "scope": "Descriptive prior v3 run, not controlled/blinded comparison",
+    "path": "benchmarks/results/agent-fact-patches-final-review-2026-09-23.json",
+    "verdict_counts": {
+      "partial": 9,
+      "incorrect": 7,
+      "no_answer": 4,
+      "supported": 10
+    }
+  },
+  "run_stores": [
+    {
+      "task_id": "click-01",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-01/reposcope.sqlite3",
+      "sha256": "c538a2254937185cc7bbeb5f7671d9df9a741bf3fe9842fbd1ebfbd9e025edc8"
+    },
+    {
+      "task_id": "httpx-01",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-01/reposcope.sqlite3",
+      "sha256": "b1ef8253e2e164cb0c059a474e45081f42ab0b85331dc63fb71d91e2001811ff"
+    },
+    {
+      "task_id": "fixture-01",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/fixture-01/reposcope.sqlite3",
+      "sha256": "31c5858f0165cbe1c6a4712aee8cf11a265185bf282c1f62b9782b247bb68d4f"
+    },
+    {
+      "task_id": "fixture-04",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/fixture-04/reposcope.sqlite3",
+      "sha256": "327628afc18845aab3ef1dafcdb8468ef3efee0f4b3d85b4df97858ec81ee2e6"
+    },
+    {
+      "task_id": "click-agent-history-01",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-01/reposcope.sqlite3",
+      "sha256": "ecda84c23bfb2f2be843fa39ab4be2f9e9792f15ed25e5a0ca0da274667e9d97"
+    },
+    {
+      "task_id": "click-agent-history-04",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-04/reposcope.sqlite3",
+      "sha256": "0556b3914be1cf81e6292f8d4c5fa5520f91179da08221f9b3e84b7f14c2f587"
+    },
+    {
+      "task_id": "click-agent-history-07",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/click-agent-history-07/reposcope.sqlite3",
+      "sha256": "96c16f7cad19ec96bf9186db7df0a034691a02a6afd43d795c360c0597853233"
+    },
+    {
+      "task_id": "httpx-agent-history-01",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-01/reposcope.sqlite3",
+      "sha256": "7a164f36ede8e326226ba1b80a6912af1c312892ea3c2956efefe1422a63c465"
+    },
+    {
+      "task_id": "httpx-agent-history-04",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-04/reposcope.sqlite3",
+      "sha256": "726ea874717512e46a2936fbd64ec06d33cbd7d55a45781612ef4e19dc98a3cc"
+    },
+    {
+      "task_id": "httpx-agent-history-07",
+      "path": "artifacts/agent-upgrade/dataset-f93b2c1fab0042abb385801192ae988a/httpx-agent-history-07/reposcope.sqlite3",
+      "sha256": "4aed17b580f0e082050e2911c075911aa01182de9cd6d34b027b83af187d8a9e"
+    },
+    {
+      "task_id": "click-02",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-02/reposcope.sqlite3",
+      "sha256": "5bc1c7dfbc2d5ea8aafbb9b8a489d84b13f1a9e9996a02e516cc24219b7f5493"
+    },
+    {
+      "task_id": "httpx-02",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-02/reposcope.sqlite3",
+      "sha256": "02cd03f62c0c642fa6604e7cd923ebc25d21e8471ed99ee1319e5b3d420c55fd"
+    },
+    {
+      "task_id": "fixture-02",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/fixture-02/reposcope.sqlite3",
+      "sha256": "207b2cc605b8d5f1d2417c775aa332980fab846e0fbc80ac8097fd22b4573fb5"
+    },
+    {
+      "task_id": "fixture-05",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/fixture-05/reposcope.sqlite3",
+      "sha256": "9000317b96f13beb9499e5557d940f197f75f94182a4ef91223bf79231cbc090"
+    },
+    {
+      "task_id": "click-agent-history-02",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-02/reposcope.sqlite3",
+      "sha256": "0c6ba6ff43450d5f9d746181c4a62fe5aadb928f34aaa7bf85809a8ab5cc8abe"
+    },
+    {
+      "task_id": "click-agent-history-05",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-05/reposcope.sqlite3",
+      "sha256": "0c416ef61a41eaa433f4d1e1996ca611a26b4119648ff0f9233d3242229589ce"
+    },
+    {
+      "task_id": "click-agent-history-08",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/click-agent-history-08/reposcope.sqlite3",
+      "sha256": "964d4d433258acf5afce635872b12c065b5d695774f6ce848d42b84292c6c77b"
+    },
+    {
+      "task_id": "httpx-agent-history-02",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-02/reposcope.sqlite3",
+      "sha256": "47da7bb12b4b8fc19ca3bbb019f79bda33611498127395bac6c428c43fb28137"
+    },
+    {
+      "task_id": "httpx-agent-history-05",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-05/reposcope.sqlite3",
+      "sha256": "5c1a63e646ca71e0b1f1aa1b59cce1b85f54fe6f91ae91ecd9a5f925a4178a37"
+    },
+    {
+      "task_id": "httpx-agent-history-08",
+      "path": "artifacts/agent-upgrade/dataset-a4341c2ee9be4066b1d47788d199d464/httpx-agent-history-08/reposcope.sqlite3",
+      "sha256": "b83d81dab63416f12ff0eb26d3dbce3047622816b16db524767717bdf1085ec3"
+    },
+    {
+      "task_id": "click-03",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-03/reposcope.sqlite3",
+      "sha256": "99b312fc7e701df4cb192c2a08fd1bc4e63edad349712729c65659b31a38df95"
+    },
+    {
+      "task_id": "httpx-03",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-03/reposcope.sqlite3",
+      "sha256": "f9f9ec7fca2581534c491a3fb3c26cd10f7369e4aa140b4e001b6f677bdd21d4"
+    },
+    {
+      "task_id": "fixture-03",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/fixture-03/reposcope.sqlite3",
+      "sha256": "df33d244822de50165084ea943994f2e32338934675e18f5e9dc5266be80510d"
+    },
+    {
+      "task_id": "fixture-06",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/fixture-06/reposcope.sqlite3",
+      "sha256": "b31e003739c506a385344d921253433b196e4496feceb400de8765362d097640"
+    },
+    {
+      "task_id": "click-agent-history-03",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-03/reposcope.sqlite3",
+      "sha256": "0f25cd8ce62699399e768a1ee189670164593473f25b8e1a3a1e1618e45c2abc"
+    },
+    {
+      "task_id": "click-agent-history-06",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-06/reposcope.sqlite3",
+      "sha256": "d58330fb8404fd663b4515a439dcb9deb2d64f0fb5cb787a4d02812d2b7d9898"
+    },
+    {
+      "task_id": "click-agent-history-09",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/click-agent-history-09/reposcope.sqlite3",
+      "sha256": "eac0ee52eadb84b1476d2d733c87fd4fdc85e5b9637605c178218721601ab3f6"
+    },
+    {
+      "task_id": "httpx-agent-history-03",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-03/reposcope.sqlite3",
+      "sha256": "adb3d284f6c71856e1b95ec1890d8072691a35972bd2ad55557233e87ca48c83"
+    },
+    {
+      "task_id": "httpx-agent-history-06",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-06/reposcope.sqlite3",
+      "sha256": "7ccfad5e53b360c75c5434243aef4f41ec81296782e44a135d9a61ee2477e887"
+    },
+    {
+      "task_id": "httpx-agent-history-09",
+      "path": "artifacts/agent-upgrade/dataset-d8ae892d445a4d0cbeb088dfc6d99e5c/httpx-agent-history-09/reposcope.sqlite3",
+      "sha256": "f4afeb4579e55535d584a08b917ac019df5b5bdd5ce07989e3376409514ff7f3"
+    }
+  ],
+  "frozen_date": "2026-10-04",
+  "review_completed_date": "2026-10-05",
+  "observed_provider": {
+    "model": "deepseek-v4-pro",
+    "mode": "json",
+    "backend": "langgraph",
+    "consistent_across_tasks": 30
+  }
+}

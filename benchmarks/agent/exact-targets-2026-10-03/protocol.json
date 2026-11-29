@@ -1,0 +1,28 @@
+{
+  "scope": "Three selected development contract probes for exact target schema, not full30 or semantic benchmark",
+  "date": "2026-10-03",
+  "baseline_commit": "1a343eb",
+  "implementation_hash": "89ba0dea659af3e0169d590715cde3a2a220e0cb10b138295f9932ece0843031",
+  "review_version": "source-review-v3.1-exact-targets",
+  "task_ids": [
+    "click-02",
+    "fixture-06",
+    "httpx-agent-history-01"
+  ],
+  "tasks_hash": "6fd49ebb407e50bc8503bd891f4714d7dacd62b3110b2a4250c0711851b9ac71",
+  "per_task_budget": {
+    "tokens": 24000,
+    "decisions": 8,
+    "output_tokens": 1200
+  },
+  "max_total_reserved_tokens": 72000,
+  "formal_scoring_allowed": false,
+  "rules": [
+    "Fresh independent runs for a changed contract; never resume/retry unknown responses.",
+    "Keep all three outcomes, including refusal, timeout and no-answer.",
+    "Do not replace historical full30 predictions or infer overall quality from selected cases.",
+    "No target tests; only source from frozen public repository snapshots.",
+    "References and assistant judgments are not sent to models.",
+    "Exact target presence is a structural metric, never semantic success."
+  ]
+}

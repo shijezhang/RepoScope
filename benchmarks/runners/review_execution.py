@@ -7,10 +7,10 @@ from collections import Counter
 from pathlib import Path
 
 from reposcope.config import Settings
+from reposcope.execution.comparison import compare_results
 from reposcope.execution.runner import TestRunner
 from reposcope.graph.store import Store
 from reposcope.indexing.parser import build_snapshot
-from reposcope.jobs.worker import compare_results
 
 ROOT = Path(__file__).resolve().parents[2]
 

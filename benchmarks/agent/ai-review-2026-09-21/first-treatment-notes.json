@@ -1,0 +1,42 @@
+{
+  "click-03": {
+    "verdict": "partial",
+    "findings": [
+      "初始规划已识别注释变更，但后续与最终请求省略了 diff；最后只回答具体改动未知。",
+      "该轨迹揭示关键证据未持续保留，不能把初始规划正确当成最终任务成功。"
+    ]
+  },
+  "click-agent-history-03": {
+    "verdict": "supported",
+    "findings": [
+      "说明 get_help_record 的空串显示分支与新增测试期望，并明确未执行；核心静态解释有双侧源码支持。"
+    ]
+  },
+  "click-agent-history-07": {
+    "verdict": "partial",
+    "findings": [
+      "最终只剩不相关的补全类注册测试，未解释 loadautofunc 分支；回答承认未拿到真正补丁。"
+    ]
+  },
+  "httpx-agent-history-01": {
+    "verdict": "incorrect",
+    "findings": [
+      "编造 RequestExtensions TypedDict 及 timeout/trace/socks5_auth 字段，实际补丁是 MutableMapping→Mapping。",
+      "声称运行时不变，遗漏 Request/Response 构造器对 extensions 的 dict 浅拷贝。"
+    ],
+    "critical_errors": [
+      "invented_typed_dict",
+      "missed_runtime_copy_change"
+    ]
+  },
+  "httpx-agent-history-06": {
+    "verdict": "incorrect",
+    "findings": [
+      "把 query safe 集增加 / 说成移除 /，并把原始 URL query 行为与 params 编码行为混淆，方向与补丁相反。",
+      "未充分解释 quote 保留已有 %xx 的分段处理。"
+    ],
+    "critical_errors": [
+      "reversed_query_slash_change"
+    ]
+  }
+}
